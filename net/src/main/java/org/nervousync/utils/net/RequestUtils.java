@@ -29,11 +29,10 @@ import org.nervousync.beans.request.RequestInfo;
 import org.nervousync.commons.Globals;
 import org.nervousync.enumerations.web.HttpMethodOption;
 import org.nervousync.utils.beans.BeanUtils;
+import org.nervousync.utils.cert.CertificateUtils;
 import org.nervousync.utils.commons.*;
 import org.nervousync.utils.logger.LoggerUtils;
 
-import javax.naming.InvalidNameException;
-import javax.naming.ldap.LdapName;
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.KeyManager;
 import javax.net.ssl.SSLContext;
@@ -79,7 +78,6 @@ import java.util.function.Function;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.1.4 $ $Date: May 13, 2014 15:36:52 $
  */
-@SuppressWarnings("unused")
 public final class RequestUtils {
 	/**
 	 * <span class="en-US">HTTP Method: GET</span>
@@ -148,7 +146,7 @@ public final class RequestUtils {
 			return HttpMethodOption.UNKNOWN;
 		}
 
-		return switch (method.toUpperCase()) {
+		return switch (method.toUpperCase(Locale.ROOT)) {
 			case HTTP_METHOD_GET -> HttpMethodOption.GET;
 			case HTTP_METHOD_HEAD -> HttpMethodOption.HEAD;
 			case HTTP_METHOD_PUT -> HttpMethodOption.PUT;
@@ -256,7 +254,7 @@ public final class RequestUtils {
 			httpsURLConnection.connect();
 			return Arrays.stream(httpsURLConnection.getServerCertificates())
 					.filter(serverCertificate ->
-							matchDomain((X509Certificate) serverCertificate, domainName(urlAddress)))
+							CertificateUtils.matchDomain((X509Certificate) serverCertificate, domainName(urlAddress)))
 					.findFirst()
 					.orElse(null);
 		} catch (IOException e) {
@@ -407,11 +405,12 @@ public final class RequestUtils {
 	 * @return <span class="en-US">Domain name string</span>
 	 * <span class="zh-CN">域名字符串</span>
 	 */
+	@Nonnull
 	public static String domainName(final String urlAddress) {
 		int beginIndex, endIndex;
-		if (urlAddress.toLowerCase().startsWith(Globals.SECURE_HTTP_PROTOCOL)) {
+		if (urlAddress.toLowerCase(Locale.ROOT).startsWith(Globals.SECURE_HTTP_PROTOCOL)) {
 			beginIndex = Globals.SECURE_HTTP_PROTOCOL.length();
-		} else if (urlAddress.toLowerCase().startsWith(Globals.HTTP_PROTOCOL)) {
+		} else if (urlAddress.toLowerCase(Locale.ROOT).startsWith(Globals.HTTP_PROTOCOL)) {
 			beginIndex = Globals.HTTP_PROTOCOL.length();
 		} else {
 			beginIndex = Globals.INITIALIZE_INT_VALUE;
@@ -667,7 +666,7 @@ public final class RequestUtils {
 	 *                <span class="zh-CN">请求实例对象</span>
 	 */
 	public static void stowRequestAttributes(@Nonnull final HttpServletRequest request) {
-		if (request.getSession().getAttribute(STOWED_REQUEST_ATTRIBS) == null) {
+		if (Objects.requireNonNull(request, "request").getSession().getAttribute(STOWED_REQUEST_ATTRIBS) == null) {
 			request.getSession().setAttribute(STOWED_REQUEST_ATTRIBS, new RequestAttribute(request));
 		}
 	}
@@ -680,7 +679,7 @@ public final class RequestUtils {
 	 *                <span class="zh-CN">请求实例对象</span>
 	 */
 	public static void reclaimRequestAttributes(@Nonnull final HttpServletRequest request) {
-		HttpSession httpSession = request.getSession(Boolean.FALSE);
+		HttpSession httpSession = Objects.requireNonNull(request, "request").getSession(Boolean.FALSE);
 		Optional.ofNullable(httpSession)
 				.map(session -> session.getAttribute(STOWED_REQUEST_ATTRIBS))
 				.map(requestAttribute -> (RequestAttribute) requestAttribute)
@@ -916,58 +915,6 @@ public final class RequestUtils {
 	}
 
 	/**
-	 * <h3 class="en-US">Verify x509 certificate contains given domain name</h3>
-	 * <h3 class="zh-CN">验证x509证书中包含给定的域名</h3>
-	 *
-	 * @param x509Certificate <span class="en-US">x509 certificate</span>
-	 *                        <span class="zh-CN">x509证书</span>
-	 * @param domainName      <span class="en-US">Will check for Domain name</span>
-	 *                        <span class="zh-CN">将要检查的域名</span>
-	 * @return <span class="en-US">Check result</span>
-	 * <span class="zh-CN">检查结果</span>
-	 */
-	private static boolean matchDomain(final X509Certificate x509Certificate, final String domainName) {
-		if (x509Certificate == null || StringUtils.isEmpty(domainName)) {
-			return Boolean.FALSE;
-		}
-		try {
-			x509Certificate.checkValidity();
-			if (x509Certificate.getVersion() == 3) {
-				Collection<List<?>> collection = x509Certificate.getSubjectAlternativeNames();
-				if (collection != null) {
-					boolean matchResult;
-					if (StringUtils.isIPv4Address(domainName) || StringUtils.isIPv6Address(domainName)) {
-						matchResult = collection.stream()
-								//  See RFC 5280 section 4.2.1.6
-								.filter(dataList -> ((Integer) dataList.get(0)) == 7)
-								.map(dataList -> (String) dataList.get(1))
-								.anyMatch(domainName::equalsIgnoreCase);
-					} else {
-						matchResult = collection.stream()
-								//  See RFC 5280 section 4.2.1.6
-								.filter(dataList -> ((Integer) dataList.get(0)) == 2)
-								.map(dataList -> (String) dataList.get(1))
-								.anyMatch(matchDomain -> matchDomain(matchDomain, domainName));
-					}
-					if (matchResult) {
-						return Boolean.TRUE;
-					}
-				}
-			}
-			LdapName ldapName = new LdapName(x509Certificate.getSubjectX500Principal().getName());
-			String matchDomain = ldapName.getRdns().stream()
-					.filter(rdn -> "CN".equalsIgnoreCase(rdn.getType()))
-					.findFirst()
-					.map(rdn -> (String) rdn.getValue())
-					.orElse(Globals.DEFAULT_VALUE_STRING);
-			return matchDomain(matchDomain, domainName);
-		} catch (CertificateNotYetValidException | CertificateExpiredException | InvalidNameException |
-		         CertificateParsingException e) {
-			return Boolean.FALSE;
-		}
-	}
-
-	/**
 	 * <h3 class="en-US">Match domain name</h3>
 	 * <h3 class="zh-CN">验证泛域名</h3>
 	 *
@@ -980,7 +927,7 @@ public final class RequestUtils {
 	 */
 	private static boolean matchDomain(final String matchDomain, final String domainName) {
 		return matchDomain.startsWith("*")
-				? domainName.toLowerCase().endsWith(matchDomain.substring(1).toLowerCase())
+				? domainName.toLowerCase(Locale.ROOT).endsWith(matchDomain.substring(1).toLowerCase())
 				: domainName.equalsIgnoreCase(matchDomain);
 	}
 
@@ -993,10 +940,11 @@ public final class RequestUtils {
 	 * @return <span class="en-US">HttpRequest instance object or <code>null</code> if an error occurs</span>
 	 * <span class="zh-CN">HTTP请求实例对象，如果处理请求数据失败则返回<code>null</code></span>
 	 */
-	private static @Nonnull HttpRequest buildRequest(final RequestInfo requestInfo) throws IOException {
+	@Nonnull
+	private static HttpRequest buildRequest(@Nonnull final RequestInfo requestInfo) throws IOException {
 		HttpRequest.Builder requestBuilder = HttpRequest.newBuilder();
 		HttpEntity httpEntity = null;
-		switch (requestInfo.getMethodOption()) {
+		switch (Objects.requireNonNull(requestInfo, "requestInfo").getMethodOption()) {
 			case GET:
 				requestBuilder.GET();
 				httpEntity = generateEntity(requestInfo.getParameters(), null);
@@ -1112,7 +1060,9 @@ public final class RequestUtils {
 	 * @return <span class="en-US">HttpClient instance object</span>
 	 * <span class="zh-CN">HTTP客户端实例对象</span>
 	 */
-	private static @Nonnull HttpClient buildClient(final RequestInfo requestInfo) {
+	@Nonnull
+	private static HttpClient buildClient(@Nonnull final RequestInfo requestInfo) {
+		Objects.requireNonNull(requestInfo, "requestInfo");
 		HttpClient.Builder clientBuilder = HttpClient.newBuilder()
 				.version(HttpClient.Version.HTTP_2)
 				.followRedirects(HttpClient.Redirect.NORMAL);
@@ -1208,7 +1158,7 @@ public final class RequestUtils {
 				requestPath = "/";
 			}
 
-			if (!domain.toLowerCase().endsWith(cookieInfo.getDomain().toLowerCase())
+			if (!domain.toLowerCase(Locale.ROOT).endsWith(cookieInfo.getDomain().toLowerCase(Locale.ROOT))
 					|| !requestPath.startsWith(cookieInfo.getPath())) {
 				continue;
 			}

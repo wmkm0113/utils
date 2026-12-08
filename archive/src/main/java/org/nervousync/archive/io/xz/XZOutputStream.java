@@ -16,6 +16,7 @@
  */
 package org.nervousync.archive.io.xz;
 
+import jakarta.annotation.Nonnull;
 import org.nervousync.archive.enumerations.xz.XZCheck;
 import org.nervousync.archive.io.counting.CountingOutputStream;
 import org.nervousync.archive.io.lzma.LZMA2OutputStream;
@@ -29,26 +30,37 @@ import java.util.Objects;
 
 /**
  * <h2 class="en-US">Bounded-memory XZ encoder with one streaming LZMA2 Block.</h2>
- * <h2 class="zh-CN">使用单个流式 LZMA2 Block 的有界内存 XZ 编码器。</h2>
- * <p class="en-US">Empty input produces an empty Stream without Blocks. Nonempty input uses one Block
+ * <p class="en-US">
+ * Empty input produces an empty Stream without Blocks. Nonempty input uses one Block
  * with a fixed 64 KiB dictionary and independent LZMA2 chunks. Levels 0..9 retain the current LZMA2
- * encoder's matching behavior. No BCJ/Delta filters or parallel encoding are provided.</p>
- * <p class="zh-CN">空输入产生没有 Block 的空 Stream；非空输入使用一个 Block，固定 64 KiB 字典及独立 LZMA2 分块。
- * 等级 0..9 沿用现有 LZMA2 编码器的匹配行为，不提供 BCJ/Delta 过滤器或并行编码。</p>
- * <p class="en-US">Construction writes the Stream Header. Successful construction transfers destination
+ * encoder's matching behavior. No BCJ/Delta filters or parallel encoding are provided.
+ * </p>
+ * <p class="en-US">
+ * Construction writes the Stream Header. Successful construction transfers destination
  * ownership. flush completes pending LZMA2 chunks but leaves the Block open. finish completes the Block,
- * Index and Footer without closing the destination. close finishes when possible and closes once.</p>
- * <p class="zh-CN">构造时写流头，成功后负责管理输出目标。flush 完成待处理 LZMA2 分块但保留当前 Block；
- * finish 完成 Block、索引和流尾，不关闭目标；close 在可行时完成编码并只关闭一次。</p>
- * <p class="en-US">Not thread safe. A failed output must not be retried or treated as a complete file.
- * Checks detect corruption, not malicious modification or sender identity.</p>
- * <p class="zh-CN">非线程安全；输出失败后不得重试，也不能将部分结果当作完整文件。
- * 校验检测数据损坏，不验证恶意修改或发送方身份。</p>
+ * Index and Footer without closing the destination. close finishes when possible and closes once.
+ * </p>
+ * <p class="en-US">
+ * Not thread safe. A failed output must not be retried or treated as a complete file.
+ * Checks detect corruption, not malicious modification or sender identity.
+ * </p>
+ *
+ * <h2 class="zh-CN">使用单个流式 LZMA2 Block 的有界内存 XZ 编码器。</h2>
+ * <p class="zh-CN">
+ * 空输入产生没有 Block 的空 Stream；非空输入使用一个 Block，固定 64 KiB 字典及独立 LZMA2 分块。
+ * 等级 0..9 沿用现有 LZMA2 编码器的匹配行为，不提供 BCJ/Delta 过滤器或并行编码。
+ * </p>
+ * <p class="zh-CN">
+ * 构造时写流头，成功后负责管理输出目标。flush 完成待处理 LZMA2 分块但保留当前 Block；
+ * finish 完成 Block、索引和流尾，不关闭目标；close 在可行时完成编码并只关闭一次。
+ * </p>
+ * <p class="zh-CN">非线程安全；输出失败后不得重试，也不能将部分结果当作完整文件。校验检测数据损坏，不验证恶意修改或发送方身份。</p>
  *
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.0.0 $ $Date: Oct 26, 2026 09:37:28 $
  */
 public final class XZOutputStream extends OutputStream {
+
 	/**
 	 * <span class="en-US">Owned compressed destination.</span>
 	 * <span class="zh-CN">负责关闭的压缩输出目标。</span>
@@ -106,27 +118,38 @@ public final class XZOutputStream extends OutputStream {
 	private IOException failure;
 
 	/**
-	 * <h4 class="en-US">Create an XZ encoder with CRC64 data Checks.</h4>
-	 * <h4 class="zh-CN">创建使用 CRC64 数据校验的 XZ 编码器。</h4>
-	 * @param output destination / 输出目标
-	 * @param level LZMA2 level 0..9 / LZMA2 等级 0..9
-	 * @throws IOException writing the Header fails / 写入流头失败
+	 * <h3 class="en-US">Create an XZ encoder with CRC64 data Checks.</h3>
+	 * <h3 class="zh-CN">创建使用 CRC64 数据校验的 XZ 编码器。</h3>
+	 *
+	 * @param output <span class="en-US">destination</span>
+	 *               <span class="zh-CN">输出目标</span>
+	 * @param level  <span class="en-US">LZMA2 level 0..9</span>
+	 *               <span class="zh-CN">LZMA2 等级 0..9</span>
+	 * @throws IOException <span class="en-US">writing the Header fails</span>
+	 *                     <span class="zh-CN">写入流头失败</span>
 	 */
-	public XZOutputStream(OutputStream output, int level) throws IOException {
+	public XZOutputStream(final OutputStream output, final int level) throws IOException {
 		this(output, level, XZCheck.CRC64);
 	}
 
 	/**
-	 * <h4 class="en-US">Create an XZ encoder with an explicit Check.</h4>
-	 * <h4 class="zh-CN">指定校验类型创建 XZ 编码器。</h4>
-	 * @param output caller-owned if construction fails / 构造失败时仍由调用方管理的目标
-	 * @param level match-search level 0..9; zero still compresses / 匹配搜索等级 0..9，零等级仍压缩
-	 * @param checkType NONE, CRC32, CRC64 or SHA256 / NONE、CRC32、CRC64 或 SHA256
-	 * @throws IOException writing the Stream Header fails / 写入流头失败
-	 * @throws IllegalArgumentException level is outside 0..9 / 等级不在 0..9 范围内
-	 * @throws NullPointerException destination or Check is null / 目标或校验类型为 null
+	 * <h3 class="en-US">Create an XZ encoder with an explicit Check.</h3>
+	 * <h3 class="zh-CN">指定校验类型创建 XZ 编码器。</h3>
+	 *
+	 * @param output    <span class="en-US">caller-owned if construction fails</span>
+	 *                  <span class="zh-CN">构造失败时仍由调用方管理的目标</span>
+	 * @param level     <span class="en-US">match-search level 0..9; zero still compresses</span>
+	 *                  <span class="zh-CN">匹配搜索等级 0..9，零等级仍压缩</span>
+	 * @param checkType <span class="en-US">NONE, CRC32, CRC64 or SHA256</span>
+	 *                  <span class="zh-CN">NONE、CRC32、CRC64 或 SHA256</span>
+	 * @throws IOException              <span class="en-US">writing the Stream Header fails</span>
+	 *                                  <span class="zh-CN">写入流头失败</span>
+	 * @throws IllegalArgumentException <span class="en-US">level is outside 0..9</span>
+	 *                                  <span class="zh-CN">等级不在 0..9 范围内</span>
+	 * @throws NullPointerException     <span class="en-US">destination or Check is null</span>
+	 *                                  <span class="zh-CN">目标或校验类型为 null</span>
 	 */
-	public XZOutputStream(OutputStream output, int level, XZCheck checkType) throws IOException {
+	public XZOutputStream(final OutputStream output, final int level, final XZCheck checkType) throws IOException {
 		this.output = Objects.requireNonNull(output, "output");
 		this.checkType = Objects.requireNonNull(checkType, "checkType");
 		if (level < 0 || level > 9) {
@@ -139,8 +162,8 @@ public final class XZOutputStream extends OutputStream {
 	}
 
 	/**
-	 * <span class="en-US">Write the single-filter Header, omitting optional size fields for streaming.</span>
-	 * <span class="zh-CN">写单过滤器 Block 头，流式输出省略可选大小字段。</span>
+	 * <h3 class="en-US">Write the single-filter Header, omitting optional size fields for streaming.</h3>
+	 * <h3 class="zh-CN">写单过滤器 Block 头，流式输出省略可选大小字段。</h3>
 	 */
 	private void beginBlock() throws IOException {
 		// 12-byte Header; filter 0x21, one property byte, dictionary property 8 = 64 KiB.
@@ -154,8 +177,8 @@ public final class XZOutputStream extends OutputStream {
 	}
 
 	/**
-	 * <span class="en-US">Complete raw LZMA2, then write Block Padding before its data Check.</span>
-	 * <span class="zh-CN">完成原始 LZMA2，再按顺序写 Block 填充和数据校验。</span>
+	 * <h3 class="en-US">Complete raw LZMA2, then write Block Padding before its data Check.</h3>
+	 * <h3 class="zh-CN">完成原始 LZMA2，再按顺序写 Block 填充和数据校验。</h3>
 	 */
 	private void endBlock() throws IOException {
 		this.block.finish();
@@ -172,8 +195,8 @@ public final class XZOutputStream extends OutputStream {
 	}
 
 	/**
-	 * <span class="en-US">Write the bounded zero/one-record Index and matching Footer.</span>
-	 * <span class="zh-CN">写有界的零或一条记录的索引及匹配流尾。</span>
+	 * <h3 class="en-US">Write the bounded zero/one-record Index and matching Footer.</h3>
+	 * <h3 class="zh-CN">写有界的零或一条记录的索引及匹配流尾。</h3>
 	 */
 	private void writeIndexAndFooter() throws IOException {
 		ByteArrayOutputStream index = new ByteArrayOutputStream(24);
@@ -204,8 +227,8 @@ public final class XZOutputStream extends OutputStream {
 	}
 
 	/**
-	 * <span class="en-US">Refuse writes after finish, close or the first failure.</span>
-	 * <span class="zh-CN">拒绝结束、关闭或首次失败后的写入。</span>
+	 * <h3 class="en-US">Refuse writes after finish, close or the first failure.</h3>
+	 * <h3 class="zh-CN">拒绝结束、关闭或首次失败后的写入。</h3>
 	 */
 	private void ensureWritable() throws IOException {
 		if (this.closed || this.finished) {
@@ -217,25 +240,30 @@ public final class XZOutputStream extends OutputStream {
 	}
 
 	/**
-	 * <span class="en-US">Write the low eight bits as one uncompressed byte.</span>
-	 * <span class="zh-CN">将最低八位作为一个未压缩字节写入。</span>
+	 * <h3 class="en-US">Write the low eight bits as one uncompressed byte.</h3>
+	 * <h3 class="zh-CN">将最低八位作为一个未压缩字节写入。</h3>
 	 */
 	@Override
-	public void write(int value) throws IOException {
+	public void write(final int value) throws IOException {
 		byte[] one = {(byte) value};
 		this.write(one, 0, 1);
 	}
 
 	/**
-	 * <h4 class="en-US">Accept uncompressed bytes into the streaming Block.</h4>
-	 * <h4 class="zh-CN">将未压缩字节写入流式 Block。</h4>
-	 * @param bytes source array / 源数组
-	 * @param offset source start / 源起始位置
-	 * @param length source byte count / 源字节数
-	 * @throws IOException output failure, size overflow or unusable stream / 输出失败、大小溢出或流不可使用
+	 * <h3 class="en-US">Accept uncompressed bytes into the streaming Block.</h3>
+	 * <h3 class="zh-CN">将未压缩字节写入流式 Block。</h3>
+	 *
+	 * @param bytes  <span class="en-US">source array</span>
+	 *               <span class="zh-CN">源数组</span>
+	 * @param offset <span class="en-US">source start</span>
+	 *               <span class="zh-CN">源起始位置</span>
+	 * @param length <span class="en-US">source byte count</span>
+	 *               <span class="zh-CN">源字节数</span>
+	 * @throws IOException <span class="en-US">output failure, size overflow or unusable stream</span>
+	 *                     <span class="zh-CN">输出失败、大小溢出或流不可使用</span>
 	 */
 	@Override
-	public void write(byte[] bytes, int offset, int length) throws IOException {
+	public void write(@Nonnull final byte[] bytes, final int offset, final int length) throws IOException {
 		Objects.checkFromIndexSize(offset, length, bytes.length);
 		this.ensureWritable();
 		if (length == 0) {
@@ -256,8 +284,8 @@ public final class XZOutputStream extends OutputStream {
 	}
 
 	/**
-	 * <span class="en-US">Complete pending LZMA2 chunks without ending the Block or Stream.</span>
-	 * <span class="zh-CN">完成待处理 LZMA2 分块，不结束 Block 或 Stream。</span>
+	 * <h3 class="en-US">Complete pending LZMA2 chunks without ending the Block or Stream.</h3>
+	 * <h3 class="zh-CN">完成待处理 LZMA2 分块，不结束 Block 或 Stream。</h3>
 	 */
 	@Override
 	public void flush() throws IOException {
@@ -280,8 +308,8 @@ public final class XZOutputStream extends OutputStream {
 	}
 
 	/**
-	 * <span class="en-US">Finish once and keep the destination open; retain any failure.</span>
-	 * <span class="zh-CN">只完成一次并保留目标流，保存任何失败。</span>
+	 * <h3 class="en-US">Finish once and keep the destination open; retain any failure.</h3>
+	 * <h3 class="zh-CN">只完成一次并保留目标流，保存任何失败。</h3>
 	 */
 	public void finish() throws IOException {
 		if (this.closed) {
@@ -307,8 +335,8 @@ public final class XZOutputStream extends OutputStream {
 	}
 
 	/**
-	 * <span class="en-US">Finish when possible, close once, and suppress a secondary close failure.</span>
-	 * <span class="zh-CN">在可行时完成编码、只关闭一次，并保留次要关闭异常。</span>
+	 * <h3 class="en-US">Finish when possible, close once, and suppress a secondary close failure.</h3>
+	 * <h3 class="zh-CN">在可行时完成编码、只关闭一次，并保留次要关闭异常。</h3>
 	 */
 	@Override
 	public void close() throws IOException {

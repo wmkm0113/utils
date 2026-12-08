@@ -100,8 +100,8 @@ public final class LZMAInputStream extends InputStream {
 	private IOException failure;
 
 	/**
-	 * <h4 class="en-US">Read ZIP method-14 properties and LZMA1 data.</h4>
-	 * <h4 class="zh-CN">读取 ZIP 方法 14 的属性及 LZMA1 数据。</h4>
+	 * <h3 class="en-US">Read ZIP method-14 properties and LZMA1 data.</h3>
+	 * <h3 class="zh-CN">读取 ZIP 方法 14 的属性及 LZMA1 数据。</h3>
 	 *
 	 * @param input        <span class="en-US">Already decrypted, bounded ZIP data segment.</span>
 	 *                     <span class="zh-CN">已经解密且限制范围的 ZIP 数据段。</span>
@@ -117,8 +117,8 @@ public final class LZMAInputStream extends InputStream {
 	}
 
 	/**
-	 * <h4 class="en-US">Initialize bounded LZMA1 decoding.</h4>
-	 * <h4 class="zh-CN">初始化有界的 LZMA1 解码。</h4>
+	 * <h3 class="en-US">Initialize bounded LZMA1 decoding.</h3>
+	 * <h3 class="zh-CN">初始化有界的 LZMA1 解码。</h3>
 	 *
 	 * <p class="en-US">Validate the declared dictionary before reducing the allocation for small known outputs. Create the shared engine, then initialize the continuous range decoder.</p>
 	 * <p class="zh-CN">先验证声明字典，再按较小的已知输出缩减分配；随后创建共用核心并初始化连续的区间解码器。</p>
@@ -171,8 +171,8 @@ public final class LZMAInputStream extends InputStream {
 	}
 
 	/**
-	 * <h4 class="en-US">Read version bytes, require five property bytes, and return those properties.</h4>
-	 * <h4 class="zh-CN">读取版本字节，要求属性长度为五，并返回属性内容。</h4>
+	 * <h3 class="en-US">Read version bytes, require five property bytes, and return those properties.</h3>
+	 * <h3 class="zh-CN">读取版本字节，要求属性长度为五，并返回属性内容。</h3>
 	 *
 	 * <p class="en-US">The SDK-version bytes are consumed for framing; decoding is selected by the validated property layout rather than a particular version number.</p>
 	 * <p class="zh-CN">SDK 版本字节用于封装解析；是否可解码取决于经过校验的属性布局，不绑定某个版本号。</p>
@@ -200,8 +200,8 @@ public final class LZMAInputStream extends InputStream {
 	}
 
 	/**
-	 * <h4 class="en-US">Create a raw LZMA1 decoder with caller-supplied properties and memory bound.</h4>
-	 * <h4 class="zh-CN">根据调用方提供的属性与内存上限创建原始 LZMA1 解码器。</h4>
+	 * <h3 class="en-US">Create a raw LZMA1 decoder with caller-supplied properties and memory bound.</h3>
+	 * <h3 class="zh-CN">根据调用方提供的属性与内存上限创建原始 LZMA1 解码器。</h3>
 	 *
 	 * @param input         <span class="en-US">Raw range-coded data without a container header.</span>
 	 *                      <span class="zh-CN">不带容器头的原始区间编码数据。</span>
@@ -235,8 +235,8 @@ public final class LZMAInputStream extends InputStream {
 	}
 
 	/**
-	 * <h4 class="en-US">Read a 13-byte LZMA-Alone header and create its decoder.</h4>
-	 * <h4 class="zh-CN">读取 13 字节 LZMA-Alone 头并创建解码器。</h4>
+	 * <h3 class="en-US">Read a 13-byte LZMA-Alone header and create its decoder.</h3>
+	 * <h3 class="zh-CN">读取 13 字节 LZMA-Alone 头并创建解码器。</h3>
 	 *
 	 * <p class="en-US">An all-ones size field means unknown size and requires EOS. Known-size streams may finish with or without EOS. Other unsigned sizes exceeding Long.MAX_VALUE are rejected.</p>
 	 * <p class="zh-CN">全一的大小字段表示未知大小，必须使用 EOS。已知大小允许有或无 EOS。超过 Long.MAX_VALUE 的其他无符号大小会被拒绝。</p>
@@ -265,8 +265,8 @@ public final class LZMAInputStream extends InputStream {
 	}
 
 	/**
-	 * <h4 class="en-US">Read known-size ZIP LZMA framing with optional EOS.</h4>
-	 * <h4 class="zh-CN">读取已知大小且允许可选 EOS 的 ZIP LZMA 封装。</h4>
+	 * <h3 class="en-US">Read known-size ZIP LZMA framing with optional EOS.</h3>
+	 * <h3 class="zh-CN">读取已知大小且允许可选 EOS 的 ZIP LZMA 封装。</h3>
 	 *
 	 * <p class="en-US">Used for protected central directories, which do not have a separate entry EOS flag. Trailing data must still be rejected by the container boundary check.</p>
 	 * <p class="zh-CN">用于没有独立条目 EOS 标志的受保护中央目录。尾随数据仍须由容器边界检查拒绝。</p>
@@ -290,8 +290,8 @@ public final class LZMAInputStream extends InputStream {
 	}
 
 	/**
-	 * <h4 class="en-US">Check stream usability.</h4>
-	 * <h4 class="zh-CN">检查流是否可以继续读取。</h4>
+	 * <h3 class="en-US">Check stream usability.</h3>
+	 * <h3 class="zh-CN">检查流是否可以继续读取。</h3>
 	 *
 	 * @throws IOException <span class="en-US">The stream is closed or an earlier decoding failure is retained.</span>
 	 *                     <span class="zh-CN">流已关闭，或存在先前保存的解码异常。</span>
@@ -306,8 +306,8 @@ public final class LZMAInputStream extends InputStream {
 	}
 
 	/**
-	 * <h4 class="en-US">Read one uncompressed byte.</h4>
-	 * <h4 class="zh-CN">读取一个未压缩字节。</h4>
+	 * <h3 class="en-US">Read one uncompressed byte.</h3>
+	 * <h3 class="zh-CN">读取一个未压缩字节。</h3>
 	 *
 	 * @return <span class="en-US">Unsigned byte from 0 through 255, or -1 at a verified end.</span>
 	 * <span class="zh-CN">范围为 0 至 255 的无符号字节；经过验证的结束处返回 -1。</span>
@@ -321,8 +321,8 @@ public final class LZMAInputStream extends InputStream {
 	}
 
 	/**
-	 * <h4 class="en-US">Read uncompressed bytes and validate boundaries.</h4>
-	 * <h4 class="zh-CN">读取未压缩字节并验证边界。</h4>
+	 * <h3 class="en-US">Read uncompressed bytes and validate boundaries.</h3>
+	 * <h3 class="zh-CN">读取未压缩字节并验证边界。</h3>
 	 *
 	 * <p class="en-US">Read through EOF to complete end validation. The first decoding IOException is retained and rethrown on later reads; close does not drain unread data.</p>
 	 * <p class="zh-CN">读取至 EOF 才能完成全部结束校验；首次解码 IOException 会保存并在后续读取中再次抛出，close 不主动读完剩余数据。</p>
@@ -383,8 +383,8 @@ public final class LZMAInputStream extends InputStream {
 	}
 
 	/**
-	 * <h4 class="en-US">Release decoder memory and close the source once.</h4>
-	 * <h4 class="zh-CN">释放解码内存并只关闭一次输入源。</h4>
+	 * <h3 class="en-US">Release decoder memory and close the source once.</h3>
+	 * <h3 class="zh-CN">释放解码内存并只关闭一次输入源。</h3>
 	 *
 	 * <p class="en-US">Idempotent after close begins, including when delegate close fails. Unread data is not consumed or validated.</p>
 	 * <p class="zh-CN">开始关闭后重复调用无操作，即使底层关闭失败也是如此；不消费或验证未读取的数据。</p>

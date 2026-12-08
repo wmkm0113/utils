@@ -121,8 +121,8 @@ final class LZMADecoder {
 	private int previous;
 
 	/**
-	 * <h4 class="en-US">Allocate shared decoding history.</h4>
-	 * <h4 class="zh-CN">分配共用解码历史。</h4>
+	 * <h3 class="en-US">Allocate shared decoding history.</h3>
+	 * <h3 class="zh-CN">分配共用解码历史。</h3>
 	 *
 	 * <p class="en-US">The framing layer validates memory limits before construction. LZMA2 supplies properties in its first compressed chunk.</p>
 	 * <p class="zh-CN">封装层在构造前验证内存上限；LZMA2 在首个压缩块中提供属性。</p>
@@ -144,8 +144,8 @@ final class LZMADecoder {
 	}
 
 	/**
-	 * <h4 class="en-US">Configure properties and initialize symbol state.</h4>
-	 * <h4 class="zh-CN">设置属性并初始化符号状态。</h4>
+	 * <h3 class="en-US">Configure properties and initialize symbol state.</h3>
+	 * <h3 class="zh-CN">设置属性并初始化符号状态。</h3>
 	 *
 	 * <p class="en-US">Rebuild models and reset the state, recent distances and pending output. Preserve history, previous byte and output position. LZMA2 additionally validates lc + lp before calling.</p>
 	 * <p class="zh-CN">重新创建概率模型，重置状态机、最近距离及待输出内容；保留历史、前一字节和输出位置。LZMA2 调用前还需验证 lc + lp。</p>
@@ -168,8 +168,8 @@ final class LZMADecoder {
 	}
 
 	/**
-	 * <h4 class="en-US">Reset probability and repetition state.</h4>
-	 * <h4 class="zh-CN">重置概率和重复匹配状态。</h4>
+	 * <h3 class="en-US">Reset probability and repetition state.</h3>
+	 * <h3 class="zh-CN">重置概率和重复匹配状态。</h3>
 	 *
 	 * <p class="en-US">Requires configured properties and a verified chunk boundary. Preserve previous byte, dictionary and position context.</p>
 	 * <p class="zh-CN">要求已设置属性，且已验证当前块边界。保留前一字节、字典和位置上下文。</p>
@@ -180,8 +180,8 @@ final class LZMADecoder {
 	}
 
 	/**
-	 * <h4 class="en-US">Invalidate all history references.</h4>
-	 * <h4 class="zh-CN">使全部历史引用失效。</h4>
+	 * <h3 class="en-US">Invalidate all history references.</h3>
+	 * <h3 class="zh-CN">使全部历史引用失效。</h3>
 	 *
 	 * <p class="en-US">Reset the write position, previous byte, pending output and history count without clearing storage. This operation does not reset probability models; the framing layer applies the remaining control-byte transitions.</p>
 	 * <p class="zh-CN">重置写入位置、前一字节、待输出内容和历史计数，无需清空存储；本操作不重置概率模型，其余状态转换由封装层按控制字节处理。</p>
@@ -192,8 +192,8 @@ final class LZMADecoder {
 	}
 
 	/**
-	 * <h4 class="en-US">Check for a partially emitted symbol.</h4>
-	 * <h4 class="zh-CN">检查是否有尚未输出完的符号。</h4>
+	 * <h3 class="en-US">Check for a partially emitted symbol.</h3>
+	 * <h3 class="zh-CN">检查是否有尚未输出完的符号。</h3>
 	 * @return <span class="en-US">Whether a literal or match still has pending output.</span>
 	 * <span class="zh-CN">是否仍有待输出的字面量或匹配字节。</span>
 	 */
@@ -202,8 +202,8 @@ final class LZMADecoder {
 	}
 
 	/**
-	 * <h4 class="en-US">Append one byte to circular history.</h4>
-	 * <h4 class="zh-CN">将一个字节追加到循环历史。</h4>
+	 * <h3 class="en-US">Append one byte to circular history.</h3>
+	 * <h3 class="zh-CN">将一个字节追加到循环历史。</h3>
 	 * @param value <span class="en-US">Unsigned byte from 0 through 255.</span>
 	 * <span class="zh-CN">范围为 0 至 255 的无符号字节。</span>
 	 * @throws IOException <span class="en-US">The output position would overflow.</span>
@@ -222,8 +222,8 @@ final class LZMADecoder {
 	}
 
 	/**
-	 * <h4 class="en-US">Add stored bytes to decoding history.</h4>
-	 * <h4 class="zh-CN">将未压缩字节加入解码历史。</h4>
+	 * <h3 class="en-US">Add stored bytes to decoding history.</h3>
+	 * <h3 class="zh-CN">将未压缩字节加入解码历史。</h3>
 	 *
 	 * <p class="en-US">Caller validates array bounds and ensures the previous symbol has ended. The following compressed chunk may reference these bytes.</p>
 	 * <p class="zh-CN">调用方验证数组边界并确保前一符号已结束，后续压缩块可以引用这些字节。</p>
@@ -246,8 +246,8 @@ final class LZMADecoder {
 	}
 
 	/**
-	 * <h4 class="en-US">Decode and record one output byte.</h4>
-	 * <h4 class="zh-CN">解码并记录一个输出字节。</h4>
+	 * <h3 class="en-US">Decode and record one output byte.</h3>
+	 * <h3 class="zh-CN">解码并记录一个输出字节。</h3>
 	 *
 	 * <p class="en-US">Pending matches resume without decoding another symbol. Always pass false for LZMA2; chunk output length is checked by its framing layer.</p>
 	 * <p class="zh-CN">待输出匹配直接继续，不重新解码符号。LZMA2 必须传入 false，其块输出长度由封装层验证。</p>
@@ -277,8 +277,8 @@ final class LZMADecoder {
 	}
 
 	/**
-	 * <h4 class="en-US">Resolve a zero-based backward distance.</h4>
-	 * <h4 class="zh-CN">解析零基后向距离。</h4>
+	 * <h3 class="en-US">Resolve a zero-based backward distance.</h3>
+	 * <h3 class="zh-CN">解析零基后向距离。</h3>
 	 *
 	 * <p class="en-US">The distance must fit produced history, the declared dictionary and allocated storage before an array is accessed.</p>
 	 * <p class="zh-CN">访问数组前，距离必须同时满足已产生的历史长度、声明字典上限和实际存储大小。</p>
@@ -302,8 +302,8 @@ final class LZMADecoder {
 	}
 
 	/**
-	 * <h4 class="en-US">Decode the next literal, match or EOS.</h4>
-	 * <h4 class="zh-CN">解码下一个字面量、匹配或 EOS。</h4>
+	 * <h3 class="en-US">Decode the next literal, match or EOS.</h3>
+	 * <h3 class="zh-CN">解码下一个字面量、匹配或 EOS。</h3>
 	 * @param range <span class="en-US">Active range decoder.</span>
 	 * <span class="zh-CN">当前区间解码器。</span>
 	 * @param allowEndMarker <span class="en-US">Whether LZMA1 EOS is permitted.</span>
@@ -397,8 +397,8 @@ final class LZMADecoder {
 	}
 
 	/**
-	 * <h4 class="en-US">Release decoder-owned memory.</h4>
-	 * <h4 class="zh-CN">释放解码器持有的内存。</h4>
+	 * <h3 class="en-US">Release decoder-owned memory.</h3>
+	 * <h3 class="zh-CN">释放解码器持有的内存。</h3>
 	 *
 	 * <p class="en-US">Called by the stream wrapper on close. Does not close a stream; the decoder must not be used afterward.</p>
 	 * <p class="zh-CN">由流封装层关闭时调用，不关闭任何流；释放后不得继续使用本解码器。</p>

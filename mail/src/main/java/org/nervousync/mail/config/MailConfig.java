@@ -35,7 +35,6 @@ import java.io.Serializable;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.0.0 $ $Date: Jul 31, 2021 19:06:18 $
  */
-@SuppressWarnings("unused")
 @OutputConfig
 @Signature("signature")
 @XmlType(name = "mail_config", namespace = "https://nervousync.org/schemas/mail")

@@ -17,18 +17,15 @@
 
 package org.nervousync.archive.io.deflate;
 
+import jakarta.annotation.Nonnull;
 import org.nervousync.tree.huffman.HuffmanTree;
 
-import java.io.EOFException;
-import java.io.IOException;
-import java.io.InputStream;
+import java.io.*;
 import java.util.Arrays;
 import java.util.Objects;
 
 /**
  * <h2 class="en-US">Streaming decoder for raw DEFLATE and Deflate64 data</h2>
- * <h2 class="zh-CN">原始 DEFLATE 和 Deflate64 数据的流式解码器</h2>
- *
  * <p class="en-US">
  * Both formats share stored-block parsing, canonical Huffman decoding,
  * and LZ77 history copying. Deflate64 extends the history window to 64 KiB, enables
@@ -43,6 +40,8 @@ import java.util.Objects;
  * Not thread safe. A successful constructor transfers ownership of
  * the source to this stream. Closing releases the source without draining unread data.
  * </p>
+ *
+ * <h2 class="zh-CN">原始 DEFLATE 和 Deflate64 数据的流式解码器</h2>
  * <p class="zh-CN">
  * 两种格式共用未压缩块解析、规范 Huffman 解码及 LZ77 历史数据复制。Deflate64 将历史窗口扩展为 64 KiB，
  * 启用距离符号 30、31，并为长度符号 285 增加 16 个附加位。输入必须是原始压缩数据。本类不解析 ZIP、zlib 或 GZIP 容器头，
@@ -130,20 +129,25 @@ public final class DeflateInputStream extends InputStream {
 	private final byte[] window;
 	/**
 	 * <span class="en-US">Incremental decoder state:</span>
+	 * <ul class="en-US">
+	 *   <li>bits: buffered source bits; the next bit is the least significant bit.</li>
+	 *   <li>bitCount: number of valid buffered bits.</li>
+	 *   <li>position: next history-buffer write index.</li>
+	 *   <li>history: valid history size, capped at the window size.</li>
+	 *   <li>stored: unread bytes in the current stored block.</li>
+	 *   <li>remaining: bytes still to copy for the current LZ77 match.</li>
+	 *   <li>distance: backward distance for the current match.</li>
+	 * </ul>
+	 *
 	 * <span class="zh-CN">跨多次 read() 调用保留的解码状态：</span>
-	 * <ul>
-	 *   <li>bits: buffered source bits; the next bit is the least significant bit.
-	 *       位缓存，下一位位于最低位。</li>
-	 *   <li>bitCount: number of valid buffered bits. 位缓存中的有效位数。</li>
-	 *   <li>position: next history-buffer write index. 历史窗口的下一个写入位置。</li>
-	 *   <li>history: valid history size, capped at the window size.
-	 *       有效历史数据量，最大为窗口长度。</li>
-	 *   <li>stored: unread bytes in the current stored block.
-	 *       当前未压缩块中尚未读取的字节数。</li>
-	 *   <li>remaining: bytes still to copy for the current LZ77 match.
-	 *       当前 LZ77 匹配尚需复制的字节数。</li>
-	 *   <li>distance: backward distance for the current match.
-	 *       当前匹配的回溯距离。</li>
+	 * <ul class="zh-CN">
+	 *   <li>bits: 位缓存，下一位位于最低位。</li>
+	 *   <li>bitCount: 位缓存中的有效位数。</li>
+	 *   <li>position: 历史窗口的下一个写入位置。</li>
+	 *   <li>history: 有效历史数据量，最大为窗口长度。</li>
+	 *   <li>stored: 当前未压缩块中尚未读取的字节数。</li>
+	 *   <li>remaining: 当前 LZ77 匹配尚需复制的字节数。</li>
+	 *   <li>distance: 当前匹配的回溯距离。</li>
 	 * </ul>
 	 */
 	private int bits, bitCount, position, history, stored, remaining, distance;
@@ -163,8 +167,8 @@ public final class DeflateInputStream extends InputStream {
 	private HuffmanTree.Book literals, distances;
 
 	/**
-	 * <p class="en-US">Create a decoder without consuming source data</p>
-	 * <p class="zh-CN">创建解码器，构造时不读取压缩数据</p>
+	 * <h3 class="en-US">Create a decoder without consuming source data</h3>
+	 * <h3 class="zh-CN">创建解码器，构造时不读取压缩数据</h3>
 	 *
 	 * @param source    <span class="en-US">Raw compressed source, closed by this stream</span>
 	 *                  <span class="zh-CN">原始压缩数据源，由本流负责关闭</span>
@@ -180,8 +184,8 @@ public final class DeflateInputStream extends InputStream {
 	}
 
 	/**
-	 * <p class="en-US">Read one decompressed byte</p>
-	 * <p class="zh-CN">读取一个解压后的字节</p>
+	 * <h3 class="en-US">Read one decompressed byte</h3>
+	 * <h3 class="zh-CN">读取一个解压后的字节</h3>
 	 *
 	 * @return <span class="en-US">An unsigned byte in 0..255, or -1 at stream end</span>
 	 * <span class="zh-CN">0..255 的无符号字节，流结束时返回 -1</span>
@@ -195,17 +199,21 @@ public final class DeflateInputStream extends InputStream {
 	}
 
 	/**
-	 * <p class="en-US">Decode into a caller-provided buffer</p>
-	 * <p class="zh-CN">将解压数据写入调用方提供的缓冲区</p>
+	 * <h3 class="en-US">Decode into a caller-provided buffer</h3>
+	 * <p class="en-US">
+	 * A match or stored block may span multiple calls.
+	 * Pending bytes are emitted before another Huffman symbol or block header is decoded.
+	 * </p>
 	 *
-	 * <p class="en-US">A match or stored block may span multiple calls. Pending bytes
-	 * are emitted before another Huffman symbol or block header is decoded.</p>
-	 * <p class="zh-CN">一次匹配或一个未压缩块可跨多次调用。先输出尚未消费的数据，
-	 * 再解析下一个 Huffman 符号或块头。</p>
+	 * <h3 class="zh-CN">将解压数据写入调用方提供的缓冲区</h3>
+	 * <p class="zh-CN">一次匹配或一个未压缩块可跨多次调用。先输出尚未消费的数据，再解析下一个 Huffman 符号或块头。</p>
 	 *
-	 * @param bytes  <span class="en-US">Destination buffer</span><span class="zh-CN">目标缓冲区</span>
-	 * @param offset <span class="en-US">First destination index</span><span class="zh-CN">起始写入位置</span>
-	 * @param length <span class="en-US">Maximum bytes to decode</span><span class="zh-CN">最多解码字节数</span>
+	 * @param bytes  <span class="en-US">Destination buffer</span>
+	 *               <span class="zh-CN">目标缓冲区</span>
+	 * @param offset <span class="en-US">First destination index</span>
+	 *               <span class="zh-CN">起始写入位置</span>
+	 * @param length <span class="en-US">Maximum bytes to decode</span>
+	 *               <span class="zh-CN">最多解码字节数</span>
 	 * @return <span class="en-US">Bytes decoded, zero for a zero-length request, or -1 at EOF</span>
 	 * <span class="zh-CN">解码字节数；请求长度为零时返回 0；流结束时返回 -1</span>
 	 * @throws NullPointerException      <span class="en-US">If bytes is null</span><span class="zh-CN">缓冲区为 null 时抛出</span>
@@ -215,7 +223,7 @@ public final class DeflateInputStream extends InputStream {
 	 *                                   <span class="zh-CN">流已关闭、数据截断、格式错误或底层读取失败时抛出</span>
 	 */
 	@Override
-	public int read(final byte[] bytes, final int offset, final int length) throws IOException {
+	public int read(@Nonnull final byte[] bytes, final int offset, final int length) throws IOException {
 		Objects.checkFromIndexSize(offset, length, bytes.length);
 		if (this.closed) {
 			throw new IOException("Stream closed");
@@ -297,13 +305,14 @@ public final class DeflateInputStream extends InputStream {
 	}
 
 	/**
-	 * <p class="en-US">Read the two Huffman trees of a dynamic block</p>
-	 * <p class="zh-CN">读取动态块的字面量/长度树和距离树</p>
+	 * <h3 class="en-US">Read the two Huffman trees of a dynamic block</h3>
+	 * <p class="en-US">
+	 * A temporary code-length tree decodes the combined sequence of
+	 * literal/length and distance code lengths. Repeat counts are checked before filling.
+	 * </p>
 	 *
-	 * <p class="en-US">A temporary code-length tree decodes the combined sequence of
-	 * literal/length and distance code lengths. Repeat counts are checked before filling.</p>
-	 * <p class="zh-CN">先建立临时码长树，再解码两组目标树的连续码长序列；
-	 * 每次展开重复码长之前均检查边界。</p>
+	 * <h3 class="zh-CN">读取动态块的字面量/长度树和距离树</h3>
+	 * <p class="zh-CN">先建立临时码长树，再解码两组目标树的连续码长序列；每次展开重复码长之前均检查边界。</p>
 	 *
 	 * @throws IOException <span class="en-US">If source data or a Huffman tree is invalid</span>
 	 *                     <span class="zh-CN">输入截断、读取失败或 Huffman 树非法时抛出</span>
@@ -351,8 +360,8 @@ public final class DeflateInputStream extends InputStream {
 	}
 
 	/**
-	 * <p class="en-US">Consume a low-bit-first unsigned value from the bit cache</p>
-	 * <p class="zh-CN">从位缓存中按低位优先读取无符号数值</p>
+	 * <h3 class="en-US">Consume a low-bit-first unsigned value from the bit cache</h3>
+	 * <h3 class="zh-CN">从位缓存中按低位优先读取无符号数值</h3>
 	 *
 	 * @param count <span class="en-US">Requested bit count; internal callers use 0..16</span>
 	 *              <span class="zh-CN">读取位数，内部调用范围为 0..16</span>
@@ -379,8 +388,8 @@ public final class DeflateInputStream extends InputStream {
 	}
 
 	/**
-	 * <p class="en-US">Close the source without decoding remaining data</p>
-	 * <p class="zh-CN">关闭底层输入流，不主动解码剩余数据</p>
+	 * <h3 class="en-US">Close the source without decoding remaining data</h3>
+	 * <h3 class="zh-CN">关闭底层输入流，不主动解码剩余数据</h3>
 	 *
 	 * @throws IOException <span class="en-US">If source closure fails</span>
 	 *                     <span class="zh-CN">关闭底层输入流失败时抛出</span>
@@ -394,21 +403,24 @@ public final class DeflateInputStream extends InputStream {
 	}
 
 	/**
-	 * <span class="en-US">Build an exception with a consistent malformed-data prefix.</span>
-	 * <span class="zh-CN">创建带有统一格式错误前缀的异常。</span>
+	 * <h3 class="en-US">Build an exception with a consistent malformed-data prefix.</h3>
+	 * <h3 class="zh-CN">创建带有统一格式错误前缀的异常。</h3>
 	 *
-	 * @param detail <span class="en-US">Reason for rejection</span><span class="zh-CN">拒绝解码的原因</span>
-	 * @return <span class="en-US">Malformed-stream exception</span><span class="zh-CN">压缩流格式异常</span>
+	 * @param detail <span class="en-US">Reason for rejection</span>
+	 *               <span class="zh-CN">拒绝解码的原因</span>
+	 * @return <span class="en-US">Malformed-stream exception</span>
+	 * <span class="zh-CN">压缩流格式异常</span>
 	 */
+	@Nonnull
 	private static IOException invalid(final String detail) {
 		return new IOException("Invalid DEFLATE stream: " + detail);
 	}
 
 	/**
-	 * <p class="en-US">Validate format-specific code-length rules before delegating
-	 * canonical table construction to the shared HuffmanTree component.</p>
-	 * <p class="zh-CN">先检查 Deflate 专属的码长规则，再交由共用的 HuffmanTree
-	 * 组件建立规范码表；不在归档层重复实现建表算法。</p>
+	 * <h3 class="en-US">Validate format-specific code-length rules before delegating
+	 * canonical table construction to the shared HuffmanTree component.</h3>
+	 * <h3 class="zh-CN">先检查 Deflate 专属的码长规则，再交由共用的 HuffmanTree
+	 * 组件建立规范码表；不在归档层重复实现建表算法。</h3>
 	 *
 	 * @param lengths     <span class="en-US">Code lengths indexed by symbol; zero means unused</span>
 	 *                    <span class="zh-CN">按符号索引的码长，零表示未使用</span>
@@ -423,7 +435,7 @@ public final class DeflateInputStream extends InputStream {
 	 * @throws IOException <span class="en-US">If the code lengths or code space are invalid</span>
 	 *                     <span class="zh-CN">码长、码位分配或码表结构非法时抛出</span>
 	 */
-	private static HuffmanTree.Book buildBook(final int[] lengths, final int maxLength,
+	private static HuffmanTree.Book buildBook(@Nonnull final int[] lengths, final int maxLength,
 	                                          final boolean allowSingle, final boolean allowEmpty) throws IOException {
 		int[] counts = new int[maxLength + 1];
 		int max = 0;
@@ -464,14 +476,18 @@ public final class DeflateInputStream extends InputStream {
 	}
 
 	/**
-	 * <p class="en-US">Decode a symbol using the shared canonical Huffman table.</p>
-	 * <p class="zh-CN">使用共用的规范 Huffman 码表解码一个符号。</p>
-	 *
-	 * <p class="en-US">Read one bit at a time and accumulate the code in arrival order.
+	 * <h3 class="en-US">Decode a symbol using the shared canonical Huffman table.</h3>
+	 * <p class="en-US">
+	 * Read one bit at a time and accumulate the code in arrival order.
 	 * Reading several bits through readBits(n) would instead produce a low-bit-first
-	 * integer, which is not the canonical code expected by Book.getSymbol().</p>
-	 * <p class="zh-CN">逐位读取，并按到达顺序左移累积规范码。不能直接将 readBits(n)
-	 * 返回的低位优先数值传给 Book.getSymbol()，否则会颠倒码字的位序。</p>
+	 * integer, which is not the canonical code expected by Book.getSymbol().
+	 * </p>
+	 *
+	 * <h3 class="zh-CN">使用共用的规范 Huffman 码表解码一个符号。</h3>
+	 * <p class="zh-CN">
+	 * 逐位读取，并按到达顺序左移累积规范码。不能直接将 readBits(n)
+	 * 返回的低位优先数值传给 Book.getSymbol()，否则会颠倒码字的位序。
+	 * </p>
 	 *
 	 * @param book <span class="en-US">Canonical table; null represents an empty distance table</span>
 	 *             <span class="zh-CN">规范码表；null 表示空距离表</span>

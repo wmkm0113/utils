@@ -23,6 +23,7 @@ import org.nervousync.generator.IGenerator;
 import org.nervousync.utils.commons.StringUtils;
 
 import java.lang.management.ManagementFactory;
+import java.util.Objects;
 
 /**
  * <h2 class="en-US">Abstract CUID generator</h2>
@@ -54,8 +55,9 @@ public abstract class CUIDGenerator implements IGenerator<CUID> {
 		return stringBuilder.toString();
 	}
 
+	@Nonnull
 	protected static String processPadding(@Nonnull final String value, final int length) {
-		String result = value;
+		String result = Objects.requireNonNull(value, "value");
 		StringBuilder padding = new StringBuilder();
 		while ((result.length() + padding.length()) != length) {
 			if (result.length() > length) {

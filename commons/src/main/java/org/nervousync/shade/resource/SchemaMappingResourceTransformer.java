@@ -41,12 +41,12 @@ public final class SchemaMappingResourceTransformer implements ReproducibleResou
 	private final StringBuilder stringBuilder = new StringBuilder();
 
 	@Override
-	public void processResource(final String resource, final InputStream is,
-	                            final List<Relocator> relocators, final long time) {
+	public void processResource(final String resource, final InputStream is, final List<Relocator> relocators,
+	                            final long time) {
 		if (BeanUtils.SCHEMA_MAPPING_RESOURCE_PATH.equalsIgnoreCase(resource)) {
 			String content = IOUtils.readContent(is);
 			if (StringUtils.notBlank(content)) {
-				stringBuilder.append(content).append(FileUtils.CRLF);
+				this.stringBuilder.append(content).append(FileUtils.CRLF);
 			}
 		}
 	}

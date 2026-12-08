@@ -102,7 +102,7 @@ public final class ArchiveEntry {
 	 * @param builder <span class="en-US">Archive entry builder</span>
 	 *                <span class="zh-CN">归档条目构建器</span>
 	 */
-	private ArchiveEntry(final Builder builder) {
+	private ArchiveEntry(@Nonnull final Builder builder) {
 		this.entryPath = builder.entryPath;
 		this.entryType = builder.entryType;
 		this.uncompressedSize = builder.uncompressedSize;
@@ -122,6 +122,7 @@ public final class ArchiveEntry {
 	 * @return <span class="en-US">Builder instance object</span>
 	 * <span class="zh-CN">构建器实例对象</span>
 	 */
+	@Nonnull
 	public static Builder newBuilder() {
 		return new Builder();
 	}
@@ -137,6 +138,7 @@ public final class ArchiveEntry {
 	 * @param strict   <span class="en-US">Strict flag</span>
 	 *                 <span class="zh-CN">严格标记</span>
 	 */
+	@Nonnull
 	public static ArchiveEntry describe(final FileHeader header, final TimeZone timeZone, final boolean strict)
 			throws IOException {
 		final Instant[] times = EntryTimes.read(header, strict);
@@ -158,7 +160,7 @@ public final class ArchiveEntry {
 		}
 	}
 
-	public static int entryTypeCode(final EntryType entryType) {
+	public static int entryTypeCode(@Nonnull final EntryType entryType) {
 		return switch (entryType) {
 			case DIRECTORY -> 0x4000;
 			case SYMBOLIC_LINK -> 0xA000;
@@ -167,9 +169,7 @@ public final class ArchiveEntry {
 	}
 
 	/**
-	 * <h3 class="en-US">
-	 * Capture source file attributes without following symbolic links
-	 * </h3>
+	 * <h3 class="en-US">Capture source file attributes without following symbolic links</h3>
 	 * <h3 class="zh-CN">读取源文件属性，不跟随符号链接</h3>
 	 *
 	 * @param path      <span class="en-US">Source file path</span>
@@ -181,6 +181,7 @@ public final class ArchiveEntry {
 	 * @throws IOException <span class="en-US">If the source attributes cannot be read</span>
 	 *                     <span class="zh-CN">无法读取源文件属性时抛出</span>
 	 */
+	@Nonnull
 	public static ArchiveEntry fromPath(final Path path, final String entryPath) throws IOException {
 		Objects.requireNonNull(path, "path");
 		Objects.requireNonNull(entryPath, "entryPath");
@@ -579,6 +580,7 @@ public final class ArchiveEntry {
 		}
 
 		@Override
+		@Nonnull
 		public ArchiveEntry build() throws BuilderException {
 			if (StringUtils.isBlank(this.entryPath)) {
 				throw new BuilderException(0x0000001A0001L);

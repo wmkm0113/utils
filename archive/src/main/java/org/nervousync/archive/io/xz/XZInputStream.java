@@ -17,6 +17,7 @@
 
 package org.nervousync.archive.io.xz;
 
+import jakarta.annotation.Nonnull;
 import org.nervousync.archive.enumerations.xz.XZCheck;
 import org.nervousync.archive.io.counting.CountingInputStream;
 import org.nervousync.archive.io.lzma.LZMA2InputStream;
@@ -34,19 +35,30 @@ import java.util.zip.CheckedInputStream;
 
 /**
  * <h2 class="en-US">Streaming XZ decoder supporting a single LZMA2 filter.</h2>
- * <h2 class="zh-CN">支持单个 LZMA2 过滤器的流式 XZ 解码器。</h2>
- * <p class="en-US">Supports multiple Blocks, all four standard Checks and optional concatenated Streams.
+ * <p class="en-US">
+ * Supports multiple Blocks, all four standard Checks and optional concatenated Streams.
  * Other filter chains and reserved Check IDs are rejected. Index verification uses an ordered
- * SHA-256 summary, without retaining a list of Blocks. No random access is provided.</p>
- * <p class="zh-CN">支持多个 Block、四种标准校验及可选的拼接 Stream；拒绝其他过滤器链及保留校验标识。
- * 索引使用有序 SHA-256 摘要验证，无需保存 Block 列表，不提供随机访问。</p>
- * <p class="en-US">Construction reads no bytes and transfers source ownership on success. Read through
+ * SHA-256 summary, without retaining a list of Blocks. No random access is provided.
+ * </p>
+ * <p class="en-US">
+ * Construction reads no bytes and transfers source ownership on success. Read through
  * EOF to validate the complete container. close does not drain. Single-Stream mode stops immediately
- * after its Footer, leaving padding and following data untouched. Not thread safe.</p>
- * <p class="zh-CN">构造时不读取字节，成功后负责关闭输入源。读取至 EOF 才能验证整个容器，close 不主动读完。
- * 单 Stream 模式在流尾之后立即停止，保留填充及后续数据。非线程安全。</p>
- * <p class="en-US">The dictionary ceiling is not a total-output limit. Enforce output/ratio limits
- * in the caller. Checks detect corruption but do not authenticate data.</p>
+ * after its Footer, leaving padding and following data untouched. Not thread safe.
+ * </p>
+ * <p class="en-US">
+ * The dictionary ceiling is not a total-output limit. Enforce output/ratio limits
+ * in the caller. Checks detect corruption but do not authenticate data.
+ * </p>
+ *
+ * <h2 class="zh-CN">支持单个 LZMA2 过滤器的流式 XZ 解码器。</h2>
+ * <p class="zh-CN">
+ * 支持多个 Block、四种标准校验及可选的拼接 Stream；拒绝其他过滤器链及保留校验标识。
+ * 索引使用有序 SHA-256 摘要验证，无需保存 Block 列表，不提供随机访问。
+ * </p>
+ * <p class="zh-CN">
+ * 构造时不读取字节，成功后负责关闭输入源。读取至 EOF 才能验证整个容器，close 不主动读完。
+ * 单 Stream 模式在流尾之后立即停止，保留填充及后续数据。非线程安全。
+ * </p>
  * <p class="zh-CN">字典上限不是总输出限制，调用方应管理总输出及压缩比限制；校验用于检测损坏，不提供身份认证。</p>
  *
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
@@ -140,35 +152,43 @@ public final class XZInputStream extends InputStream {
 	private IOException failure;
 
 	/**
-	 * <h4 class="en-US">Create a standalone decoder with concatenation enabled.</h4>
-	 * <h4 class="zh-CN">创建启用拼接的独立文件解码器。</h4>
+	 * <h3 class="en-US">Create a standalone decoder with concatenation enabled.</h3>
+	 * <h3 class="zh-CN">创建启用拼接的独立文件解码器。</h3>
 	 *
-	 * @param input compressed source / 压缩输入源
+	 * @param input <span class="en-US">compressed source</span>
+	 *              <span class="zh-CN">压缩输入源</span>
 	 */
 	public XZInputStream(InputStream input) {
 		this(input, LZMAInputStream.DEFAULT_MAX_DICTIONARY, true);
 	}
 
 	/**
-	 * <h4 class="en-US">Select standalone or embedded single-Stream decoding.</h4>
-	 * <h4 class="zh-CN">选择独立文件或嵌入式单 Stream 解码。</h4>
+	 * <h3 class="en-US">Select standalone or embedded single-Stream decoding.</h3>
+	 * <h3 class="zh-CN">选择独立文件或嵌入式单 Stream 解码。</h3>
 	 *
-	 * @param input        compressed source / 压缩输入源
-	 * @param concatenated true consumes concatenated Streams; false preserves following data / true 消费拼接 Stream；false 保留后续数据
+	 * @param input        <span class="en-US">compressed source</span>
+	 *                     <span class="zh-CN">压缩输入源</span>
+	 * @param concatenated <span class="en-US">true consumes concatenated Streams; false preserves following data</span>
+	 *                     <span class="zh-CN">true 消费拼接 Stream；false 保留后续数据</span>
 	 */
 	public XZInputStream(InputStream input, boolean concatenated) {
 		this(input, LZMAInputStream.DEFAULT_MAX_DICTIONARY, concatenated);
 	}
 
 	/**
-	 * <h4 class="en-US">Create a decoder with an explicit dictionary ceiling.</h4>
-	 * <h4 class="zh-CN">指定字典上限创建解码器。</h4>
+	 * <h3 class="en-US">Create a decoder with an explicit dictionary ceiling.</h3>
+	 * <h3 class="zh-CN">指定字典上限创建解码器。</h3>
 	 *
-	 * @param input         source; not consumed during construction / 输入源，构造时不读取
-	 * @param maxDictionary maximum dictionary bytes, at least 4096 / 最大字典字节数，至少 4096
-	 * @param concatenated  whether to consume padding and further Streams / 是否消费填充及后续 Stream
-	 * @throws IllegalArgumentException dictionary ceiling is below 4096 / 字典上限小于 4096
-	 * @throws NullPointerException     source is null / 输入源为 null
+	 * @param input         <span class="en-US">source; not consumed during construction</span>
+	 *                      <span class="zh-CN">输入源，构造时不读取</span>
+	 * @param maxDictionary <span class="en-US">maximum dictionary bytes, at least 4096</span>
+	 *                      <span class="zh-CN">最大字典字节数，至少 4096</span>
+	 * @param concatenated  <span class="en-US">whether to consume padding and further Streams</span>
+	 *                      <span class="zh-CN">是否消费填充及后续 Stream</span>
+	 * @throws IllegalArgumentException <span class="en-US">dictionary ceiling is below 4096</span>
+	 *                                  <span class="zh-CN">字典上限小于 4096</span>
+	 * @throws NullPointerException     <span class="en-US">source is null</span>
+	 *                                  <span class="zh-CN">输入源为 null</span>
 	 */
 	public XZInputStream(InputStream input, int maxDictionary, boolean concatenated) {
 		this.input = Objects.requireNonNull(input, "input");
@@ -180,8 +200,8 @@ public final class XZInputStream extends InputStream {
 	}
 
 	/**
-	 * <span class="en-US">Read a Header, or verify standalone trailing padding and physical EOF.</span>
-	 * <span class="zh-CN">读取流头，或验证独立文件尾部填充及物理 EOF。</span>
+	 * <h3 class="en-US">Read a Header, or verify standalone trailing padding and physical EOF.</h3>
+	 * <h3 class="zh-CN">读取流头，或验证独立文件尾部填充及物理 EOF。</h3>
 	 */
 	private boolean beginStream() throws IOException {
 		int first = this.input.read();
@@ -220,8 +240,8 @@ public final class XZInputStream extends InputStream {
 	}
 
 	/**
-	 * <span class="en-US">Validate a bounded Block Header before allocating the dictionary.</span>
-	 * <span class="zh-CN">分配字典前验证有界的 Block 头。</span>
+	 * <h3 class="en-US">Validate a bounded Block Header before allocating the dictionary.</h3>
+	 * <h3 class="zh-CN">分配字典前验证有界的 Block 头。</h3>
 	 */
 	private void beginBlock(int first) throws IOException {
 		this.blockHeaderSize = (first + 1) * 4;
@@ -264,8 +284,8 @@ public final class XZInputStream extends InputStream {
 	}
 
 	/**
-	 * <span class="en-US">Verify raw termination, sizes, Block Padding and data Check.</span>
-	 * <span class="zh-CN">验证原始流结束、大小、Block 填充及数据校验。</span>
+	 * <h3 class="en-US">Verify raw termination, sizes, Block Padding and data Check.</h3>
+	 * <h3 class="zh-CN">验证原始流结束、大小、Block 填充及数据校验。</h3>
 	 */
 	private void endBlock() throws IOException {
 		if ((this.expectedCompressed >= 0 && this.expectedCompressed != this.blockInput.getCount())
@@ -292,8 +312,8 @@ public final class XZInputStream extends InputStream {
 	}
 
 	/**
-	 * <span class="en-US">Validate Index records, Index CRC, Backward Size, Footer CRC and flags.</span>
-	 * <span class="zh-CN">验证索引记录及 CRC、回溯大小、流尾 CRC 和标志。</span>
+	 * <h3 class="en-US">Validate Index records, Index CRC, Backward Size, Footer CRC and flags.</h3>
+	 * <h3 class="zh-CN">验证索引记录及 CRC、回溯大小、流尾 CRC 和标志。</h3>
 	 */
 	private void endStream() throws IOException {
 		CountingInputStream counted = new CountingInputStream(this.input, XZCodec.MAX_INDEX_SIZE - 5);
@@ -340,8 +360,8 @@ public final class XZInputStream extends InputStream {
 	}
 
 	/**
-	 * <span class="en-US">Refuse closed or previously failed decoding.</span>
-	 * <span class="zh-CN">拒绝关闭后或先前失败后的解码。</span>
+	 * <h3 class="en-US">Refuse closed or previously failed decoding.</h3>
+	 * <h3 class="zh-CN">拒绝关闭后或先前失败后的解码。</h3>
 	 */
 	private void ensureOpen() throws IOException {
 		if (this.closed) {
@@ -353,8 +373,8 @@ public final class XZInputStream extends InputStream {
 	}
 
 	/**
-	 * <span class="en-US">Read one unsigned output byte, or -1 after complete validation.</span>
-	 * <span class="zh-CN">读取一个无符号输出字节，完整验证结束后返回 -1。</span>
+	 * <h3 class="en-US">Read one unsigned output byte, or -1 after complete validation.</h3>
+	 * <h3 class="zh-CN">读取一个无符号输出字节，完整验证结束后返回 -1。</h3>
 	 */
 	@Override
 	public int read() throws IOException {
@@ -363,17 +383,22 @@ public final class XZInputStream extends InputStream {
 	}
 
 	/**
-	 * <h4 class="en-US">Read uncompressed bytes, progressing across Blocks and Streams.</h4>
-	 * <h4 class="zh-CN">读取未压缩字节，并跨越 Block 及 Stream。</h4>
+	 * <h3 class="en-US">Read uncompressed bytes, progressing across Blocks and Streams.</h3>
+	 * <h3 class="zh-CN">读取未压缩字节，并跨越 Block 及 Stream。</h3>
 	 *
-	 * @param bytes  destination array / 目标数组
-	 * @param offset destination start / 目标起始位置
-	 * @param length maximum requested bytes / 最多请求的字节数
-	 * @return byte count, zero for a zero-length request, or -1 at verified end / 字节数，零长度请求为 0，验证结束后为 -1
-	 * @throws IOException format/check failure, delegate failure or closed stream / 格式或校验错误、底层流失败或流已关闭
+	 * @param bytes  <span class="en-US">destination array</span>
+	 *               <span class="zh-CN">目标数组</span>
+	 * @param offset <span class="en-US">destination start</span>
+	 *               <span class="zh-CN">目标起始位置</span>
+	 * @param length <span class="en-US">maximum requested bytes</span>
+	 *               <span class="zh-CN">最多请求的字节数</span>
+	 * @return <span class="en-US">byte count, zero for a zero-length request, or -1 at verified end</span>
+	 * <span class="zh-CN">字节数，零长度请求为 0，验证结束后为 -1</span>
+	 * @throws IOException <span class="en-US">format/check failure, delegate failure or closed stream</span>
+	 *                     <span class="zh-CN">格式或校验错误、底层流失败或流已关闭</span>
 	 */
 	@Override
-	public int read(byte[] bytes, int offset, int length) throws IOException {
+	public int read(@Nonnull byte[] bytes, int offset, int length) throws IOException {
 		Objects.checkFromIndexSize(offset, length, bytes.length);
 		this.ensureOpen();
 		if (length == 0) {
@@ -412,8 +437,8 @@ public final class XZInputStream extends InputStream {
 	}
 
 	/**
-	 * <span class="en-US">Release the active dictionary and close once, without reading remaining data.</span>
-	 * <span class="zh-CN">释放当前字典并只关闭一次，不读取剩余数据。</span>
+	 * <h3 class="en-US">Release the active dictionary and close once, without reading remaining data.</h3>
+	 * <h3 class="zh-CN">释放当前字典并只关闭一次，不读取剩余数据。</h3>
 	 */
 	@Override
 	public void close() throws IOException {

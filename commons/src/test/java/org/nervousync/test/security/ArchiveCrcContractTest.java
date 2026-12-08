@@ -28,15 +28,14 @@ import java.nio.charset.StandardCharsets;
 import java.util.Random;
 import java.util.zip.CRC32;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 
 /** ZIP 与 BZip2 使用不同 CRC 参数；同时约束流式状态和 finish/reset 行为。 */
 final class ArchiveCrcContractTest {
 
 	@ParameterizedTest
 	@ValueSource(strings = {"CRC-32/ISO-HDLC", "CRC-32/BZIP2"})
-	void standardVectorAndFinishResetContract(String algorithm) throws Exception {
+	void standardVectorAndFinishResetContract(String algorithm) {
 		byte[] vector = "123456789".getBytes(StandardCharsets.US_ASCII);
 		long expected = algorithm.equals("CRC-32/BZIP2") ? 0xFC891918L : 0xCBF43926L;
 		CRCAdaptor crc = DigestUtils.CRCAdaptor(algorithm);
@@ -58,7 +57,7 @@ final class ArchiveCrcContractTest {
 
 	@ParameterizedTest
 	@ValueSource(strings = {"CRC-32/ISO-HDLC", "CRC-32/BZIP2"})
-	void fragmentedUpdatesMatchIndependentOracles(String algorithm) throws Exception {
+	void fragmentedUpdatesMatchIndependentOracles(String algorithm) {
 		Random random = new Random(0xC2C32);
 		for (int length : new int[] {0, 1, 2, 7, 255, 256, 8191, 8192, 65537}) {
 			byte[] bytes = new byte[length];

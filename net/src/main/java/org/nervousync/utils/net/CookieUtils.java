@@ -16,7 +16,6 @@
  */
 package org.nervousync.utils.net;
 
-import jakarta.annotation.Nonnull;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -34,7 +33,6 @@ import java.util.stream.Stream;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.2.0 $ $Date: Jan 13, 2010 13:49:41 $
  */
-@SuppressWarnings("unused")
 public final class CookieUtils {
 
 	/**
@@ -161,8 +159,9 @@ public final class CookieUtils {
 	 * @return <span class="en-US">Cookie instance or null if not exists</span>
 	 * <span class="zh-CN">Cookie实例对象，如果不存在则返回null</span>
 	 */
-	public static Optional<Cookie> getCookie(final String cookieName, @Nonnull final HttpServletRequest request) {
-		return Optional.ofNullable(request.getCookies())
+	public static Optional<Cookie> getCookie(final String cookieName, final HttpServletRequest request) {
+		return Optional.ofNullable(request)
+				.map(HttpServletRequest::getCookies)
 				.flatMap(cookies ->
 						Stream.of(cookies)
 								.filter(cookie -> ObjectUtils.nullSafeEquals(cookie.getName(), cookieName))

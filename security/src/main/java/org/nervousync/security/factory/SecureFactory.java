@@ -318,7 +318,7 @@ public final class SecureFactory {
 	 *                     <span class="zh-CN">安全配置信息</span>
 	 */
 	private void register(@Nonnull final SecureConfig secureConfig) {
-		if (this.registeredNodes.containsKey(secureConfig.getSecureName())) {
+		if (this.registeredNodes.containsKey(Objects.requireNonNull(secureConfig, "secureConfig").getSecureName())) {
 			LOGGER.warn("Security_Override_Config", secureConfig.getSecureName());
 		}
 		this.registeredNodes.put(secureConfig.getSecureName(), new SecureNode(secureConfig));
@@ -334,7 +334,7 @@ public final class SecureFactory {
 	 * <span class="zh-CN">保存结果</span>
 	 */
 	private static synchronized boolean saveSetting(@Nonnull final SecureConfig secureConfig) {
-		if (StringUtils.isEmpty(secureConfig.getSecureName())) {
+		if (StringUtils.isEmpty(Objects.requireNonNull(secureConfig, "secureConfig").getSecureName())) {
 			return Boolean.FALSE;
 		}
 		SecureSettings secureSettings = readConfigure();
@@ -412,6 +412,7 @@ public final class SecureFactory {
 	 * <span class="zh-CN">执行结果</span>
 	 */
 	private static SecureConfig newConfig(@Nonnull final String secureName, @Nonnull final SecureAlgorithm algorithm) {
+		Objects.requireNonNull(secureName, "secureName");
 		if (StringUtils.isEmpty(secureName)) {
 			LOGGER.error("Secure_Name_Empty_Error");
 			return null;
@@ -444,6 +445,7 @@ public final class SecureFactory {
 	 * <span class="zh-CN">初始化的数据</span>
 	 */
 	private static byte[] initKey(@Nonnull final byte[] dataBytes, final boolean encrypt) {
+		Objects.requireNonNull(dataBytes, "dataBytes");
 		return Optional.ofNullable(FACTORY_NODE)
 				.filter(SecureNode::isInitialized)
 				.flatMap(factoryNode -> factoryNode.initCryptor(encrypt))
@@ -458,30 +460,24 @@ public final class SecureFactory {
 				.orElse(dataBytes);
 	}
 
-	private static byte[] generateIv(final SecureAlgorithm secureAlgorithm) {
-		String algorithm;
-		switch (secureAlgorithm) {
-			case RSA2048:
-				algorithm = "RSA";
-				break;
-			case SM2:
-				algorithm = "SM2";
-				break;
-			case AES128:
-			case AES192:
-			case AES256:
-				algorithm = "AES";
-				break;
-			case TRIPLE_DES:
-				algorithm = "DESede";
-				break;
-			case SM4:
-				algorithm = "SM4";
-				break;
-			default:
-				return null;
-		}
-		return CryptoUtils.generateIV(algorithm, "CBC");
+	/**
+	 * <h3 class="en-US">Generate random initialization vector data</h3>
+	 * <h3 class="zh-CN">生成随机初始向量</h3>
+	 *
+	 * @param secureAlgorithm <span class="en-US">Secure algorithm</span>
+	 *                        <span class="zh-CN">安全算法</span>
+	 * @return <span class="en-US">Initialization vector data</span>
+	 * <span class="zh-CN">初始向量数据</span>
+	 */
+	private static byte[] generateIv(@Nonnull final SecureAlgorithm secureAlgorithm) {
+		return switch (secureAlgorithm) {
+			case RSA2048 -> CryptoUtils.generateIV("RSA", "CBC");
+			case SM2 -> CryptoUtils.generateIV("SM2", "CBC");
+			case AES128, AES192, AES256 -> CryptoUtils.generateIV("AES", "CBC");
+			case TRIPLE_DES -> CryptoUtils.generateIV("DESede", "CBC");
+			case SM4 -> CryptoUtils.generateIV("SM4", "CBC");
+			default -> null;
+		};
 	}
 
 	/**
@@ -493,8 +489,8 @@ public final class SecureFactory {
 	 * @return <span class="en-US">Generated key data bytes</span>
 	 * <span class="zh-CN">生成的安全密钥数据</span>
 	 */
-	private static byte[] generate(final SecureAlgorithm secureAlgorithm) {
-		return switch (secureAlgorithm) {
+	private static byte[] generate(@Nonnull final SecureAlgorithm secureAlgorithm) {
+		return switch (Objects.requireNonNull(secureAlgorithm, "secureAlgorithm")) {
 			case RSA2048 -> convertKeyPair(CryptoUtils.RSAKeyPair(2048), "SHA256withRSA");
 			case SM2 -> convertKeyPair(CryptoUtils.SM2KeyPair(), "SM3withSM2");
 			case AES128 -> CryptoUtils.AES128Key();
@@ -517,6 +513,7 @@ public final class SecureFactory {
 	 * @return <span class="en-US">Generated key data bytes</span>
 	 * <span class="zh-CN">生成的安全密钥数据</span>
 	 */
+	@Nonnull
 	private static byte[] convertKeyPair(final KeyPair keyPair, final String signAlgorithm) {
 		long currentTime = DateTimeUtils.currentTimeMillis();
 		return CertificateUtils.PKCS12(keyPair, currentTime, new Date(currentTime),
@@ -571,6 +568,7 @@ public final class SecureFactory {
 		 *                     <span class="zh-CN">安全配置信息</span>
 		 */
 		private SecureNode(@Nonnull final AbstractConfig secureConfig) {
+			Objects.requireNonNull(secureConfig, "secureConfig");
 			final byte[] keyBytes =
 					SecureFactory.initKey(StringUtils.base64Decode(secureConfig.getSecureKey()), Boolean.FALSE);
 			final byte[] ivBytes = StringUtils.isEmpty(secureConfig.getIvData())

@@ -55,17 +55,6 @@ public final class CountingInputStream extends InputStream {
 	 *
 	 * @param sourceStream <span class="en-US">Source input stream instance object</span>
 	 *                     <span class="zh-CN">源输入流</span>
-	 */
-	public CountingInputStream(final InputStream sourceStream) {
-		this(sourceStream, Long.MAX_VALUE);
-	}
-
-	/**
-	 * <h3 class="en-US">Constructor method for the counting input stream</h3>
-	 * <h3 class="zh-CN">计数输入流的构造方法</h3>
-	 *
-	 * @param sourceStream <span class="en-US">Source input stream instance object</span>
-	 *                     <span class="zh-CN">源输入流</span>
 	 * @param limit        <span class="en-US">Maximum limit size</span>
 	 *                     <span class="zh-CN">最大值限制</span>
 	 */

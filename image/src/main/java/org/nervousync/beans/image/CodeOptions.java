@@ -11,6 +11,7 @@ import org.nervousync.utils.commons.StringUtils;
 
 import java.awt.*;
 import java.util.Arrays;
+import java.util.Objects;
 
 /**
  * <h2 class="en-US">Barcode/QR code generate options</h2>
@@ -19,7 +20,6 @@ import java.util.Arrays;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.0 $ $Date: Jul 13, 2016 16:41:24 $
  */
-@SuppressWarnings("unused")
 public final class CodeOptions {
 
 	/**
@@ -102,13 +102,13 @@ public final class CodeOptions {
 	                    final String fileFormat, final String encoding,
 	                    @Nonnull final Color onColor, @Nonnull final Color offColor,
 	                    final ErrorCorrectionLevel errorLevel, final int correctionLevel, final MarkOptions markOptions) {
-		this.codeFormat = codeFormat;
+		this.codeFormat = Objects.requireNonNull(codeFormat, "codeFormat");
 		this.codeWidth = codeWidth;
 		this.codeHeight = codeHeight;
 		this.fileFormat = StringUtils.isEmpty(fileFormat) ? "PNG" : fileFormat;
 		this.encoding = StringUtils.isEmpty(encoding) ? Globals.DEFAULT_ENCODING : encoding;
-		this.onColor = onColor;
-		this.offColor = offColor;
+		this.onColor = Objects.requireNonNull(onColor, "onColor");
+		this.offColor = Objects.requireNonNull(offColor, "offColor");
 		this.errorLevel = errorLevel;
 		this.correctionLevel = correctionLevel;
 		this.markOptions = markOptions;
@@ -305,7 +305,7 @@ public final class CodeOptions {
 		 *                   <span class="zh-CN">生成格式类型</span>
 		 */
 		OptionsBuilder(@Nonnull final BarcodeFormat codeFormat) {
-			this.codeFormat = codeFormat;
+			this.codeFormat = Objects.requireNonNull(codeFormat, "codeFormat");
 		}
 
 		/**
@@ -411,7 +411,7 @@ public final class CodeOptions {
 		 * <span class="zh-CN">当前构建器实例对象</span>
 		 */
 		public OptionsBuilder errorLevel(@Nonnull final ErrorCorrectionLevel errorLevel) {
-			this.errorLevel = errorLevel;
+			this.errorLevel = Objects.requireNonNull(errorLevel, "errorLevel");
 			return this;
 		}
 
@@ -472,6 +472,7 @@ public final class CodeOptions {
 		}
 
 		@Override
+		@Nonnull
 		public CodeOptions build() throws BuilderException {
 			if (this.codeWidth <= Globals.INITIALIZE_INT_VALUE || this.codeHeight <= Globals.INITIALIZE_INT_VALUE) {
 				throw new BuilderException(0x0000001D0001L);

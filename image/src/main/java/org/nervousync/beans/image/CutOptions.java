@@ -16,6 +16,7 @@
  */
 package org.nervousync.beans.image;
 
+import jakarta.annotation.Nonnull;
 import org.nervousync.commons.Globals;
 
 /**
@@ -25,7 +26,6 @@ import org.nervousync.commons.Globals;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.1.0 $ $Date: Sep 22, 2022 17:36:55 $
  */
-@SuppressWarnings("unused")
 public final class CutOptions {
 	/**
 	 * <h3 class="en-US">Begin position X, default value is 0</h3>
@@ -79,6 +79,7 @@ public final class CutOptions {
 	 * @return <span class="en-US">Initialized CutOptions instance</span>
 	 * <span class="en-US">初始化的CutOptions实例对象</span>
 	 */
+	@Nonnull
 	public static CutOptions newInstance(final int cutWidth, final int cutHeight) {
 		return newInstance(Globals.DEFAULT_VALUE_INT, Globals.DEFAULT_VALUE_INT, cutWidth, cutHeight);
 	}
@@ -98,6 +99,7 @@ public final class CutOptions {
 	 * @return <span class="en-US">Initialized CutOptions instance</span>
 	 * <span class="en-US">初始化的CutOptions实例对象</span>
 	 */
+	@Nonnull
 	public static CutOptions newInstance(final int positionX, final int positionY,
 	                                     final int cutWidth, final int cutHeight) {
 		return new CutOptions(positionX, positionY, cutWidth, cutHeight);

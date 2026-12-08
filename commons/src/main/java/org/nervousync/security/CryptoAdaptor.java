@@ -17,8 +17,10 @@
 
 package org.nervousync.security;
 
+import jakarta.annotation.Nonnull;
 import org.nervousync.commons.Globals;
 import org.nervousync.exceptions.crypto.CryptoException;
+import org.nervousync.utils.commons.StringUtils;
 import org.nervousync.utils.logger.LoggerUtils;
 
 import java.nio.ByteBuffer;
@@ -49,7 +51,9 @@ public abstract class CryptoAdaptor {
 	 *                         <span class="zh-CN">当处理数据时出现异常</span>
 	 */
 	public final void append(final String strIn) throws CryptoException {
-		this.append(strIn.getBytes(StandardCharsets.UTF_8));
+		if (StringUtils.notBlank(strIn)) {
+			this.append(strIn.getBytes(StandardCharsets.UTF_8));
+		}
 	}
 
 	/**
@@ -75,7 +79,9 @@ public abstract class CryptoAdaptor {
 	 *                         <span class="zh-CN">当处理数据时出现异常</span>
 	 */
 	public final void append(final ByteBuffer inBuffer) throws CryptoException {
-		this.append(inBuffer.array());
+		if (inBuffer != null) {
+			this.append(inBuffer.array());
+		}
 	}
 
 	/**
@@ -132,8 +138,9 @@ public abstract class CryptoAdaptor {
 	 * @throws CryptoException <span class="en-US">If an error occurs when process data</span>
 	 *                         <span class="zh-CN">当处理数据时出现异常</span>
 	 */
+	@Nonnull
 	public final byte[] finish(final String strIn) throws CryptoException {
-		return this.finish(strIn.getBytes(StandardCharsets.UTF_8));
+		return StringUtils.isEmpty(strIn) ? this.finish() : this.finish(strIn.getBytes(StandardCharsets.UTF_8));
 	}
 
 	/**
@@ -147,6 +154,7 @@ public abstract class CryptoAdaptor {
 	 * @throws CryptoException <span class="en-US">If an error occurs when process data</span>
 	 *                         <span class="zh-CN">当处理数据时出现异常</span>
 	 */
+	@Nonnull
 	public final byte[] finish(final byte[] dataBytes) throws CryptoException {
 		return this.finish(dataBytes, 0, dataBytes.length);
 	}
@@ -162,8 +170,9 @@ public abstract class CryptoAdaptor {
 	 * @throws CryptoException <span class="en-US">If an error occurs when process data</span>
 	 *                         <span class="zh-CN">当处理数据时出现异常</span>
 	 */
+	@Nonnull
 	public final byte[] finish(final ByteBuffer inBuffer) throws CryptoException {
-		return this.finish(inBuffer.array());
+		return (inBuffer == null) ? this.finish() : this.finish(inBuffer.array());
 	}
 
 	public int macLength() {
@@ -200,6 +209,7 @@ public abstract class CryptoAdaptor {
 	 * @throws CryptoException <span class="en-US">If an error occurs when process data</span>
 	 *                         <span class="zh-CN">当处理数据时出现异常</span>
 	 */
+	@Nonnull
 	public abstract byte[] finish(final byte[] dataBytes, final int position, final int length) throws CryptoException;
 
 	/**

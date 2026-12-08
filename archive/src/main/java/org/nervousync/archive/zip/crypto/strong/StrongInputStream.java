@@ -17,6 +17,7 @@
 
 package org.nervousync.archive.zip.crypto.strong;
 
+import jakarta.annotation.Nonnull;
 import org.nervousync.archive.commons.ZipGlobals;
 import org.nervousync.archive.enumerations.zip.PasswordPurpose;
 import org.nervousync.archive.enumerations.zip.StrongAccessMode;
@@ -91,6 +92,7 @@ public final class StrongInputStream extends CryptoInputStream<StrongCryptoEngin
 	 * @throws IOException <span class="en-US">If read data failed or data invalid</span>
 	 *                     <span class="zh-CN">读取出错或数据非法</span>
 	 */
+	@Nonnull
 	public static StrongInputStream centralDirectory(final String archivePath, final InputStream sourceStream,
 	                                                 final Zip64EndCentralDirectory.Protection protection,
 	                                                 final PasswordProvider passwordProvider,
@@ -152,6 +154,7 @@ public final class StrongInputStream extends CryptoInputStream<StrongCryptoEngin
 	 * @throws IOException <span class="en-US">If read data failed or data invalid</span>
 	 *                     <span class="zh-CN">读取出错或数据非法</span>
 	 */
+	@Nonnull
 	public static StrongInputStream entry(final String archivePath, final String entryPath, final InputStream sourceStream,
 	                                      final long storedSize, final PasswordProvider passwordProvider,
 	                                      final CertificateProvider certificateProvider,
@@ -200,6 +203,47 @@ public final class StrongInputStream extends CryptoInputStream<StrongCryptoEngin
 						Globals.DEFAULT_VALUE_LONG, decryptionHeader));
 	}
 
+	/** Creates a payload decryptor from a validated local decryption header. */
+	@Nonnull
+	public static StrongCryptoEngine descriptorEngine(final String entryPath, final PasswordProvider passwords,
+	                                                  final CertificateProvider certificates,
+	                                                  final StrongDecryptionHeader header) throws IOException {
+		EncryptionProvider cipher = EncryptionProvider.resolve(header.algorithm());
+		byte[] iv = header.ivData();
+		cipher.validateHeader(header.algorithm(), header.keyBitLength(), header.flags(), iv);
+		return initEngine("", entryPath, passwords, certificates, PasswordPurpose.READ_ENTRY, cipher, iv,
+				Globals.DEFAULT_VALUE_LONG, header);
+	}
+
+	/**
+	 * <h3 class="en-US">Derive and validate the Strong Encryption session key</h3>
+	 *
+	 * <h3 class="zh-CN">派生并验证 Strong Encryption 会话密钥</h3>
+	 *
+	 * @param archivePath <span class="en-US">Archive path</span>
+	 *                    <span class="zh-CN">归档路径</span>
+	 * @param entryPath <span class="en-US">Entry path</span>
+	 *                  <span class="zh-CN">归档内的条目路径</span>
+	 * @param passwordProvider <span class="en-US">Password provider</span>
+	 *                         <span class="zh-CN">密码凭据提供者</span>
+	 * @param certificateProvider <span class="en-US">Certificate provider</span>
+	 *                            <span class="zh-CN">证书凭据提供者</span>
+	 * @param purpose <span class="en-US">Purpose of the credential request</span>
+	 *                <span class="zh-CN">凭据请求用途</span>
+	 * @param cipher <span class="en-US">Cipher</span>
+	 *               <span class="zh-CN">加密算法提供者</span>
+	 * @param ivData <span class="en-US">Iv data</span>
+	 *               <span class="zh-CN">初始化向量</span>
+	 * @param expectSize <span class="en-US">Expected plaintext length in bytes</span>
+	 *                   <span class="zh-CN">期望的明文长度</span>
+	 * @param decryptionHeader <span class="en-US">Decryption header</span>
+	 *                         <span class="zh-CN">强加密解密头</span>
+	 * @return <span class="en-US">Initialized Strong Encryption engine</span>
+	 *         <span class="zh-CN">已初始化的强加密引擎</span>
+	 * @throws IOException <span class="en-US">If the operation cannot complete on the underlying archive or stream</span>
+	 *                     <span class="zh-CN">无法在底层归档或数据流上完成操作时抛出</span>
+	 */
+	@Nonnull
 	private static StrongCryptoEngine initEngine(final String archivePath, final String entryPath,
 	                                             final PasswordProvider passwordProvider,
 	                                             final CertificateProvider certificateProvider,

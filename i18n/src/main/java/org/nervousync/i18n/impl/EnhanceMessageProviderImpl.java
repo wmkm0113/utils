@@ -45,7 +45,6 @@ import java.util.*;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.0.0 $ $Date: Jul 19, 2023 16:39:41 $
  */
-@SuppressWarnings("unused")
 @Provider(name = "enhanceI18NProvider", titleKey = "enhance.i18n.provider.title", descriptionKey = "enhance.i18n.provider.description")
 public final class EnhanceMessageProviderImpl implements MessageProvider {
 
@@ -178,9 +177,12 @@ public final class EnhanceMessageProviderImpl implements MessageProvider {
 	 * @param clazz <span class="en-US">Class instance</span>
 	 *              <span class="zh-CN">类实例对象</span>
 	 */
-	private String bundleKey(final Class<?> clazz) {
-		String jarPath = URLDecoder.decode(clazz.getProtectionDomain().getCodeSource().getLocation().getFile(),
-				Charset.defaultCharset());
+	private String bundleKey(@Nonnull final Class<?> clazz) {
+		String jarPath =
+				URLDecoder.decode(
+						Objects.requireNonNull(clazz, "clazz").getProtectionDomain()
+								.getCodeSource().getLocation().getFile(),
+						Charset.defaultCharset());
 		return this.identifyKeyMap.getOrDefault(jarPath, Globals.DEFAULT_VALUE_STRING);
 	}
 

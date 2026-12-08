@@ -25,6 +25,7 @@ import org.nervousync.utils.logger.LoggerUtils;
 
 import javax.management.*;
 import java.lang.management.ManagementFactory;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -34,7 +35,6 @@ import java.util.Optional;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.1.4 $ $Date: Jan 13, 2010 16:26:58 $
  */
-@SuppressWarnings("unused")
 public final class JMXUtils {
 
 	/**
@@ -66,6 +66,7 @@ public final class JMXUtils {
 	 * <span class="zh-CN">监控对象的ObjectName</span>
 	 */
 	public static String name(@Nonnull final Object mbeanObject) {
+		Objects.requireNonNull(mbeanObject, "mbeanObject");
 		if (!mbeanObject.getClass().isAnnotationPresent(Monitor.class)) {
 			return null;
 		}
@@ -104,6 +105,8 @@ public final class JMXUtils {
 	 *                    <span class="zh-CN">标准MBean对象</span>
 	 */
 	public static void register(@Nonnull final String beanName, @Nonnull final Object mbeanObject) {
+		Objects.requireNonNull(beanName, "beanName");
+		Objects.requireNonNull(mbeanObject, "mbeanObject");
 		try {
 			MBEAN_SERVER.registerMBean(mbeanObject, new ObjectName(beanName));
 		} catch (MalformedObjectNameException e) {
@@ -129,6 +132,7 @@ public final class JMXUtils {
 	 *                 <span class="zh-CN">MBean 的对象名称</span>
 	 */
 	public static void unregister(@Nonnull final String beanName) {
+		Objects.requireNonNull(beanName, "beanName");
 		try {
 			MBEAN_SERVER.unregisterMBean(new ObjectName(beanName));
 		} catch (MalformedObjectNameException e) {
@@ -153,7 +157,7 @@ public final class JMXUtils {
 	 * @param mbeanObject <span class="en-US">Standard MBean object</span>
 	 *                    <span class="zh-CN">标准MBean对象</span>
 	 */
-	public static void unregister(final Object mbeanObject) {
+	public static void unregister(@Nonnull final Object mbeanObject) {
 		Optional.ofNullable(JMXUtils.name(mbeanObject))
 				.filter(StringUtils::notBlank)
 				.ifPresent(JMXUtils::unregister);

@@ -25,6 +25,7 @@ import org.nervousync.i18n.MessageAgent;
 import org.nervousync.logger.LogConfigurator;
 import org.nervousync.utils.commons.FileUtils;
 import org.nervousync.utils.commons.StringUtils;
+import org.nervousync.utils.i18n.LocaleUtils;
 import org.nervousync.utils.i18n.MultilingualUtils;
 import org.slf4j.LoggerFactory;
 
@@ -49,7 +50,6 @@ import java.util.*;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.2.0 $ $Date: Sep 15, 2018 16:54:27 $
  */
-@SuppressWarnings("unused")
 public final class LoggerUtils {
 
 	/**
@@ -117,6 +117,30 @@ public final class LoggerUtils {
 	                                       final PackageLogger... packageLoggers) {
 		if (LOG_CONFIGURATOR != null) {
 			LOG_CONFIGURATOR.initLogger(basePath, rootLevel, packageLoggers);
+		}
+	}
+
+	/**
+	 * <h3 class="en-US">Convert error code strings to Long values.</h3>
+	 * <h3 class="zh-CN">转换错误代码字符串为Long值</h3>
+	 *
+	 * @param errorCode <span class="en-US">Error code string</span>
+	 *                  <span class="zh-CN">错误代码字符串</span>
+	 * @return <span class="en-US">Converted long value</span>
+	 * <span class="zh-CN">转换后的Long值</span>
+	 */
+	public static long parseErrorCode(final String errorCode) {
+		if (LocaleUtils.isEmpty(errorCode)) {
+			return Globals.DEFAULT_VALUE_LONG;
+		}
+		if (errorCode.startsWith("0x")) {
+			return Long.parseLong(errorCode.substring(2), 16);
+		} else if (errorCode.startsWith("0o")) {
+			return Long.parseLong(errorCode.substring(2), 8);
+		} else if (errorCode.startsWith("0b")) {
+			return Long.parseLong(errorCode.substring(2), 2);
+		} else {
+			return Long.parseLong(errorCode.startsWith("0d") ? errorCode.substring(2) : errorCode);
 		}
 	}
 
@@ -560,6 +584,7 @@ public final class LoggerUtils {
 		 * <span class="zh-CN">错误信息</span>
 		 */
 		private String errorMessage(@Nonnull final Throwable throwable) {
+			Objects.requireNonNull(throwable, "throwable");
 			StringBuilder stringBuilder = new StringBuilder();
 			if (throwable instanceof AbstractException) {
 				Optional.ofNullable(this.multiAgent.findMessage("Code_Error",

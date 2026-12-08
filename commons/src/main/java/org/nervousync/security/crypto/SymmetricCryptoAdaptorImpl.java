@@ -33,6 +33,7 @@ import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.RC2ParameterSpec;
 import java.io.ByteArrayOutputStream;
 import java.security.spec.AlgorithmParameterSpec;
+import java.util.Objects;
 
 /**
  * <h2 class="en-US">Abstract symmetric crypto adapter class</h2>
@@ -77,7 +78,7 @@ public abstract class SymmetricCryptoAdaptorImpl extends CryptoAdaptorImpl {
 	protected SymmetricCryptoAdaptorImpl(@Nonnull final String providerName, @Nonnull final CipherConfig cipherConfig,
 	                                     @Nonnull final CryptoMode cryptoMode, @Nonnull final CipherKey cipherKey,
 	                                     final CipherParameters parameters) {
-		this.providerName = providerName;
+		this.providerName = Objects.requireNonNull(providerName, "providerName");
 		this.config(cipherConfig, cryptoMode, cipherKey, parameters);
 	}
 
@@ -101,6 +102,7 @@ public abstract class SymmetricCryptoAdaptorImpl extends CryptoAdaptorImpl {
 	}
 
 	@Override
+	@Nonnull
 	public final byte[] update(final byte[] dataBytes, final int position, final int length) throws CryptoException {
 		if (dataBytes == null || position < 0 || length < 0 || position > dataBytes.length - length) {
 			throw new CryptoException(0x000000150001L);
@@ -120,6 +122,7 @@ public abstract class SymmetricCryptoAdaptorImpl extends CryptoAdaptorImpl {
 	}
 
 	@Override
+	@Nonnull
 	public final byte[] finish(final byte[] dataBytes, final int position, final int length) throws CryptoException {
 		if (dataBytes == null || position < 0 || length < 0 || position > dataBytes.length - length) {
 			throw new CryptoException(0x000000150001L);

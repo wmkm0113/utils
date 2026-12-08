@@ -21,10 +21,7 @@ import java.io.Serializable;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.net.SocketException;
-import java.util.ArrayList;
-import java.util.Enumeration;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 import jakarta.annotation.Nonnull;
 import org.nervousync.exceptions.network.NetworkInfoException;
@@ -96,7 +93,7 @@ public final class NetworkInfo implements Serializable {
 						if (address.length() == 1) {
 							stringBuilder.append("0");
 						}
-						stringBuilder.append(address.toUpperCase());
+						stringBuilder.append(address.toUpperCase(Locale.ROOT));
 					}
 					this.macAddress = stringBuilder.substring(1);
 				}

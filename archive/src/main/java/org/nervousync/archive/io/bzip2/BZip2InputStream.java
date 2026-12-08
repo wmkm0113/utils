@@ -16,6 +16,7 @@
  */
 package org.nervousync.archive.io.bzip2;
 
+import jakarta.annotation.Nonnull;
 import org.nervousync.security.crc.CRCAdaptor;
 import org.nervousync.tree.huffman.HuffmanTree;
 import org.nervousync.utils.security.DigestUtils;
@@ -28,36 +29,42 @@ import java.util.Objects;
 
 /**
  * <h2 class="en-US">Streaming BZip2 decompression input stream</h2>
- * <h2 class="zh-CN">BZip2 流式解压输入流</h2>
- *
- * <p class="en-US">Independent of ZIP and TAR containers. Decodes complete BZh streams,
- * including legacy randomized blocks and optional concatenated members.</p>
- * <p class="zh-CN">独立于 ZIP、TAR 容器，解码包含 BZh 流头的完整 BZip2 流，
- * 支持旧版随机化块，以及可选的多个串接成员。</p>
- *
- * <p class="en-US">A block is first Huffman-decoded, RLE2-expanded and inverse-MTF-decoded
+ * <p class="en-US">
+ * Independent of ZIP and TAR containers. Decodes complete BZh streams,
+ * including legacy randomized blocks and optional concatenated members.
+ * </p>
+ * <p class="en-US">
+ * A block is first Huffman-decoded, RLE2-expanded and inverse-MTF-decoded
  * into the BWT last column. Inverse BWT, optional derandomization and RLE1 expansion
- * are then performed as the caller reads the uncompressed bytes.</p>
- * <p class="zh-CN">首先按块执行 Huffman 解码、RLE2 展开和逆 MTF，恢复 BWT 最后一列；
- * 随后在调用方读取时，按需执行逆 BWT、可选的去随机化及 RLE1 展开。</p>
- *
- * <p class="en-US">The header limits the BWT block size, not the total decompressed output.
+ * are then performed as the caller reads the uncompressed bytes.
+ * </p>
+ * <p class="en-US">
+ * The header limits the BWT block size, not the total decompressed output.
  * RLE1 expansion is streamed rather than buffered as a complete expanded block.
- * The caller is responsible for limits on total output and compression ratio.</p>
- * <p class="zh-CN">流头限制的是 BWT 编码块大小，而非最终解压输出总量。RLE1 结果按需输出，
- * 不会把整个展开后的块另存为大数组。总输出量和压缩比限制由调用方负责。</p>
- *
- * <p class="en-US">Block CRCs are checked when each block has been consumed. The combined
+ * The caller is responsible for limits on total output and compression ratio.
+ * </p>
+ * <p class="en-US">
+ * Block CRCs are checked when each block has been consumed. The combined
  * CRC is checked at the member end marker. Read through EOF to validate the complete
- * stream; close() releases resources without draining or validating unread data.</p>
- * <p class="zh-CN">每个块消费完毕时校验块 CRC，读取成员结束标记时校验组合 CRC。
- * 完整校验需要读取至 EOF；close() 只释放资源，不主动读取或校验剩余数据。</p>
- *
- * <p class="en-US">Not thread safe. Single-member mode does not intentionally read beyond
+ * stream; close() releases resources without draining or validating unread data.
+ * </p>
+ * <p class="en-US">
+ * Not thread safe. Single-member mode does not intentionally read beyond
  * that member. After successful construction this stream owns the delegate; if
- * construction fails, closing the delegate remains the caller's responsibility.</p>
- * <p class="zh-CN">此类不是线程安全的。单成员模式不会主动读取该成员之后的字节。
- * 构造成功后本流负责关闭底层流；构造失败时，仍由调用方负责关闭底层流。</p>
+ * construction fails, closing the delegate remains the caller's responsibility.
+ * </p>
+ *
+ * <h2 class="zh-CN">BZip2 流式解压输入流</h2>
+ * <p class="zh-CN">
+ * 独立于 ZIP、TAR 容器，解码包含 BZh 流头的完整 BZip2 流，支持旧版随机化块，以及可选的多个串接成员。
+ * 首先按块执行 Huffman 解码、RLE2 展开和逆 MTF，恢复 BWT 最后一列；随后在调用方读取时，按需执行逆 BWT、可选的去随机化及 RLE1 展开。
+ * 流头限制的是 BWT 编码块大小，而非最终解压输出总量。RLE1 结果按需输出，不会把整个展开后的块另存为大数组。总输出量和压缩比限制由调用方负责。
+ * 每个块消费完毕时校验块 CRC，读取成员结束标记时校验组合 CRC。完整校验需要读取至 EOF；close() 只释放资源，不主动读取或校验剩余数据。
+ * 此类不是线程安全的。单成员模式不会主动读取该成员之后的字节。构造成功后本流负责关闭底层流；构造失败时，仍由调用方负责关闭底层流。
+ * </p>
+ *
+ * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
+ * @version $Revision: 1.0.0 $ $Date: Oct 26, 2026 09:37:28 $
  */
 public final class BZip2InputStream extends InputStream {
 
@@ -238,9 +245,11 @@ public final class BZip2InputStream extends InputStream {
 
 	/**
 	 * <h3 class="en-US">Construct a decoder for one BZip2 member</h3>
-	 * <h3 class="zh-CN">构造只读取一个 BZip2 成员的解压流</h3>
+	 * <p class="en-US">
+	 * Equivalent to BZip2InputStream(input, false). Only the initial BZh header is read during construction.
+	 * </p>
 	 *
-	 * <p class="en-US">Equivalent to BZip2InputStream(input, false). Only the initial BZh header is read during construction.</p>
+	 * <h3 class="zh-CN">构造只读取一个 BZip2 成员的解压流</h3>
 	 * <p class="zh-CN">等价于 BZip2InputStream(input, false)。构造时只读取并校验首个 BZh 流头。</p>
 	 *
 	 * @param input <span class="en-US">Delegate containing the compressed data</span>
@@ -256,10 +265,15 @@ public final class BZip2InputStream extends InputStream {
 
 	/**
 	 * <h3 class="en-US">Construct a BZip2 decoder with an explicit member policy</h3>
-	 * <h3 class="zh-CN">构造指定成员读取策略的 BZip2 解压流</h3>
+	 * <p class="en-US">
+	 * When concatenated is true, the next member is expected after each validated member end.
+	 * Only source EOF ends decoding; trailing non-BZip2 bytes are invalid.
+	 * </p>
 	 *
-	 * <p class="en-US">When concatenated is true, the next member is expected after each validated member end. Only source EOF ends decoding; trailing non-BZip2 bytes are invalid.</p>
-	 * <p class="zh-CN">concatenated 为 true 时，每个成员校验结束后继续查找下一个成员，只有底层 EOF 才结束；尾随非 BZip2 数据会被视为非法。</p>
+	 * <h3 class="zh-CN">构造指定成员读取策略的 BZip2 解压流</h3>
+	 * <p class="zh-CN">
+	 * concatenated 为 true 时，每个成员校验结束后继续查找下一个成员，只有底层 EOF 才结束；尾随非 BZip2 数据会被视为非法。
+	 * </p>
 	 *
 	 * @param input        <span class="en-US">Delegate containing the compressed data</span>
 	 *                     <span class="zh-CN">提供压缩数据的底层输入流</span>
@@ -279,9 +293,12 @@ public final class BZip2InputStream extends InputStream {
 
 	/**
 	 * <h3 class="en-US">Read and validate a member header</h3>
-	 * <h3 class="zh-CN">读取并校验一个成员的流头</h3>
+	 * <p class="en-US">
+	 * The first byte has already been consumed.
+	 * The fourth header byte selects the BWT block-size limit; the combined CRC restarts for each member.
+	 * </p>
 	 *
-	 * <p class="en-US">The first byte has already been consumed. The fourth header byte selects the BWT block-size limit; the combined CRC restarts for each member.</p>
+	 * <h3 class="zh-CN">读取并校验一个成员的流头</h3>
 	 * <p class="zh-CN">第一个字节已由调用方读取。流头第四个字节指定 BWT 块大小上限；每个成员单独重新累计组合 CRC。</p>
 	 *
 	 * @param first <span class="en-US">Previously read first header byte</span>
@@ -302,9 +319,9 @@ public final class BZip2InputStream extends InputStream {
 
 	/**
 	 * <h3 class="en-US">Read one uncompressed byte</h3>
-	 * <h3 class="zh-CN">读取一个解压后的字节</h3>
-	 *
 	 * <p class="en-US">Delegates to the bulk-read method so that RLE state and CRC checks follow the same path.</p>
+	 *
+	 * <h3 class="zh-CN">读取一个解压后的字节</h3>
 	 * <p class="zh-CN">复用批量读取方法，使 RLE 状态推进和 CRC 校验走同一条处理路径。</p>
 	 *
 	 * @return <span class="en-US">Unsigned byte value from 0 to 255, or -1 at a valid end</span>
@@ -319,12 +336,19 @@ public final class BZip2InputStream extends InputStream {
 
 	/**
 	 * <h3 class="en-US">Read uncompressed bytes and advance the current block</h3>
+	 * <p class="en-US">
+	 * May return fewer bytes than requested at a block boundary.
+	 * A positive-length request returns data or -1;
+	 * a zero-length request returns zero on an open, non-failed stream.
+	 * </p>
+	 * <p class="en-US">
+	 * CRC accumulation covers emitted original bytes.
+	 * The block CRC is checked before returning the final bytes of that block;
+	 * the combined CRC is checked when a later read consumes the end marker.
+	 * </p>
+	 *
 	 * <h3 class="zh-CN">读取解压后的字节并推进当前块状态</h3>
-	 *
-	 * <p class="en-US">May return fewer bytes than requested at a block boundary. A positive-length request returns data or -1; a zero-length request returns zero on an open, non-failed stream.</p>
 	 * <p class="zh-CN">到达块边界时可以少于请求长度。非零长度请求返回数据或 -1；流处于可读状态时，零长度请求返回零。</p>
-	 *
-	 * <p class="en-US">CRC accumulation covers emitted original bytes. The block CRC is checked before returning the final bytes of that block; the combined CRC is checked when a later read consumes the end marker.</p>
 	 * <p class="zh-CN">CRC 对本次输出的原始数据累计。本块最后一批数据返回前校验块 CRC；后续读取到流尾标记时再校验组合 CRC。</p>
 	 *
 	 * @param bytes  <span class="en-US">Destination buffer</span>
@@ -343,7 +367,7 @@ public final class BZip2InputStream extends InputStream {
 	 *                                   <span class="zh-CN">流已关闭或失败、解码或 CRC 校验失败，或底层读取失败</span>
 	 */
 	@Override
-	public int read(final byte[] bytes, final int offset, final int length) throws IOException {
+	public int read(@Nonnull final byte[] bytes, final int offset, final int length) throws IOException {
 		Objects.checkFromIndexSize(offset, length, bytes.length);
 		this.ensureOpen();
 		if (length == 0) return 0;
@@ -387,12 +411,18 @@ public final class BZip2InputStream extends InputStream {
 
 	/**
 	 * <h3 class="en-US">Decode block metadata and prepare inverse BWT traversal</h3>
+	 * <p class="en-US">
+	 * Parses the alphabet, selector MTF values and Huffman lengths,
+	 * restores the BWT last column using Huffman/RLE2/inverse MTF,
+	 * and constructs inverse-BWT successor indexes.
+	 * </p>
+	 * <p class="en-US">
+	 * Does not expand the whole RLE1 output.
+	 * It may skip empty concatenated members before finding a data block or a valid end.
+	 * </p>
+	 *
 	 * <h3 class="zh-CN">解码块元数据并准备逆 BWT 遍历</h3>
-	 *
-	 * <p class="en-US">Parses the alphabet, selector MTF values and Huffman lengths, restores the BWT last column using Huffman/RLE2/inverse MTF, and constructs inverse-BWT successor indexes.</p>
 	 * <p class="zh-CN">解析字母表、选择器的 MTF 值及 Huffman 码长，通过 Huffman、RLE2 和逆 MTF 恢复 BWT 最后一列，并构建逆 BWT 的后继索引。</p>
-	 *
-	 * <p class="en-US">Does not expand the whole RLE1 output. It may skip empty concatenated members before finding a data block or a valid end.</p>
 	 * <p class="zh-CN">不会一次性展开整个 RLE1 输出。串接模式下，可能跳过多个空成员后才找到数据块或有效结束位置。</p>
 	 *
 	 * @return <span class="en-US">True when a data block is ready, false after a valid end</span>
@@ -526,9 +556,12 @@ public final class BZip2InputStream extends InputStream {
 
 	/**
 	 * <h3 class="en-US">Advance inverse BWT and return one RLE1-encoded byte</h3>
-	 * <h3 class="zh-CN">推进逆 BWT 并返回一个 RLE1 编码字节</h3>
+	 * <p class="en-US">
+	 * The caller must ensure that rleRemaining is positive.
+	 * Legacy derandomization, when required, is applied before the returned byte is interpreted by RLE1.
+	 * </p>
 	 *
-	 * <p class="en-US">The caller must ensure that rleRemaining is positive. Legacy derandomization, when required, is applied before the returned byte is interpreted by RLE1.</p>
+	 * <h3 class="zh-CN">推进逆 BWT 并返回一个 RLE1 编码字节</h3>
 	 * <p class="zh-CN">调用方必须保证 rleRemaining 大于零。若当前块使用旧版随机化，先执行去随机化，再将字节交给 RLE1 解释。</p>
 	 *
 	 * @return <span class="en-US">Next byte value from 0 to 255, which can be an RLE1 literal or a count</span>
@@ -550,12 +583,16 @@ public final class BZip2InputStream extends InputStream {
 
 	/**
 	 * <h2 class="en-US">Huffman symbol reader with selector-controlled table switching</h2>
-	 * <h2 class="zh-CN">根据选择器切换码表的 Huffman 符号读取器</h2>
+	 * <p class="en-US">
+	 * Each selector covers 50 Huffman symbols, including RUNA, RUNB and EOB.
+	 * This is not a count of compressed bytes or uncompressed output bytes.
+	 * </p>
 	 *
-	 * <p class="en-US">Each selector covers 50 Huffman symbols, including RUNA, RUNB and EOB.
-	 * This is not a count of compressed bytes or uncompressed output bytes.</p>
-	 * <p class="zh-CN">每个选择器负责 50 个 Huffman 符号，包含 RUNA、RUNB 和块结束符，
-	 * 该数量不是压缩字节数，也不是最终解压输出字节数。</p>
+	 * <h2 class="zh-CN">根据选择器切换码表的 Huffman 符号读取器</h2>
+	 * <p class="zh-CN">每个选择器负责 50 个 Huffman 符号，包含 RUNA、RUNB 和块结束符，该数量不是压缩字节数，也不是最终解压输出字节数。</p>
+	 *
+	 * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
+	 * @version $Revision: 1.0.0 $ $Date: Oct 26, 2026 09:37:28 $
 	 */
 	private final class SymbolReader {
 		/**
@@ -600,9 +637,13 @@ public final class BZip2InputStream extends InputStream {
 
 		/**
 		 * <h3 class="en-US">Decode the next Huffman symbol</h3>
-		 * <h3 class="zh-CN">解码下一个 Huffman 符号</h3>
+		 * <p class="en-US">
+		 * Selects a new table after every 50 symbols.
+		 * Starts at the selected table's minimum length,
+		 * then extends one bit at a time until a symbol matches or the maximum length is exceeded.
+		 * </p>
 		 *
-		 * <p class="en-US">Selects a new table after every 50 symbols. Starts at the selected table's minimum length, then extends one bit at a time until a symbol matches or the maximum length is exceeded.</p>
+		 * <h3 class="zh-CN">解码下一个 Huffman 符号</h3>
 		 * <p class="zh-CN">每解码 50 个符号后选择下一张表。从当前表最小码长开始读取，逐位扩展，直到匹配符号或超过最大码长。</p>
 		 *
 		 * @return <span class="en-US">RUNA (0), RUNB (1), a nonzero MTF rank plus one, or EOB</span>
@@ -630,12 +671,17 @@ public final class BZip2InputStream extends InputStream {
 
 	/**
 	 * <h3 class="en-US">Read compressed bits in most-significant-bit-first order</h3>
+	 * <p class="en-US">
+	 * Reads only enough source bytes to satisfy this request.
+	 * Surplus bits remain in the low bitCount bits for the next request;
+	 * no whole-member read-ahead buffer is used.
+	 * </p>
+	 * <p class="en-US">
+	 * For 32-bit reads, the result preserves the bit pattern in a signed int, which is suitable for direct CRC comparison.
+	 * </p>
+	 *
 	 * <h3 class="zh-CN">按最高有效位优先顺序读取压缩位</h3>
-	 *
-	 * <p class="en-US">Reads only enough source bytes to satisfy this request. Surplus bits remain in the low bitCount bits for the next request; no whole-member read-ahead buffer is used.</p>
 	 * <p class="zh-CN">只从底层读取满足本次请求所需的字节。多余位保留在低 bitCount 位供下次使用，不设置跨成员的主动预读缓冲。</p>
-	 *
-	 * <p class="en-US">For 32-bit reads, the result preserves the bit pattern in a signed int, which is suitable for direct CRC comparison.</p>
 	 * <p class="zh-CN">读取 32 位时，结果保存在有符号 int 中，但原始位模式不变，可直接用于 CRC 比较。</p>
 	 *
 	 * @param count <span class="en-US">Number of bits, from 0 to 32; internal callers guarantee this range</span>
@@ -658,9 +704,12 @@ public final class BZip2InputStream extends InputStream {
 
 	/**
 	 * <h3 class="en-US">Read a required to be compressed byte</h3>
-	 * <h3 class="zh-CN">读取一个必须存在的压缩字节</h3>
+	 * <p class="en-US">
+	 * EOF here means truncation, rather than a normal member end.
+	 * Normal EOF is decided after a validated BZip2 end marker.
+	 * </p>
 	 *
-	 * <p class="en-US">EOF here means truncation, rather than a normal member end. Normal EOF is decided after a validated BZip2 end marker.</p>
+	 * <h3 class="zh-CN">读取一个必须存在的压缩字节</h3>
 	 * <p class="zh-CN">此处遇到 EOF 表示输入截断，而非成员正常结束。正常结束必须由已经校验的 BZip2 流尾标记确定。</p>
 	 *
 	 * @return <span class="en-US">Unsigned source byte from 0 to 255</span>
@@ -678,9 +727,12 @@ public final class BZip2InputStream extends InputStream {
 
 	/**
 	 * <h3 class="en-US">Return a conservative count of immediately available output bytes</h3>
-	 * <h3 class="zh-CN">返回无需继续读取底层流即可输出的保守字节数量</h3>
+	 * <p class="en-US">
+	 * Reports only pending RLE1 repetitions.
+	 * Zero does not indicate EOF and does not mean that the current block has no more data.
+	 * </p>
 	 *
-	 * <p class="en-US">Reports only pending RLE1 repetitions. Zero does not indicate EOF and does not mean that the current block has no more data.</p>
+	 * <h3 class="zh-CN">返回无需继续读取底层流即可输出的保守字节数量</h3>
 	 * <p class="zh-CN">只报告等待输出的 RLE1 重复字节数。返回零不表示 EOF，也不表示当前块已无剩余数据。</p>
 	 *
 	 * @return <span class="en-US">Pending additional RLE1 repetitions</span>
@@ -696,9 +748,12 @@ public final class BZip2InputStream extends InputStream {
 
 	/**
 	 * <h3 class="en-US">Release block buffers and close the delegate</h3>
-	 * <h3 class="zh-CN">释放块缓冲区并关闭底层输入流</h3>
+	 * <p class="en-US">
+	 * Idempotent. Does not drain unread data or complete outstanding CRC checks.
+	 * The closed state is set before closing the delegate, even if delegate closing fails.
+	 * </p>
 	 *
-	 * <p class="en-US">Idempotent. Does not drain unread data or complete outstanding CRC checks. The closed state is set before closing the delegate, even if delegate closing fails.</p>
+	 * <h3 class="zh-CN">释放块缓冲区并关闭底层输入流</h3>
 	 * <p class="zh-CN">可重复调用。不会读取剩余数据，也不会补做未完成的 CRC 校验。关闭底层流之前即标记本流已关闭，底层关闭失败也不会恢复可读状态。</p>
 	 *
 	 * @throws IOException <span class="en-US">Closing the delegate fails</span>
@@ -715,9 +770,12 @@ public final class BZip2InputStream extends InputStream {
 
 	/**
 	 * <h3 class="en-US">Check that the stream is open and has not failed</h3>
-	 * <h3 class="zh-CN">检查输入流是否仍可读取</h3>
+	 * <p class="en-US">
+	 * A decoding failure may leave partial state.
+	 * Subsequent reads fail with the original exception as their cause rather than attempting recovery.
+	 * </p>
 	 *
-	 * <p class="en-US">A decoding failure may leave partial state. Subsequent reads fail with the original exception as their cause rather than attempting recovery.</p>
+	 * <h3 class="zh-CN">检查输入流是否仍可读取</h3>
 	 * <p class="zh-CN">解码失败可能留下不完整状态，后续读取以原始异常为原因再次失败，不尝试从中间状态恢复。</p>
 	 *
 	 * @throws IOException <span class="en-US">The stream is closed or previously failed</span>

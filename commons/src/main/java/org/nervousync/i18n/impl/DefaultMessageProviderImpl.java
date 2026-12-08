@@ -22,7 +22,7 @@ import org.nervousync.annotations.provider.Provider;
 import org.nervousync.commons.Globals;
 import org.nervousync.i18n.MessageAgent;
 import org.nervousync.i18n.MessageProvider;
-import org.nervousync.utils.i18n.LocaleUtils;
+import org.nervousync.utils.logger.LoggerUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -77,6 +77,10 @@ public final class DefaultMessageProviderImpl implements MessageProvider {
 	 */
 	public static final String MESSAGE_RESOURCE_PATH = "META-INF/Resources.xml";
 
+	/**
+	 * <h3 class="en-US">Constructor method for the default internationalization provider implement class</h3>
+	 * <h3 class="zh-CN">默认的国际化适配器实现类的构造方法</h3>
+	 */
 	public DefaultMessageProviderImpl() {
 		try {
 			DefaultMessageAgentImpl.class.getClassLoader().getResources(ERROR_RESOURCE_PATH)
@@ -92,13 +96,32 @@ public final class DefaultMessageProviderImpl implements MessageProvider {
 		}
 	}
 
+	/**
+	 * <h3 class="en-US">Static method for register the error code</h3>
+	 * <h3 class="zh-CN">静态方法用于注册错误代码</h3>
+	 *
+	 * @param key   <span class="en-US">Error code</span>
+	 *              <span class="zh-CN">错误代码</span>
+	 * @param value <span class="en-US">Message resource key</span>
+	 *              <span class="zh-CN">资源信息键值</span>
+	 */
 	private static void REGISTER_ERROR_CODE(final String key, final String value) {
-		long errorCode = LocaleUtils.parseErrorCode(key);
+		long errorCode = LoggerUtils.parseErrorCode(key);
 		if (errorCode != Globals.DEFAULT_VALUE_LONG) {
 			REGISTERED_ERROR_CODE_MAP.put(errorCode, value);
 		}
 	}
 
+	/**
+	 * <h3 class="en-US">Static method for load properties resource</h3>
+	 * <h3 class="zh-CN">静态方法用于加载资源文件</h3>
+	 *
+	 * @param url <span class="en-US">Resources file URL</span>
+	 *            <span class="zh-CN">资源文件 URL</span>
+	 * @return <span class="en-US">Properties instance object</span>
+	 * <span class="zh-CN">资源文件实例对象</span>
+	 */
+	@Nonnull
 	private static Properties loadProperties(final URL url) {
 		Properties properties = new Properties();
 		try (InputStream inputStream = url.openStream()) {
@@ -120,15 +143,24 @@ public final class DefaultMessageProviderImpl implements MessageProvider {
 	}
 
 	@Override
+	@Nonnull
 	public MessageAgent newAgent(final String groupId, final String bundle) {
 		return new DefaultMessageAgentImpl();
 	}
 
 	@Override
+	@Nonnull
 	public MessageAgent newAgent(final Class<?> clazz) {
 		return new DefaultMessageAgentImpl();
 	}
 
+	/**
+	 * <h2 class="en-US">Default internationalization message agent implement class</h2>
+	 * <h2 class="zh-CN">默认的国际化信息代理实现类</h2>
+	 *
+	 * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
+	 * @version $Revision: 1.0.0 $ $Date: Jul 19, 2023 16:39:41 $
+	 */
 	private static final class DefaultMessageAgentImpl extends MessageAgent {
 
 		@Override
@@ -142,6 +174,15 @@ public final class DefaultMessageProviderImpl implements MessageProvider {
 		}
 	}
 
+	/**
+	 * <h3 class="en-US">Static method for obtain resource message formatter</h3>
+	 * <h3 class="zh-CN">静态方法用于获取资源信息格式化器</h3>
+	 *
+	 * @param messageKey <span class="en-US">Message identify key</span>
+	 *                   <span class="zh-CN">信息识别键值</span>
+	 * @return <span class="en-US">Resource message formatter</span>
+	 * <span class="zh-CN">资源信息格式化器</span>
+	 */
 	private static MessageFormat obtainFormatter(final String messageKey) {
 		if (!CACHED_FORMATER_MAP.containsKey(messageKey)) {
 			CACHED_FORMATER_MAP.put(messageKey,
@@ -150,6 +191,16 @@ public final class DefaultMessageProviderImpl implements MessageProvider {
 		return CACHED_FORMATER_MAP.get(messageKey);
 	}
 
+	/**
+	 * <h3 class="en-US">Static method for process the single quotation mark in the message pattern</h3>
+	 * <h3 class="zh-CN">静态方法用于处理资源信息模板中的单引号</h3>
+	 *
+	 * @param pattern <span class="en-US">The message pattern</span>
+	 *                <span class="zh-CN">资源信息模板</span>
+	 * @return <span class="en-US">The processed message pattern</span>
+	 * <span class="zh-CN">处理后的资源信息模板</span>
+	 */
+	@Nonnull
 	private static String encodePattern(final String pattern) {
 		if (pattern.contains("'")) {
 			StringBuilder stringBuilder = new StringBuilder();

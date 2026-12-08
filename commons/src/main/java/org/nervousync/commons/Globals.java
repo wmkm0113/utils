@@ -28,7 +28,6 @@ import java.util.Locale;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.1.4 $ $Date: Jul 2, 2018 18:44:29 $
  */
-@SuppressWarnings("unused")
 public final class Globals {
 
 	/**

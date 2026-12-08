@@ -50,7 +50,6 @@ import java.util.*;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.2.0 $ $Date: Jan 13, 2010 16:27:49 $
  */
-@SuppressWarnings("unused")
 public final class CollectionUtils {
 	/**
 	 * <h3 class="en-US">Private constructor for CollectionUtils</h3>
@@ -125,6 +124,7 @@ public final class CollectionUtils {
 	 * <span class="zh-CN">转换后的数组</span>
 	 */
 	public static <T> T[] toArray(@Nonnull final Collection<T> collection) {
+		Objects.requireNonNull(collection, "collection");
 		T[] array = ObjectUtils.newArray(ReflectionUtils.actualType(collection), collection.size());
 		int index = 0;
 		for (T element : collection) {

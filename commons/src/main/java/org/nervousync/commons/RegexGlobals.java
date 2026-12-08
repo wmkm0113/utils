@@ -83,6 +83,16 @@ public final class RegexGlobals {
 	 */
 	public static final String IPV6_COMPRESS_REGEX = "(?ix)(?<![:.\\w])(?:(?:[A-F0-9]{1,4}:){7}[A-F0-9]{1,4}|(?=(?:[A-F0-9]{0,4}:){0,7}[A-F0-9]{0,4}$)(([A-F0-9]{1,4}:){1,7}|:)((:[A-F0-9]{1,4}){1,7}|:)|(?:[A-F0-9]{1,4}:){7}:|:(:[A-F0-9]{1,4}){7})(?![:.\\w])";
 	/**
+	 * <span class="en-US">Regular expression to match full IPv6 netmask address.</span>
+	 * <span class="zh-CN">正则表达式，用于匹配完整 IPv6 子网掩码字符串</span>
+	 */
+	public static final String IPV6_NETMASK_REGEX = "^(?i)(?:(ffff:){7}(ffff|fffe|fffc|fff8|fff0|ffe0|ffc0|ff80|ff00|fe00|fc00|f800|f000|e000|c000|8000|0{1,4})|(ffff:){6}(fffe|fffc|fff8|fff0|ffe0|ffc0|ff80|ff00|fe00|fc00|f800|f000|e000|c000|8000|0{1,4}):0{1,4}|(ffff:){5}(fffe|fffc|fff8|fff0|ffe0|ffc0|ff80|ff00|fe00|fc00|f800|f000|e000|c000|8000|0{1,4})(:0{1,4}){2}|(ffff:){4}(fffe|fffc|fff8|fff0|ffe0|ffc0|ff80|ff00|fe00|fc00|f800|f000|e000|c000|8000|0{1,4})(:0{1,4}){3}|(ffff:){3}(fffe|fffc|fff8|fff0|ffe0|ffc0|ff80|ff00|fe00|fc00|f800|f000|e000|c000|8000|0{1,4})(:0{1,4}){4}|(ffff:){2}(fffe|fffc|fff8|fff0|ffe0|ffc0|ff80|ff00|fe00|fc00|f800|f000|e000|c000|8000|0{1,4})(:0{1,4}){5}|(ffff:)(fffe|fffc|fff8|fff0|ffe0|ffc0|ff80|ff00|fe00|fc00|f800|f000|e000|c000|8000|0{1,4})(:0{1,4}){6}|(fffe|fffc|fff8|fff0|ffe0|ffc0|ff80|ff00|fe00|fc00|f800|f000|e000|c000|8000|0{1,4})(:0{1,4}){7})$";
+	/**
+	 * <span class="en-US">Regular expression to match compress IPv6 netmask address.</span>
+	 * <span class="zh-CN">正则表达式，用于匹配压缩 IPv6 子网掩码字符串</span>
+	 */
+	public static final String IPV6_COMPRESS_NETMASK_REGEX = "^(?i)(?:::|(?:ffff:){1,7}:|(?:ffff:){0,6}(?:fffe|fffc|fff8|fff0|ffe0|ffc0|ff80|ff00|fe00|fc00|f800|f000|e000|c000|8000)::)$";
+	/**
 	 * <span class="en-US">Regular expression to match phone number.</span>
 	 * <span class="zh-CN">正则表达式，用于匹配电话号码字符串</span>
 	 */

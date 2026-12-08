@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 final class BouncyCastleHmacKeyTest {
 
 	@Test
-	void hmacSha1MatchesRfc2202Vector() throws Exception {
+	void hmacSha1MatchesRfc2202Vector() {
 		byte[] key = new byte[20];
 		Arrays.fill(key, (byte) 0x0b);
 		byte[] message = "Hi There".getBytes(StandardCharsets.US_ASCII);
@@ -27,7 +27,7 @@ final class BouncyCastleHmacKeyTest {
 	}
 
 	@Test
-	void hmacSha1ResultDependsOnKey() throws Exception {
+	void hmacSha1ResultDependsOnKey() {
 		byte[] message = "same-message".getBytes(StandardCharsets.US_ASCII);
 		byte[] first = DigestUtils.HmacSHA1("first-key".getBytes(StandardCharsets.US_ASCII)).finish(message);
 		byte[] second = DigestUtils.HmacSHA1("second-key".getBytes(StandardCharsets.US_ASCII)).finish(message);

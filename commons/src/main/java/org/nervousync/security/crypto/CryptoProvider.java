@@ -119,6 +119,7 @@ public interface CryptoProvider {
 	 * @return <span class="en-US">Data operator instance object</span>
 	 * <span class="zh-CN">数据操作器实例对象</span>
 	 */
+	@Nonnull
 	default CryptoAdaptor initCipher(@Nonnull final CipherConfig cipherConfig, @Nonnull final CryptoMode cryptoMode,
 	                                 @Nonnull final CipherKey cipherKey) {
 		return this.initCipher(cipherConfig, cryptoMode, cipherKey, null);
@@ -139,6 +140,7 @@ public interface CryptoProvider {
 	 * @return <span class="en-US">Data operator instance object</span>
 	 * <span class="zh-CN">数据操作器实例对象</span>
 	 */
+	@Nonnull
 	CryptoAdaptor initCipher(@Nonnull final CipherConfig cipherConfig, @Nonnull final CryptoMode cryptoMode,
 	                         @Nonnull final CipherKey cipherKey, final CipherParameters parameters);
 
@@ -167,10 +169,6 @@ public interface CryptoProvider {
 	 * <span class="zh-CN">生成的私钥，如果二进制数据非法则返回null</span>
 	 */
 	PrivateKey privateKey(final String algorithm, final byte[] keyBytes);
-
-	default String provider() {
-		return Globals.DEFAULT_VALUE_STRING;
-	}
 
 	/**
 	 * <h3 class="en-US">Generate symmetric key bytes</h3>
@@ -242,4 +240,8 @@ public interface CryptoProvider {
 	 * <span class="zh-CN">生成的密钥对</span>
 	 */
 	KeyPair keyPair(final String algorithm, final int keySize, final String randomAlgorithm, final String stdName);
+
+	default String provider() {
+		return Globals.DEFAULT_VALUE_STRING;
+	}
 }

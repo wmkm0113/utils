@@ -66,7 +66,6 @@ import java.util.*;
  * @author Steven Wee     <a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.0.0 $ $Date: Jul 31, 2012 21:03:46 $
  */
-@SuppressWarnings("unused")
 public final class MailClient implements Closeable {
 
 	/**
@@ -135,7 +134,7 @@ public final class MailClient implements Closeable {
 	 *                   <span class="zh-CN">邮件配置信息定义</span>
 	 */
 	MailClient(final MailConfig mailConfig) throws MailException, MessagingException {
-		this.userName = mailConfig.getUserName().toLowerCase();
+		this.userName = mailConfig.getUserName().toLowerCase(Locale.ROOT);
 		this.passWord = mailConfig.getPassword();
 		if (mailConfig.getSendConfig() == null
 				|| !MailProtocol.SMTP.equals(mailConfig.getSendConfig().getProtocolOption())) {
@@ -819,7 +818,8 @@ public final class MailClient implements Closeable {
 			}
 			Arrays.stream(allRecipients)
 					.filter(InternetAddress.class::isInstance)
-					.forEach(address -> receiveList.add(((InternetAddress) address).getAddress().toLowerCase()));
+					.forEach(address ->
+							receiveList.add(((InternetAddress) address).getAddress().toLowerCase(Locale.ROOT)));
 			if (!receiveList.contains(this.userName)) {
 				throw new MessagingException("Current account not in receive list! ");
 			}
@@ -928,7 +928,7 @@ public final class MailClient implements Closeable {
 				if (disposition != null && (disposition.equals(Part.ATTACHMENT) || disposition.equals(Part.INLINE))) {
 					String fileName = StringUtils.getFilename(MimeUtility.decodeText(bodyPart.getFileName()));
 					String savePath = this.storagePath + Globals.DEFAULT_PAGE_SEPARATOR + fileName;
-					if (!savePath.toLowerCase().endsWith("p7s")) {
+					if (!savePath.toLowerCase(Locale.ROOT).endsWith("p7s")) {
 						boolean saveFile = FileUtils.saveFile(bodyPart.getInputStream(), savePath);
 						if (saveFile) {
 							saveFiles.add(savePath);

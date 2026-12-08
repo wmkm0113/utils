@@ -17,6 +17,7 @@
 
 package org.nervousync.archive.zip.models.header;
 
+import jakarta.annotation.Nonnull;
 import org.nervousync.archive.commons.ZipGlobals;
 import org.nervousync.archive.enumerations.Zip64Mode;
 import org.nervousync.archive.zip.models.EntryTimes;
@@ -214,6 +215,7 @@ public final class LocalFileHeader extends FileHeader {
 	}
 
 	@Override
+	@Nonnull
 	public byte[] toByteArray(final Charset charset, final Zip64Mode zip64Mode) throws IOException {
 		final byte[] nameBytes = this.getEntryPath().getBytes(this.utf8Encoded() ? StandardCharsets.UTF_8 : charset);
 		if (nameBytes.length == 0 || nameBytes.length > 0xFFFF) {

@@ -59,7 +59,7 @@ public abstract class CryptoEngine implements Closeable {
 	 *             <span class="zh-CN">加密解密模式</span>
 	 */
 	protected CryptoEngine(@Nonnull final CryptoMode mode) {
-		this.mode = mode;
+		this.mode = Objects.requireNonNull(mode, "mode");
 	}
 
 	/**

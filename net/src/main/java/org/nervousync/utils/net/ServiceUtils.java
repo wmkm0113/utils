@@ -65,7 +65,6 @@ import java.util.*;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.2.0 $ $Date: Jan 13, 2020 15:52:33 $
  */
-@SuppressWarnings("unused")
 public final class ServiceUtils {
 	/**
 	 * <span class="en-US">Multilingual supported logger instance</span>
@@ -292,7 +291,7 @@ public final class ServiceUtils {
 		if (StringUtils.isEmpty(targetAddress)) {
 			throw new MalformedURLException("Service location is empty");
 		}
-		String servicePath = targetAddress.toLowerCase().startsWith("http")
+		String servicePath = targetAddress.toLowerCase(Locale.ROOT).startsWith("http")
 				? targetAddress
 				: Globals.HTTP_PROTOCOL + targetAddress;
 		if (serviceInterface.isAnnotationPresent(Path.class)) {

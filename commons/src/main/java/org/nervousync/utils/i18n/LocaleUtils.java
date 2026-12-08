@@ -23,8 +23,14 @@ import org.nervousync.utils.commons.StringUtils;
 
 import java.util.*;
 
+/**
+ * <h2 class="en-US">Locale Utilities</h2>
+ * <h2 class="zh-CN">本地化工具集</h2>
+ *
+ * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
+ * @version $Revision: 1.0.0 $ $Date: Jul 19, 2023 16:39:41 $
+ */
 public final class LocaleUtils {
-
 
 	/**
 	 * <span class="en-US">Default locale instance, usually value is the default locale for this instance of the Java Virtual Machine.</span>
@@ -64,9 +70,9 @@ public final class LocaleUtils {
 	 * <span class="zh-CN">转换后的字符串</span>
 	 */
 	public static String languageCode(@Nonnull final Locale locale) {
-		return Optional.of(locale.getCountry())
+		return Optional.of(Objects.requireNonNull(locale, "locale").getCountry())
 				.filter(LocaleUtils::notBlank)
-				.map(countryCode -> locale.getLanguage() + "-" + countryCode.toUpperCase())
+				.map(countryCode -> locale.getLanguage() + "-" + countryCode.toUpperCase(Locale.ROOT))
 				.orElse(locale.getLanguage());
 	}
 
@@ -106,30 +112,6 @@ public final class LocaleUtils {
 			index++;
 		}
 		return (!language.isEmpty() ? new Locale(language, country, variant) : null);
-	}
-
-	/**
-	 * <h3 class="en-US">Convert error code strings to Long values.</h3>
-	 * <h3 class="zh-CN">转换错误代码字符串为Long值</h3>
-	 *
-	 * @param errorCode <span class="en-US">Error code string</span>
-	 *                  <span class="zh-CN">错误代码字符串</span>
-	 * @return <span class="en-US">Converted long value</span>
-	 * <span class="zh-CN">转换后的Long值</span>
-	 */
-	public static long parseErrorCode(final String errorCode) {
-		if (LocaleUtils.isEmpty(errorCode)) {
-			return Globals.DEFAULT_VALUE_LONG;
-		}
-		if (errorCode.startsWith("0x")) {
-			return Long.parseLong(errorCode.substring(2), 16);
-		} else if (errorCode.startsWith("0o")) {
-			return Long.parseLong(errorCode.substring(2), 8);
-		} else if (errorCode.startsWith("0b")) {
-			return Long.parseLong(errorCode.substring(2), 2);
-		} else {
-			return Long.parseLong(errorCode.startsWith("0d") ? errorCode.substring(2) : errorCode);
-		}
 	}
 
 	/**

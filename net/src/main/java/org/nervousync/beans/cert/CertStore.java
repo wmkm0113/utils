@@ -35,7 +35,6 @@ import java.util.Objects;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.0.0 $Date: Oct 30, 2018 15:38:36 $
  */
-@SuppressWarnings("unused")
 public final class CertStore {
 	/**
 	 * <span class="en-US">Certificate library file path</span>

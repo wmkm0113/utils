@@ -27,6 +27,7 @@ import org.nervousync.utils.commons.RawUtils;
 import org.nervousync.utils.commons.SystemUtils;
 import org.nervousync.utils.logger.LoggerUtils;
 
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
@@ -204,6 +205,7 @@ public abstract class TimeBasedUUIDGenerator extends UUIDGenerator {
 	}
 
 	private static long toLong(@Nonnull final byte[] dataBytes) {
+		Objects.requireNonNull(dataBytes);
 		final int length = Math.min(dataBytes.length, 6);
 		final int srcPos = dataBytes.length >= 6 ? dataBytes.length - 6 : 0;
 		final byte[] buffer = new byte[]{(byte) 0x80, 0, 0, 0, 0, 0, 0, 0};

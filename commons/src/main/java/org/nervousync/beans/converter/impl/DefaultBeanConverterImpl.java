@@ -55,8 +55,9 @@ public final class DefaultBeanConverterImpl implements BeanConverter {
 	@Override
 	public String objectToString(@Nonnull final Object object, @Nonnull final StringType stringType,
 	                             final String encoding, final boolean formatted) {
+		Objects.requireNonNull(object, "object");
 		String characterEncoding = StringUtils.isEmpty(encoding) ? Globals.DEFAULT_ENCODING : encoding;
-		switch (stringType) {
+		switch (Objects.requireNonNull(stringType, "stringType")) {
 			case XML:
 				if (!object.getClass().isAnnotationPresent(XmlRootElement.class)) {
 					return Globals.DEFAULT_VALUE_STRING;
@@ -131,7 +132,9 @@ public final class DefaultBeanConverterImpl implements BeanConverter {
 	public <T> T streamToObject(@Nonnull final InputStream inputStream, final StringType stringType,
 	                            final String encoding, final String filter, @Nonnull final Class<T> beanClass,
 	                            final String... schemaPaths) {
-		switch (stringType) {
+		Objects.requireNonNull(inputStream, "inputStream");
+		Objects.requireNonNull(beanClass, "beanClass");
+		switch (Objects.requireNonNull(stringType, "stringType")) {
 			case XML:
 				try {
 					Unmarshaller unmarshaller = JAXBContext.newInstance(beanClass).createUnmarshaller();
@@ -169,12 +172,13 @@ public final class DefaultBeanConverterImpl implements BeanConverter {
 	}
 
 	@Override
-	public <T> List<T> streamToList(@Nonnull final InputStream inputStream, final StringType stringType,
+	public <T> List<T> streamToList(@Nonnull final InputStream inputStream, @Nonnull final StringType stringType,
 	                                final String encoding, final Class<T> beanClass) {
 		if (StringType.JSON.equals(stringType)) {
 			JsonbConfig config = new JsonbConfig().withEncoding(StringUtils.isEmpty(encoding) ? Globals.DEFAULT_ENCODING : encoding);
 			try (Jsonb jsonb = JsonbBuilder.create(config)) {
-				return jsonb.fromJson(inputStream, beanClass.getGenericSuperclass());
+				return jsonb.fromJson(Objects.requireNonNull(inputStream, "inputStream"),
+						beanClass.getGenericSuperclass());
 			} catch (Exception e) {
 				LOGGER.error("Parse_File_Error");
 				if (LOGGER.isDebugEnabled()) {
@@ -187,15 +191,16 @@ public final class DefaultBeanConverterImpl implements BeanConverter {
 	}
 
 	@Override
-	public Map<String, Object> streamToMap(@Nonnull final InputStream inputStream, final StringType stringType,
+	public Map<String, Object> streamToMap(@Nonnull final InputStream inputStream, @Nonnull final StringType stringType,
 	                                       final String encoding) {
 		if (StringType.JSON.equals(stringType)) {
 			JsonbConfig config = new JsonbConfig().withEncoding(StringUtils.isEmpty(encoding) ? Globals.DEFAULT_ENCODING : encoding);
 			try (Jsonb jsonb = JsonbBuilder.create(config)) {
-				return jsonb.fromJson(inputStream, new HashMap<String, Object>() {
+				return jsonb.fromJson(Objects.requireNonNull(inputStream, "inputStream"),
+						new HashMap<String, Object>() {
 					@Serial
-					private static final long serialVersionUID = 2929260973754559724L;
-				}.getClass().getGenericSuperclass());
+							private static final long serialVersionUID = 2929260973754559724L;
+						}.getClass().getGenericSuperclass());
 			} catch (Exception e) {
 				LOGGER.error("Parse_File_Error");
 				if (LOGGER.isDebugEnabled()) {

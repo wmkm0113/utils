@@ -117,7 +117,7 @@ public interface EncryptionProvider {
 			Arrays.fill(paddedRandomData, randomData.length, paddedRandomData.length, (byte) this.blockSize());
 			CryptoAdaptor encryptor = this.encryptor(masterSessionKey, ivData);
 			byte[] encrypted = encryptor.finish(paddedRandomData);
-			if (encrypted == null || encrypted.length != paddedRandomData.length) {
+			if (encrypted.length != paddedRandomData.length) {
 				RawUtils.clear(encrypted);
 				throw new ArchiveException(0x0000001A001FL);
 			}
@@ -171,7 +171,7 @@ public interface EncryptionProvider {
 
 			decryptedData = decryptor.finish(encryptedRandomData);
 
-			if (decryptedData == null || decryptedData.length == 0 || decryptedData.length % this.blockSize() != 0) {
+			if (decryptedData.length == 0 || decryptedData.length % this.blockSize() != 0) {
 				throw new ArchiveException(0x0000001A001FL);
 			}
 

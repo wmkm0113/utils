@@ -17,6 +17,7 @@
 
 package org.nervousync.utils.office;
 
+import jakarta.annotation.Nonnull;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.openxml4j.exceptions.InvalidFormatException;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -35,10 +36,7 @@ import org.nervousync.utils.logger.LoggerUtils;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * <h2 class="en-US">Office Utilities</h2>
@@ -59,7 +57,6 @@ import java.util.Map;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.0.0 $ $Date: Nov 13, 2023 15:13:37 $
  */
-@SuppressWarnings("unused")
 public final class OfficeUtils {
 
 	/**
@@ -388,8 +385,9 @@ public final class OfficeUtils {
 	 * @throws DataInvalidException <span class="en-US">If the file format is incorrect</span>
 	 *                              <span class="zh-CN">如果文件格式不正确</span>
 	 */
+	@Nonnull
 	public static Workbook openWorkbook(final String filePath) throws DataInvalidException {
-		String fileExtName = StringUtils.getFilenameExtension(filePath).toLowerCase();
+		String fileExtName = StringUtils.getFilenameExtension(filePath).toLowerCase(Locale.ROOT);
 		if (FileUtils.isExists(filePath)) {
 			try (InputStream inputStream = FileUtils.getURL(filePath).openStream()) {
 				return switch (fileExtName) {
@@ -417,8 +415,9 @@ public final class OfficeUtils {
 	 * @throws DataInvalidException <span class="en-US">If the file format is incorrect</span>
 	 *                              <span class="zh-CN">如果文件格式不正确</span>
 	 */
+	@Nonnull
 	public static Workbook createWorkbook(final String filePath) throws DataInvalidException {
-		String fileExtName = StringUtils.getFilenameExtension(filePath).toLowerCase();
+		String fileExtName = StringUtils.getFilenameExtension(filePath).toLowerCase(Locale.ROOT);
 		return switch (fileExtName) {
 			case EXCEL_FILE_EXT_NAME_2003 -> new HSSFWorkbook();
 			case EXCEL_FILE_EXT_NAME_2007 -> new SXSSFWorkbook(DEFAULT_ROW_ACCESS_WINDOW_SIZE);
@@ -467,9 +466,10 @@ public final class OfficeUtils {
 	 * @throws DataInvalidException   <span class="en-US">If the file format is incorrect</span>
 	 *                                <span class="zh-CN">如果文件格式不正确</span>
 	 */
+	@Nonnull
 	private static ExcelReader newReader(final String filePath)
 			throws IOException, InvalidFormatException, DataInvalidException {
-		String fileExtName = StringUtils.getFilenameExtension(filePath).toLowerCase();
+		String fileExtName = StringUtils.getFilenameExtension(filePath).toLowerCase(Locale.ROOT);
 		return switch (fileExtName) {
 			case EXCEL_FILE_EXT_NAME_2003 -> new UserModelReaderImpl(filePath);
 			case EXCEL_FILE_EXT_NAME_2007 -> new EventModelReaderImpl(filePath);

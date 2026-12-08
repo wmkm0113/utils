@@ -28,34 +28,35 @@ import java.util.Objects;
 
 /**
  * <h2 class="en-US">Block-based BZip2 compression output stream</h2>
- * <h2 class="zh-CN">按块处理的 BZip2 压缩输出流</h2>
- *
  * <p class="en-US">Writes complete BZh streams independently of ZIP and TAR containers.
  * Encoding stages are RLE1, BWT, MTF, RLE2 and canonical Huffman coding.</p>
- * <p class="zh-CN">独立于 ZIP、TAR 容器，写出包含 BZh 流头的完整 BZip2 流。
- * 编码过程依次为 RLE1、BWT、MTF、RLE2 和规范 Huffman 编码。</p>
- *
  * <p class="en-US">Block sizes 1 through 9 select 100000 through 900000 bytes of
  * RLE1-encoded block capacity. A 19-byte implementation margin is reserved.
  * The original input size of a block may be larger due to RLE1 compression.</p>
- * <p class="zh-CN">块大小参数 1 至 9 对应 100000 至 900000 字节的 RLE1 编码块容量，
- * 实现中保留 19 字节余量。由于 RLE1 压缩，一个块对应的原始输入量可能更大。</p>
- *
  * <p class="en-US">Cyclic prefix-doubling sorting is used for BWT. This encoder writes
  * two identical Huffman tables and selects the first throughout the block.
  * It does not perform legacy block randomization and does not need RANDOM_NUMBERS.
  * Its compression ratio and throughput are not claimed to match libbzip2.</p>
- * <p class="zh-CN">BWT 使用循环前缀倍增排序。当前编码器写出两张相同的 Huffman 表，
- * 整个块均选择第一张表。不执行旧版块随机化，因此无需 RANDOM_NUMBERS 表。
- * 当前实现不承诺达到 libbzip2 的压缩率或吞吐量。</p>
- *
  * <p class="en-US">Not thread safe. finish() writes the member trailer without closing
  * the delegate. flush() drains only already encoded complete bytes; it does not
  * finish a run, a block or the member. close() finishes when possible and closes
  * the delegate. If construction fails, the caller remains responsible for it.</p>
- * <p class="zh-CN">此类不是线程安全的。finish() 写完成员但不关闭底层流；flush() 只刷新
+ *
+ * <h2 class="zh-CN">按块处理的 BZip2 压缩输出流</h2>
+ * <p class="zh-CN">
+ * 独立于 ZIP、TAR 容器，写出包含 BZh 流头的完整 BZip2 流。编码过程依次为 RLE1、BWT、MTF、RLE2 和规范 Huffman 编码。
+ * 块大小参数 1 至 9 对应 100000 至 900000 字节的 RLE1 编码块容量，实现中保留 19 字节余量。由于 RLE1 压缩，一个块对应的原始输入量可能更大。
+ * BWT 使用循环前缀倍增排序。当前编码器写出两张相同的 Huffman 表，整个块均选择第一张表。不执行旧版块随机化，因此无需 RANDOM_NUMBERS 表。
+ * 当前实现不承诺达到 libbzip2 的压缩率或吞吐量。
+ * </p>
+ * <p class="zh-CN">
+ * 此类不是线程安全的。finish() 写完成员但不关闭底层流；flush() 只刷新
  * 已经编码的完整字节，不结束重复段、数据块或成员；close() 在可行时完成编码并关闭
- * 底层流。构造失败时，底层流仍由调用方负责关闭。</p>
+ * 底层流。构造失败时，底层流仍由调用方负责关闭。
+ * </p>
+ *
+ * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
+ * @version $Revision: 1.0.0 $ $Date: Oct 26, 2026 09:37:28 $
  */
 public final class BZip2OutputStream extends OutputStream {
 
@@ -147,9 +148,12 @@ public final class BZip2OutputStream extends OutputStream {
 
 	/**
 	 * <h3 class="en-US">Construct a BZip2 encoder with a specified block size</h3>
-	 * <h3 class="zh-CN">使用指定块大小构造 BZip2 压缩流</h3>
+	 * <p class="en-US">
+	 * Allocates the RLE1 block buffer, initializes the block CRC and writes the four-byte BZh header.
+	 * No data block is written until input has been accumulated.
+	 * </p>
 	 *
-	 * <p class="en-US">Allocates the RLE1 block buffer, initializes the block CRC and writes the four-byte BZh header. No data block is written until input has been accumulated.</p>
+	 * <h3 class="zh-CN">使用指定块大小构造 BZip2 压缩流</h3>
 	 * <p class="zh-CN">分配 RLE1 块缓冲区、初始化块 CRC，并写出四个字节 BZh 流头；累计输入后才会写出数据块。</p>
 	 *
 	 * @param output    <span class="en-US">Delegate owned by this stream after successful construction</span>
@@ -175,9 +179,12 @@ public final class BZip2OutputStream extends OutputStream {
 
 	/**
 	 * <h3 class="en-US">Accept the low eight bits of one input value</h3>
-	 * <h3 class="zh-CN">接收一个输入值的最低八位</h3>
+	 * <p class="en-US">
+	 * Accumulates RLE1 runs and may encode a block when it becomes full.
+	 * A write does not necessarily emit compressed bytes immediately.
+	 * </p>
 	 *
-	 * <p class="en-US">Accumulates RLE1 runs and may encode a block when it becomes full. A write does not necessarily emit compressed bytes immediately.</p>
+	 * <h3 class="zh-CN">接收一个输入值的最低八位</h3>
 	 * <p class="zh-CN">累计 RLE1 重复段，块满时可能触发块编码；一次 write 不一定立即产生压缩输出。</p>
 	 *
 	 * @param value <span class="en-US">Input value; only its low eight bits are used</span>
@@ -198,9 +205,11 @@ public final class BZip2OutputStream extends OutputStream {
 
 	/**
 	 * <h3 class="en-US">Accept a range of original input bytes</h3>
-	 * <h3 class="zh-CN">接收原始输入字节数组的指定范围</h3>
+	 * <p class="en-US">
+	 * Uses the same RLE1 accumulation path as single-byte writing. The source array is not retained or modified.
+	 * </p>
 	 *
-	 * <p class="en-US">Uses the same RLE1 accumulation path as single-byte writing. The source array is not retained or modified.</p>
+	 * <h3 class="zh-CN">接收原始输入字节数组的指定范围</h3>
 	 * <p class="zh-CN">与单字节写入使用相同的 RLE1 累计路径，不保留或修改调用方的数组。</p>
 	 *
 	 * @param bytes  <span class="en-US">Original input bytes</span>
@@ -232,9 +241,12 @@ public final class BZip2OutputStream extends OutputStream {
 
 	/**
 	 * <h3 class="en-US">Accumulate a byte in the current RLE1 run</h3>
-	 * <h3 class="zh-CN">将一个字节累计到当前 RLE1 重复段</h3>
+	 * <p class="en-US">
+	 * A different byte or the implementation limit of 255 bytes ends the current run.
+	 * A longer same-byte sequence is represented by multiple runs.
+	 * </p>
 	 *
-	 * <p class="en-US">A different byte or the implementation limit of 255 bytes ends the current run. A longer same-byte sequence is represented by multiple runs.</p>
+	 * <h3 class="zh-CN">将一个字节累计到当前 RLE1 重复段</h3>
 	 * <p class="zh-CN">遇到不同字节或达到本实现的单段 255 字节上限时结束当前段；更长的相同字节序列会拆成多个段。</p>
 	 *
 	 * @param value <span class="en-US">Unsigned byte value from 0 to 255</span>
@@ -254,12 +266,18 @@ public final class BZip2OutputStream extends OutputStream {
 
 	/**
 	 * <h3 class="en-US">Append the pending run to the RLE1 block</h3>
+	 * <p class="en-US">
+	 * Runs shorter than four bytes remain literals.
+	 * Longer runs become four copies followed by one byte containing runLength minus four.
+	 * CRC accumulation uses the original run.
+	 * </p>
+	 * <p class="en-US">
+	 * If the encoded run does not fit with the reserved margin,
+	 * the preceding block is encoded before this run is added to the next block and its CRC.
+	 * </p>
+	 *
 	 * <h3 class="zh-CN">将等待处理的重复段追加到 RLE1 编码块</h3>
-	 *
-	 * <p class="en-US">Runs shorter than four bytes remain literals. Longer runs become four copies followed by one byte containing runLength minus four. CRC accumulation uses the original run.</p>
 	 * <p class="zh-CN">少于四个字节的段直接保存字面量；较长段保存四个相同字节，再追加值为 runLength 减四的计数字节。CRC 按原始重复段累计。</p>
-	 *
-	 * <p class="en-US">If the encoded run does not fit with the reserved margin, the preceding block is encoded before this run is added to the next block and its CRC.</p>
 	 * <p class="zh-CN">若计入保留余量后容不下当前编码段，先写完前一块，再将本段及其 CRC 归入下一块。</p>
 	 *
 	 * @throws IOException <span class="en-US">Writing a full block fails</span>
@@ -286,12 +304,17 @@ public final class BZip2OutputStream extends OutputStream {
 
 	/**
 	 * <h3 class="en-US">Transform and encode the current RLE1 block</h3>
+	 * <p class="en-US">
+	 * Builds the cyclic BWT order, converts its last column through MTF and RLE2,
+	 * constructs a length-limited canonical code book, then writes metadata and Huffman-coded symbols.
+	 * </p>
+	 * <p class="en-US">
+	 * Writes two identical Huffman tables, selectors for table zero, and a zero randomization flag.
+	 * Empty blocks are not emitted. Successful completion updates the combined CRC and resets the block.
+	 * </p>
+	 *
 	 * <h3 class="zh-CN">变换并编码当前 RLE1 数据块</h3>
-	 *
-	 * <p class="en-US">Builds the cyclic BWT order, converts its last column through MTF and RLE2, constructs a length-limited canonical code book, then writes metadata and Huffman-coded symbols.</p>
 	 * <p class="zh-CN">构建循环 BWT 排序，将最后一列转换为 MTF、RLE2 符号，构造限长规范码表，再写出元数据和 Huffman 编码符号。</p>
-	 *
-	 * <p class="en-US">Writes two identical Huffman tables, selectors for table zero, and a zero randomization flag. Empty blocks are not emitted. Successful completion updates the combined CRC and resets the block.</p>
 	 * <p class="zh-CN">写出两张相同的 Huffman 表、指向第零张表的选择器及零值随机化标志，不写出空块。成功后更新组合 CRC 并重置当前块。</p>
 	 *
 	 * @throws IOException <span class="en-US">Writing encoded block bytes fails</span>
@@ -397,9 +420,12 @@ public final class BZip2OutputStream extends OutputStream {
 
 	/**
 	 * <h3 class="en-US">Encode a sequence of zero MTF ranks as RUNA and RUNB</h3>
-	 * <h3 class="zh-CN">将连续零 MTF 排名编码为 RUNA 和 RUNB</h3>
+	 * <p class="en-US">
+	 * The zero is an MTF rank, not necessarily the original byte value zero.
+	 * RUNA is symbol zero and RUNB is symbol one. The output never exceeds count symbols.
+	 * </p>
 	 *
-	 * <p class="en-US">The zero is an MTF rank, not necessarily the original byte value zero. RUNA is symbol zero and RUNB is symbol one. The output never exceeds count symbols.</p>
+	 * <h3 class="zh-CN">将连续零 MTF 排名编码为 RUNA 和 RUNB</h3>
 	 * <p class="zh-CN">零指 MTF 排名，不一定对应原始字节值零。RUNA 的符号值为零，RUNB 为一；写出的符号数量不会超过 count。</p>
 	 *
 	 * @param symbols <span class="en-US">Destination symbol buffer with sufficient remaining capacity</span>
@@ -427,9 +453,12 @@ public final class BZip2OutputStream extends OutputStream {
 
 	/**
 	 * <h3 class="en-US">Sort cyclic rotations using prefix doubling and stable counting sorts</h3>
-	 * <h3 class="zh-CN">通过前缀倍增和稳定计数排序排列所有循环旋转</h3>
+	 * <p class="en-US">
+	 * Returns rotation start indexes without allocating a rotation matrix.
+	 * Time complexity is O(n log n), with O(n) auxiliary storage, including periodic input.
+	 * </p>
 	 *
-	 * <p class="en-US">Returns rotation start indexes without allocating a rotation matrix. Time complexity is O(n log n), with O(n) auxiliary storage, including periodic input.</p>
+	 * <h3 class="zh-CN">通过前缀倍增和稳定计数排序排列所有循环旋转</h3>
 	 * <p class="zh-CN">只返回旋转起点下标，不构建旋转矩阵；包括周期性输入在内，时间复杂度为 O(n log n)，辅助空间为 O(n)。</p>
 	 *
 	 * @param bytes <span class="en-US">Block data; only the first size bytes participate</span>
@@ -488,9 +517,12 @@ public final class BZip2OutputStream extends OutputStream {
 
 	/**
 	 * <h3 class="en-US">Append the low count bits in most-significant-bit-first order</h3>
-	 * <h3 class="zh-CN">按最高有效位优先顺序追加低 count 位数据</h3>
+	 * <p class="en-US">
+	 * Processes at most 24 bits at a time, emits complete bytes into the encoded buffer,
+	 * and retains fewer than eight remaining bits. Blocks need not start on a byte boundary.
+	 * </p>
 	 *
-	 * <p class="en-US">Processes at most 24 bits at a time, emits complete bytes into the encoded buffer, and retains fewer than eight remaining bits. Blocks need not start on a byte boundary.</p>
+	 * <h3 class="zh-CN">按最高有效位优先顺序追加低 count 位数据</h3>
 	 * <p class="zh-CN">每次最多处理 24 位，将完整字节加入编码缓冲区，并保留不足八位的剩余内容；块不要求从字节边界开始。</p>
 	 *
 	 * @param count <span class="en-US">Number of valid bits, from 0 to 48 for current internal callers</span>
@@ -518,9 +550,12 @@ public final class BZip2OutputStream extends OutputStream {
 
 	/**
 	 * <h3 class="en-US">Write buffered complete compressed bytes to the delegate</h3>
-	 * <h3 class="zh-CN">将缓冲区内完整的压缩字节写入底层流</h3>
+	 * <p class="en-US">
+	 * Does not pad or emit pending partial bits, finish a block or flush the delegate.
+	 * The valid byte count is reset only after the delegate write succeeds.
+	 * </p>
 	 *
-	 * <p class="en-US">Does not pad or emit pending partial bits, finish a block or flush the delegate. The valid byte count is reset only after the delegate write succeeds.</p>
+	 * <h3 class="zh-CN">将缓冲区内完整的压缩字节写入底层流</h3>
 	 * <p class="zh-CN">不会补齐或输出暂存的不足八位数据，不结束块，也不调用底层 flush。只有底层写入成功后才清空有效字节计数。</p>
 	 *
 	 * @throws IOException <span class="en-US">The delegate write fails</span>
@@ -535,12 +570,18 @@ public final class BZip2OutputStream extends OutputStream {
 
 	/**
 	 * <h3 class="en-US">Finish the BZip2 member without closing the delegate</h3>
+	 * <p class="en-US">
+	 * Encodes the remaining run and block, writes the end marker and combined CRC,
+	 * pads the last byte with zero bits and drains complete encoded bytes.
+	 * </p>
+	 * <p class="en-US">
+	 * May be repeated after successful completion while the stream is open.
+	 * Does not flush the delegate itself. Further original input is rejected after success;
+	 * empty input still produces a valid member.
+	 * </p>
+	 *
 	 * <h3 class="zh-CN">完成 BZip2 成员但不关闭底层输出流</h3>
-	 *
-	 * <p class="en-US">Encodes the remaining run and block, writes the end marker and combined CRC, pads the last byte with zero bits and drains complete encoded bytes.</p>
 	 * <p class="zh-CN">编码剩余重复段和数据块，写出结束标记与组合 CRC，用零位补齐最后一个字节，并写出所有完整编码字节。</p>
-	 *
-	 * <p class="en-US">May be repeated after successful completion while the stream is open. Does not flush the delegate itself. Further original input is rejected after success; empty input still produces a valid member.</p>
 	 * <p class="zh-CN">在流未关闭且已经成功完成时可重复调用；不主动调用底层 flush。成功后不再接收原始输入，空输入也会形成有效成员。</p>
 	 *
 	 * @throws IOException <span class="en-US">The stream is closed or previously failed, or writing the final data fails</span>
@@ -570,9 +611,13 @@ public final class BZip2OutputStream extends OutputStream {
 
 	/**
 	 * <h3 class="en-US">Flush already encoded complete bytes</h3>
-	 * <h3 class="zh-CN">刷新已经编码的完整字节</h3>
+	 * <p class="en-US">
+	 * Drains the encoded-byte buffer and flushes the delegate.
+	 * Pending RLE1 input, an unfinished block and partial bits remain pending;
+	 * this does not make an unfinished member independently decodable.
+	 * </p>
 	 *
-	 * <p class="en-US">Drains the encoded-byte buffer and flushes the delegate. Pending RLE1 input, an unfinished block and partial bits remain pending; this does not make an unfinished member independently decodable.</p>
+	 * <h3 class="zh-CN">刷新已经编码的完整字节</h3>
 	 * <p class="zh-CN">写出编码字节缓冲区并刷新底层流。尚未编码的 RLE1 输入、未完成的块及不足八位的数据继续保留，不会因此将未结束成员变成完整可解码的流。</p>
 	 *
 	 * @throws IOException <span class="en-US">The stream is closed or previously failed, or flushing fails</span>
@@ -592,12 +637,18 @@ public final class BZip2OutputStream extends OutputStream {
 
 	/**
 	 * <h3 class="en-US">Finish when possible and close the delegate</h3>
+	 * <p class="en-US">
+	 * Idempotent. Attempts finish only if no earlier I/O failure was recorded.
+	 * The delegate is closed even if finishing fails, and a separate close failure is
+	 * suppressed on the finishing exception.
+	 * </p>
+	 * <p class="en-US">
+	 * An earlier write or flush failure is not rethrown solely because close was called.
+	 * Newly raised finishing or closing errors are still reported.
+	 * </p>
+	 *
 	 * <h3 class="zh-CN">在可行时完成编码并关闭底层流</h3>
-	 *
-	 * <p class="en-US">Idempotent. Attempts finish only if no earlier I/O failure was recorded. The delegate is closed even if finishing fails, and a separate close failure is suppressed on the finishing exception.</p>
 	 * <p class="zh-CN">可重复调用。仅在此前未记录 I/O 失败时尝试 finish；finish 失败也会关闭底层流，独立的关闭异常附加到完成异常中。</p>
-	 *
-	 * <p class="en-US">An earlier write or flush failure is not rethrown solely because close was called. Newly raised finishing or closing errors are still reported.</p>
 	 * <p class="zh-CN">不会仅因调用 close 而重新抛出此前已报告的写入或刷新异常；本次新发生的完成或关闭异常仍会报告。</p>
 	 *
 	 * @throws IOException <span class="en-US">Finishing the member or closing the delegate fails</span>
@@ -630,9 +681,12 @@ public final class BZip2OutputStream extends OutputStream {
 
 	/**
 	 * <h3 class="en-US">Check that the output is open and has not failed</h3>
-	 * <h3 class="zh-CN">检查输出流是否未关闭且未发生 I/O 失败</h3>
+	 * <p class="en-US">
+	 * Does not reject a successfully finished member, because flushing is still allowed before close.
+	 * A recorded failure prevents replaying partially written output.
+	 * </p>
 	 *
-	 * <p class="en-US">Does not reject a successfully finished member, because flushing is still allowed before close. A recorded failure prevents replaying partially written output.</p>
+	 * <h3 class="zh-CN">检查输出流是否未关闭且未发生 I/O 失败</h3>
 	 * <p class="zh-CN">不会拒绝已经成功完成的成员，因为关闭前仍允许 flush；已经记录的失败会阻止重试部分写出的编码数据。</p>
 	 *
 	 * @throws IOException <span class="en-US">The stream is closed or previously failed</span>
@@ -649,9 +703,9 @@ public final class BZip2OutputStream extends OutputStream {
 
 	/**
 	 * <h3 class="en-US">Check that original input can still be accepted</h3>
-	 * <h3 class="zh-CN">检查是否仍允许接收原始输入</h3>
-	 *
 	 * <p class="en-US">Requires an open, non-failed stream whose member has not been finished.</p>
+	 *
+	 * <h3 class="zh-CN">检查是否仍允许接收原始输入</h3>
 	 * <p class="zh-CN">要求输出流未关闭、未失败，且成员尚未完成。</p>
 	 *
 	 * @throws IOException <span class="en-US">The stream is closed, failed or already finished</span>

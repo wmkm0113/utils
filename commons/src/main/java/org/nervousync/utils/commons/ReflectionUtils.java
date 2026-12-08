@@ -31,7 +31,6 @@ import java.util.*;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.1.4 $ $Date: Jan 13, 2010 16:26:58 $
  */
-@SuppressWarnings("unused")
 public final class ReflectionUtils {
 	/**
 	 * <span class="en-US">Multilingual supported logger instance</span>
@@ -59,7 +58,8 @@ public final class ReflectionUtils {
 	 */
 	@SuppressWarnings("unchecked")
 	public static <T> Class<T> actualType(@Nonnull final Collection<T> collection) {
-		ParameterizedType parameterizedType = (ParameterizedType) collection.getClass().getGenericSuperclass();
+		ParameterizedType parameterizedType =
+				(ParameterizedType) Objects.requireNonNull(collection, "collection").getClass().getGenericSuperclass();
 		Type[] actualTypeArguments = parameterizedType.getActualTypeArguments();
 		if (actualTypeArguments.length > 0) {
 			return (Class<T>) actualTypeArguments[0];
@@ -1431,7 +1431,7 @@ public final class ReflectionUtils {
 				return Globals.DEFAULT_VALUE_STRING;
 		}
 		String fieldName = field.getName();
-		methodName.append(fieldName.substring(0, 1).toUpperCase()).append(fieldName.substring(1));
+		methodName.append(fieldName.substring(0, 1).toUpperCase(Locale.ROOT)).append(fieldName.substring(1));
 		return methodName.toString();
 	}
 

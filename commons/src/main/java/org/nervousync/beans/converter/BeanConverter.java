@@ -78,7 +78,7 @@ public interface BeanConverter {
 	 * @return <span class="en-US">Converted object instance</span>
 	 * <span class="zh-CN">转换后的实例对象</span>
 	 */
-	<T> T streamToObject(@Nonnull final InputStream inputStream, final StringType stringType,
+	<T> T streamToObject(@Nonnull final InputStream inputStream, @Nonnull final StringType stringType,
 	                     final String encoding, final String filter, final Class<T> beanClass,
 	                     final String... schemaPaths);
 
@@ -99,7 +99,7 @@ public interface BeanConverter {
 	 * @return <span class="en-US">Converted object instance list</span>
 	 * <span class="zh-CN">转换后的实例对象列表</span>
 	 */
-	<T> List<T> streamToList(@Nonnull final InputStream inputStream, final StringType stringType,
+	<T> List<T> streamToList(@Nonnull final InputStream inputStream, @Nonnull final StringType stringType,
 	                         final String encoding, final Class<T> beanClass);
 
 	/**
@@ -128,7 +128,7 @@ public interface BeanConverter {
 	 * @return <span class="en-US">Converted data map</span>
 	 * <span class="zh-CN">转换后的数据映射表</span>
 	 */
-	Map<String, Object> streamToMap(@Nonnull final InputStream inputStream, final StringType stringType,
+	Map<String, Object> streamToMap(@Nonnull final InputStream inputStream, @Nonnull final StringType stringType,
 	                                final String encoding);
 
 	/**

@@ -18,278 +18,206 @@
 package org.nervousync.archive.zip.io;
 
 import jakarta.annotation.Nonnull;
-import org.nervousync.archive.core.DataFile;
-import org.nervousync.archive.exceptions.ArchiveException;
-import org.nervousync.archive.zip.ZipOptions;
+import org.nervousync.archive.commons.ZipGlobals;
+import org.nervousync.archive.enumerations.zip.PasswordPurpose;
+import org.nervousync.archive.io.ArchiveInputStream;
+import org.nervousync.archive.options.ArchiveLimit;
+import org.nervousync.archive.options.ArchiveOptions;
+import org.nervousync.archive.security.password.PasswordCredentials;
+import org.nervousync.archive.security.password.PasswordRequest;
+import org.nervousync.archive.zip.ZipAdaptor;
+import org.nervousync.archive.zip.crypto.ZipCrypto;
+import org.nervousync.archive.zip.crypto.aes.AesCryptoEngine;
+import org.nervousync.archive.zip.crypto.standard.StandardCryptoEngine;
+import org.nervousync.archive.zip.crypto.strong.StrongCryptoEngine;
+import org.nervousync.archive.zip.crypto.strong.StrongInputStream;
+import org.nervousync.archive.zip.models.crypto.AesEncryptionInfo;
+import org.nervousync.archive.zip.models.crypto.StrongEncryptionInfo;
+import org.nervousync.archive.zip.models.header.LocalFileHeader;
+import org.nervousync.archive.zip.models.header.StrongDecryptionHeader;
+import org.nervousync.archive.zip.security.EncryptionProvider;
 import org.nervousync.commons.Globals;
-import org.nervousync.utils.commons.FileUtils;
-import org.nervousync.utils.commons.StringUtils;
+import org.nervousync.utils.commons.RawUtils;
 
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Path;
-import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
+import java.io.*;
+import java.security.MessageDigest;
+import java.util.Objects;
+import java.util.zip.CRC32;
+import java.util.zip.DataFormatException;
+import java.util.zip.Inflater;
 
 /**
- * <h2 class="en-US">Zip archive file input stream</h2>
- * <h2 class="zh-CN">Zip 归档文件输入流</h2>
+ * <h2 class="en-US">Zip archive file sequential read input stream</h2>
+ * <h2 class="zh-CN">Zip 归档文件顺序读取输入流</h2>
  *
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.0.0 $ $Date: Oct 26, 2026 09:37:28 $
  */
-public final class ZipArchiveInputStream extends InputStream {
+public final class ZipArchiveInputStream extends ArchiveInputStream {
 
 	/**
-	 * <span class="en-US">.z0X match pattern</span>
-	 * <span class="zh-CN">.z0X验证规则</span>
+	 * <span class="en-US">Options for writing a complete archive. Raw record output leaves this unset.</span>
+	 * <span class="zh-CN">写出完整归档时使用的配置。直接输出记录时此字段为空。</span>
 	 */
-	private static final Pattern NATIVE_PART_PATTERN =
-			Pattern.compile("^(.*)\\.z([0-9]+)$", Pattern.CASE_INSENSITIVE);
+	private final ArchiveOptions archiveOptions;
+	/**
+	 * <span class="en-US"></span>
+	 * <span class="zh-CN"></span>
+	 */
+	private final PushbackInputStream sourceStream;
+	/**
+	 * <span class="en-US"></span>
+	 * <span class="zh-CN"></span>
+	 */
+	private final DataInputStream dataStream;
+	/**
+	 * <span class="en-US"></span>
+	 * <span class="zh-CN"></span>
+	 */
+	private final byte[] compressed = new byte[Globals.DEFAULT_BUFFER_SIZE];
+	/**
+	 * <span class="en-US"></span>
+	 * <span class="zh-CN"></span>
+	 */
+	private final byte[] discard = new byte[Globals.DEFAULT_BUFFER_SIZE];
+	/**
+	 * <span class="en-US">CRC calculator</span>
+	 * <span class="zh-CN">CRC 计算器</span>
+	 */
+	private final CRC32 crc = new CRC32();
+	/**
+	 * <span class="en-US"></span>
+	 * <span class="zh-CN"></span>
+	 */
+	private LocalFileHeader currentHeader;
+	/**
+	 * <span class="en-US"></span>
+	 * <span class="zh-CN"></span>
+	 */
+	private BoundedInputStream boundedStream;
+	/**
+	 * <span class="en-US"></span>
+	 * <span class="zh-CN"></span>
+	 */
+	private InputStream decodeStream;
+	/**
+	 * <span class="en-US"></span>
+	 * <span class="zh-CN"></span>
+	 */
+	private Inflater inflater;
+	/**
+	 * <span class="en-US"></span>
+	 * <span class="zh-CN"></span>
+	 */
+	private int lastInput;
 
 	/**
-	 * <span class="en-US">.zip.00X match pattern</span>
-	 * <span class="zh-CN">.zip.00X验证规则</span>
+	 * <span class="en-US">WinZip AES decryptor for the current entry</span>
+	 * <span class="zh-CN">当前条目的 WinZip AES 解密引擎</span>
 	 */
-	private static final Pattern NUMBER_PART_PATTERN =
-			Pattern.compile("^(.*\\.zip)\\.([0-9]+)$", Pattern.CASE_INSENSITIVE);
+	private AesCryptoEngine aes;
+	/**
+	 * <span class="en-US">Traditional ZIP decryptor for the current entry</span>
+	 * <span class="zh-CN">当前条目的传统 ZIP 解密引擎</span>
+	 */
+	private StandardCryptoEngine standard;
+	/**
+	 * <span class="en-US">Additional stored bytes used by encryption</span>
+	 * <span class="zh-CN">加密头、填充或认证数据占用的附加字节数</span>
+	 */
+	private long encryptionOverhead;
+	/**
+	 * <span class="en-US">Strong Encryption engine for the current entry</span>
+	 * <span class="zh-CN">当前条目的强加密引擎</span>
+	 */
+	private StrongCryptoEngine strong;
+	/**
+	 * <span class="en-US">Cipher block size in bytes when padding is used</span>
+	 * <span class="zh-CN">使用填充时的密码分组字节数</span>
+	 */
+	private int paddedBlockSize;
+	/**
+	 * <span class="en-US">Decrypted block</span>
+	 * <span class="zh-CN">当前已解密的分组</span>
+	 */
+	private byte[] decryptedBlock;
+	/**
+	 * <span class="en-US"></span>
+	 * <span class="zh-CN"></span>
+	 */
+	private long count, total, written, headerBytes, position;
+	/**
+	 * <span class="en-US"></span>
+	 * <span class="zh-CN"></span>
+	 */
+	private boolean zip64, ended, failed, closed;
+	/**
+	 * <span class="en-US"></span>
+	 * <span class="zh-CN"></span>
+	 */
+	private LocalFileHeader reported;
 
 	/**
-	 * <span class="en-US">Archive file path</span>
-	 * <span class="zh-CN">归档文件地址</span>
-	 */
-	private final String archivePath;
-	/**
-	 * <span class="en-US">Split index to file path mapping table</span>
-	 * <span class="zh-CN">分卷索引值和路径的映射表</span>
-	 */
-	private final Hashtable<Long, SplitFile> splitPathMapping = new Hashtable<>();
-	/**
-	 * <span class="en-US">Split count of archive</span>
-	 * <span class="zh-CN">分卷计数</span>
-	 */
-	private final long splitCount;
-	/**
-	 * <span class="en-US">Current index value</span>
-	 * <span class="zh-CN">当前索引值</span>
-	 */
-	private long diskNumber = Globals.DEFAULT_VALUE_LONG;
-	/**
-	 * <span class="en-US">Total size</span>
-	 * <span class="zh-CN">总文件长度</span>
-	 */
-	private long totalSize = 0L;
-	/**
-	 * <span class="en-US">Current standard file instance object</span>
-	 * <span class="zh-CN">当前文件实例对象</span>
-	 */
-	@Nonnull
-	private DataFile dataFile;
-	/**
-	 * <span class="en-US">Closed flag</span>
-	 * <span class="zh-CN">关闭标记</span>
-	 */
-	private boolean closed = false;
-
-	/**
-	 * <h3 class="en-US">Constructor method for the zip archive file input stream</h3>
-	 * <h3 class="zh-CN">Zip 归档文件输入流的构造方法</h3>
+	 * <h3 class="en-US">Constructor method for the zip archive file sequential read input stream</h3>
+	 * <h3 class="zh-CN">Zip 归档文件顺序读取输入流的构造方法</h3>
 	 *
-	 * @param dataFile   <span class="en-US">Data file</span>
-	 *                   <span class="zh-CN">数据文件</span>
-	 * @param zipOptions <span class="en-US">Zip options</span>
-	 *                   <span class="zh-CN">Zip 选项</span>
-	 * @throws IOException <span class="en-US">If an error occurs when scan the split archive files</span>
-	 *                     <span class="zh-CN">扫描分卷归档文件时出错</span>
+	 * @param inputStream <span class="en-US">Source positioned at the start of the ZIP archive.
+	 *                    Closed by this reader.</span>
+	 *                    <span class="zh-CN">位于 ZIP 归档起始位置的源流，由本读取器关闭。</span>
+	 * @param options     <span class="en-US">Options for entry-name decoding, credentials,
+	 *                    verification and archive limits.</span>
+	 *                    <span class="zh-CN">条目名解码、凭据获取、数据校验及归档读取限额所用的选项。</span>
+	 * @throws NullPointerException <span class="en-US">If either argument is null.</span>
+	 *                              <span class="zh-CN">任一参数为 null 时抛出。</span>
 	 */
-	public ZipArchiveInputStream(final DataFile dataFile, final ZipOptions zipOptions) throws IOException {
-		this.archivePath = dataFile.filePath();
-		String filePath = dataFile.filePath();
-		this.dataFile = dataFile;
-		if (zipOptions.isSplitArchive()) {
-			if (zipOptions.getSplitLength() <= 0L) {
-				throw new ArchiveException(0x0000001A0008L);
-			}
-			String fileName = StringUtils.getFilename(filePath);
-			String baseName = fileName.substring(0, fileName.lastIndexOf('.'));
-			ZipOptions.SplitType splitType = zipOptions.getSplitType();
-			if (splitType == ZipOptions.SplitType.DETECT) {
-				if (fileName.toLowerCase(Locale.ROOT).endsWith(".zip") || NATIVE_PART_PATTERN.matcher(fileName).matches()) {
-					splitType = ZipOptions.SplitType.NATIVE;
-				} else if (NUMBER_PART_PATTERN.matcher(fileName).matches()) {
-					splitType = ZipOptions.SplitType.NUMBERED;
-				}
-			}
-			Pattern pattern = switch (splitType) {
-				case NATIVE -> NATIVE_PART_PATTERN;
-				case NUMBERED -> NUMBER_PART_PATTERN;
-				default -> throw new ArchiveException(0x0000001A0041L);
-			};
-			try {
-				for (String splitPath : dataFile.splitFiles()) {
-					String splitName = StringUtils.getFilename(splitPath);
-					Matcher matcher = pattern.matcher(splitName);
-					SplitFile splitFile;
-					long diskNumber;
-					if (matcher.matches() && matcher.group(1).equalsIgnoreCase(baseName)) {
-						splitFile = new SplitFile(splitPath, splitType);
-						diskNumber = Long.parseLong(matcher.group(2)) - 1L;
-					} else if (splitName.equalsIgnoreCase(fileName)) {
-						splitFile = new SplitFile(splitPath, ZipOptions.SplitType.FINAL);
-						diskNumber = Globals.DEFAULT_VALUE_LONG;
-					} else {
-						continue;
-					}
-					if (this.splitPathMapping.containsKey(diskNumber)) {
-						throw new ArchiveException(0x0000001A0006L, diskNumber);
-					}
-					this.splitPathMapping.put(diskNumber, splitFile);
-				}
-
-				if (this.splitPathMapping.containsKey(Globals.DEFAULT_VALUE_LONG)) {
-					long count = this.splitPathMapping.size() - 1;
-					SplitFile finalFile = this.splitPathMapping.remove(Globals.DEFAULT_VALUE_LONG);
-					if (finalFile != null) {
-						this.splitPathMapping.put(count, finalFile);
-					}
-				}
-				long expectCount = 0L;
-				while (expectCount < this.splitPathMapping.size()) {
-					if (!this.splitPathMapping.containsKey(expectCount)) {
-						throw new ArchiveException(0x0000001A0007L);
-					}
-					SplitFile splitFile = this.splitPathMapping.get(expectCount);
-					if (zipOptions.getSplitLength() < splitFile.getFileSize()) {
-						throw new ArchiveException(0x0000001A0008L, splitFile.getFileSize(), zipOptions.getSplitLength());
-					}
-					this.totalSize += splitFile.getFileSize();
-					expectCount++;
-				}
-				this.splitCount = this.splitPathMapping.size();
-			} catch (Exception e) {
-				if (e instanceof ArchiveException) {
-					throw (ArchiveException) e;
-				}
-				throw new ArchiveException(0x0000001A0007L, e);
-			}
-		} else {
-			this.totalSize = FileUtils.fileSize(filePath);
-			this.splitPathMapping.put(0L, new SplitFile(filePath, ZipOptions.SplitType.FINAL));
-			this.splitCount = 1L;
-		}
-		this.openFile(0L);
-	}
-
-	/**
-	 * <h3 class="en-US">Constructor method for the zip archive file input stream</h3>
-	 * <h3 class="zh-CN">Zip 归档文件输入流的构造方法</h3>
-	 *
-	 * @param dataFile         <span class="en-US">Data file</span>
-	 *                         <span class="zh-CN">数据文件</span>
-	 * @param splitPathMapping <span class="en-US">Split index to file path mapping table</span>
-	 *                         <span class="zh-CN">分卷索引值和路径的映射表</span>
-	 * @param splitCount       <span class="en-US">Split count of archive</span>
-	 *                         <span class="zh-CN">分卷计数</span>
-	 * @param totalSize        <span class="en-US">Total size</span>
-	 *                         <span class="zh-CN">总文件长度</span>
-	 * @throws IOException <span class="en-US">If an error occurs when open archive files</span>
-	 *                     <span class="zh-CN">打开归档文件时出错</span>
-	 */
-	private ZipArchiveInputStream(@Nonnull final String archivePath, @Nonnull final DataFile dataFile,
-	                              @Nonnull final Hashtable<Long, SplitFile> splitPathMapping,
-	                              final long splitCount, final long totalSize) throws IOException {
-		this.archivePath = archivePath;
-		this.dataFile = dataFile;
-		this.splitPathMapping.putAll(splitPathMapping);
-		this.splitCount = splitCount;
-		this.totalSize = totalSize;
-		this.openFile(0L);
-	}
-
-	/**
-	 * <h3 class="en-US">Get current archive file path</h3>
-	 * <h3 class="zh-CN">获取当前归档文件路径</h3>
-	 *
-	 * @return <span class="en-US">Current zip file path</span>
-	 * <span class="zh-CN">当前压缩文件路径</span>
-	 */
-	public String archivePath() {
-		return this.archivePath;
-	}
-
-	/**
-	 * <h3 class="en-US">Get current archive split file path list</h3>
-	 * <h3 class="zh-CN">获取当前归档分卷文件列表</h3>
-	 *
-	 * @return <span class="en-US">Archive split file path list</span>
-	 * <span class="zh-CN">归档分卷文件列表</span>
-	 */
-	public List<Path> existVolumes() {
-		List<Path> paths = new ArrayList<>();
-		for (long disk = 0L; disk < this.splitCount; disk++) {
-			paths.add(Path.of(this.splitPathMapping.get(disk).getFilePath()).toAbsolutePath().normalize());
-		}
-		return List.copyOf(paths);
-	}
-
-	/**
-	 * <h3 class="en-US">Using current input stream information generate new input stream</h3>
-	 * <h3 class="zh-CN">使用当前输入流信息生成新输入流</h3>
-	 *
-	 * @return <span class="en-US">Zip archive file input stream</span>
-	 * <span class="zh-CN">Zip 归档文件输入流</span>
-	 * @throws IOException <span class="en-US">If an error occurs when open archive files</span>
-	 *                     <span class="zh-CN">打开归档文件时出错</span>
-	 */
-	public ZipArchiveInputStream newStream() throws IOException {
-		return new ZipArchiveInputStream(this.archivePath, this.dataFile.newFile(this.dataFile.filePath()),
-				this.splitPathMapping, this.splitCount, this.totalSize);
+	public ZipArchiveInputStream(final InputStream inputStream, final ArchiveOptions options) {
+		this.archiveOptions = Objects.requireNonNull(options, "options");
+		this.sourceStream =
+				new PushbackInputStream(Objects.requireNonNull(inputStream, "inputStream"),
+						this.compressed.length);
+		this.dataStream = new DataInputStream(this.sourceStream);
 	}
 
 	@Override
-	public int read() throws IOException {
-		this.ensureOpen();
-		byte[] singleByte = new byte[1];
-		int readLength = this.read(singleByte, 0, 1);
-		return readLength < 0 ? -1 : singleByte[0] & 0xFF;
-	}
-
-	@Override
-	public int read(@Nonnull final byte[] buffer, final int offset, final int length) throws IOException {
-		this.ensureOpen();
-		Objects.requireNonNull(buffer);
-		if (offset < 0 || length < 0 || offset > (buffer.length - length)) {
-			throw new ArchiveException(0x0000001A000FL);
-		}
-		if (length == 0) {
-			return 0;
-		}
-		long fileSize = this.dataFile.length();
-		byte[] readBuffer = new byte[length];
-		if (this.dataFile.getFilePointer() >= (fileSize - length)) {
-			int readLength = 0;
-			do {
-				int readLen = this.dataFile.read(readBuffer, readLength, length - readLength);
-				if (readLen == Globals.DEFAULT_VALUE_INT) {
-					if (this.hasNext()) {
-						this.nextFile();
-						continue;
-					} else {
-						break;
+	protected int readData(@Nonnull final byte[] bytes, int offset, int length) throws IOException {
+		if (this.currentHeader == null) return -1;
+		try {
+			int n = this.inflater == null ? this.decodeStream.read(bytes, offset, length) : inflate(bytes, offset, length);
+			if (n < 0) {
+				if (this.inflater == null) {
+					this.decodeStream.close();
+					this.decodeStream = null;
+					if (this.boundedStream.remaining() != 0) {
+						throw new IOException("Unread ZIP payload");
 					}
+					this.position = Math.addExact(this.position, this.currentHeader.getCompressedSize());
+					this.boundedStream = null;
+				} else {
+					finishDescriptor();
 				}
-				readLength += readLen;
-			} while (readLength < length);
-			if (readLength == 0L) {
+				this.currentHeader = null;
 				return -1;
 			}
-			System.arraycopy(readBuffer, 0, buffer, offset, readLength);
-			return readLength;
-		} else {
-			this.dataFile.readFully(readBuffer);
-			System.arraycopy(readBuffer, 0, buffer, offset, readBuffer.length);
-			return readBuffer.length;
+			ArchiveLimit limit = this.archiveOptions.getArchiveLimit();
+			if (n > limit.getMaxTotalBytes() - this.total || n > limit.getMaxEntryBytes() - this.written) {
+				throw new IOException("ZIP output exceeds limit");
+			}
+			this.written += n;
+			this.total += n;
+			if (this.inflater != null) {
+				this.crc.update(bytes, offset, n);
+			}
+			return n;
+		} catch (IOException | RuntimeException e) {
+			this.failed = true;
+			throw e;
+		}
+	}
+
+	@Override
+	protected void ensureOpen() throws IOException {
+		if (this.closed || this.failed) {
+			throw new IOException("ZIP stream is closed or has failed");
 		}
 	}
 
@@ -299,377 +227,427 @@ public final class ZipArchiveInputStream extends InputStream {
 			return;
 		}
 		this.closed = true;
-		this.dataFile.close();
-		this.splitPathMapping.clear();
-		this.diskNumber = Globals.DEFAULT_VALUE_LONG;
-		this.totalSize = 0L;
-	}
-
-	@Override
-	public long skip(final long length) throws IOException {
-		this.ensureOpen();
-		if (length < 0L) {
-			throw new ArchiveException(0x0000001A000FL);
+		releaseCipher();
+		if (this.inflater != null) {
+			this.inflater.end();
 		}
-		if (this.splitCount == 1L) {
-			if (length > this.dataFile.length() - this.dataFile.getFilePointer()) {
-				throw new ArchiveException(0x0000001A000FL);
-			}
-			this.dataFile.seek(this.dataFile.getFilePointer() + length);
-			return length;
-		} else {
-			if (length > this.dataFile.length() - this.dataFile.getFilePointer()) {
-				long diskNumber = this.diskNumber + 1,
-						skipLength = this.dataFile.length() - this.dataFile.getFilePointer(),
-						remainingLength = length - skipLength;
-				while (true) {
-					SplitFile splitFile = this.splitPathMapping.get(diskNumber);
-					if (splitFile == null) {
-						this.openFile(diskNumber);
-						this.dataFile.seek(this.dataFile.length());
-						return skipLength;
-					}
-					if (remainingLength < splitFile.getFileSize()) {
-						this.openFile(diskNumber);
-						this.dataFile.seek(remainingLength);
-						skipLength += remainingLength;
-						return skipLength;
-					}
-					skipLength += splitFile.getFileSize();
-					remainingLength -= splitFile.getFileSize();
-					diskNumber++;
-				}
-			} else {
-				this.dataFile.seek(this.dataFile.getFilePointer() + length);
-				return length;
+		try (InputStream ignore = this.sourceStream) {
+			if (this.decodeStream != null) {
+				this.decodeStream.close();
 			}
 		}
 	}
 
 	/**
-	 * <h3 class="en-US">Get the total size of the zip archive file</h3>
-	 * <h3 class="zh-CN">获取整体归档文件大小</h3>
+	 * <h3 class="en-US">Advance to the next local file header.</h3>
 	 *
-	 * @return <span class="en-US">Total size of the zip archive file</span>
-	 * <span class="zh-CN">归档文件大小</span>
-	 */
-	public long length() {
-		return this.totalSize;
-	}
-
-	/**
-	 * <h3 class="en-US">Get the last index number of the archive files</h3>
-	 * <h3 class="zh-CN">获取最后一个分卷号</h3>
+	 * <p class="en-US">If the current entry has unread data, this method drains it
+	 * and completes the applicable integrity checks before reading the next header.
+	 * An exception raised while advancing may therefore refer to the previous entry.</p>
+	 * <p class="en-US">For an entry with a data descriptor, the compressed size,
+	 * uncompressed size and CRC in the returned header are initially {@code -1}.
+	 * The same header object is updated after the descriptor has been read successfully.</p>
 	 *
-	 * @return <span class="en-US">Split index value</span>
-	 * <span class="zh-CN">分卷索引号</span>
-	 */
-	public long lastDiskNumber() {
-		return this.numberedArchive() ? 0L : this.splitCount - 1L;
-	}
-
-	/**
-	 * <h3 class="en-US">Get the file size of the target archive file</h3>
-	 * <h3 class="zh-CN">获取指定卷归档文件大小</h3>
+	 * <h3 class="zh-CN">前进到下一个本地文件头。</h3>
 	 *
-	 * @param diskNumber <span class="en-US">Split index value</span>
-	 *                   <span class="zh-CN">分卷索引号</span>
-	 * @return <span class="en-US">Total size of the zip archive file</span>
-	 * <span class="zh-CN">归档文件大小</span>
-	 */
-	public long length(final long diskNumber) throws IOException {
-		this.ensureOpen();
-		if (diskNumber < 0L) {
-			throw new ArchiveException(0x0000001A0007L, diskNumber);
-		}
-		if (this.numberedArchive() && diskNumber == 0L) {
-			return this.totalSize;
-		}
-		if (this.splitPathMapping.containsKey(diskNumber)) {
-			return this.splitPathMapping.get(diskNumber).getFileSize();
-		}
-		throw new ArchiveException(0x0000001A0005L);
-	}
-
-	/**
-	 * <h3 class="en-US">Setting the file pointer to the target position</h3>
-	 * <h3 class="zh-CN">设置文件指针到指定位置</h3>
+	 * <p class="zh-CN">如果当前条目还有未读数据，此方法会先读完剩余数据并完成相应的完整性校验，
+	 * 再读取下一个文件头。因此，切换条目时抛出的异常可能来自上一条目。</p>
+	 * <p class="zh-CN">如果条目使用数据描述符，返回的文件头中压缩大小、解压大小和 CRC
+	 * 初始均为 {@code -1}。成功读取描述符后，这三个值会回填到同一个文件头对象。</p>
 	 *
-	 * @param diskNumber <span class="en-US">Split index value</span>
-	 *                   <span class="zh-CN">分卷索引号</span>
-	 * @param position   <span class="en-US">Data offset value</span>
-	 *                   <span class="zh-CN">数据偏移值</span>
-	 * @throws IOException <span class="en-US">If an error occurs when seek data bytes</span>
-	 *                     <span class="zh-CN">执行操作时出错</span>
+	 * @return <span class="en-US">The next local file header, or {@code null} when
+	 * the central directory or an end-of-central-directory record is reached.</span>
+	 * <span class="zh-CN">下一个本地文件头；到达中央目录或中央目录结束记录时返回
+	 * {@code null}。</span>
+	 * @throws IOException <span class="en-US">If the reader is closed or has failed,
+	 *                     the archive is truncated or invalid, an entry cannot be decoded,
+	 *                     an integrity check fails, or a configured limit is exceeded.</span>
+	 *                     <span class="zh-CN">读取器已关闭或已进入失败状态、归档截断或格式无效、
+	 *                     条目无法解码、完整性校验失败或超过配置限额时抛出。</span>
 	 */
-	public void seek(final long diskNumber, final long position) throws IOException {
-		this.ensureOpen();
-		if (diskNumber < 0L) {
-			throw new ArchiveException(0x0000001A0007L, diskNumber);
+	public LocalFileHeader getNextEntry() throws IOException {
+		ensureOpen();
+		if (this.ended) {
+			return null;
 		}
-		if (position < 0L) {
-			throw new ArchiveException(0x0000001A000FL);
-		}
-		long diskNum = diskNumber, pos = position;
-		if (this.numberedArchive()) {
-			//  7-zip split archive
-			diskNum = 0L;
-			while (this.splitPathMapping.containsKey(diskNum)) {
-				SplitFile splitFile = this.splitPathMapping.get(diskNum);
-				if (splitFile.getFileSize() < pos) {
-					pos -= splitFile.getFileSize();
-					diskNum++;
-				} else {
+		try {
+			while (true) {
+				if (this.currentHeader == null || this.read(this.discard) == -1) {
 					break;
 				}
 			}
-		}
-		SplitFile splitFile = this.splitPathMapping.get(diskNum);
-		if (splitFile == null || splitFile.getFileSize() < pos) {
-			throw new ArchiveException(0x0000001A0005L);
-		}
-		this.openFile(diskNum);
-		this.dataFile.seek(pos);
-	}
-
-	/**
-	 * <h3 class="en-US">Rollback the file pointer by the given offset</h3>
-	 * <h3 class="zh-CN">文件指针回滚指定偏移量</h3>
-	 *
-	 * @param offset <span class="en-US">Data offset value</span>
-	 *               <span class="zh-CN">数据偏移值</span>
-	 * @throws IOException <span class="en-US">If an error occurs when rollback pointer</span>
-	 *                     <span class="zh-CN">执行操作时出错</span>
-	 */
-	public void rollback(final long offset) throws IOException {
-		this.ensureOpen();
-		if (offset < 0L) {
-			throw new ArchiveException(0x0000001A000FL);
-		}
-		if (this.dataFile.getFilePointer() < offset) {
-			long countOffset = this.dataFile.getFilePointer();
-			while (countOffset < offset) {
-				this.previousFile();
-				long pointer = (offset - countOffset);
-				if (pointer < this.dataFile.length()) {
-					countOffset += pointer;
-					this.dataFile.seek(this.dataFile.length() - pointer);
+			byte[] signature = new byte[4];
+			this.dataStream.readFully(signature);
+			long value = (signature[0] & 255L) | ((signature[1] & 255L) << 8)
+					| ((signature[2] & 255L) << 16) | ((signature[3] & 255L) << 24);
+			if (value == ZipGlobals.GENERAL_FILE_HEADER_SIGNATURE
+					|| value == ZipGlobals.END_OF_CENTRAL_DIRECTORY_SIGNATURE
+					|| value == ZipGlobals.ZIP64_END_OF_CENTRAL_DIRECTORY_SIGNATURE) {
+				this.ended = true;
+				return null;
+			}
+			if (value != ZipGlobals.LOCAL_FILE_HEADER_SIGNATURE) {
+				throw new IOException("Expected ZIP local header");
+			}
+			this.sourceStream.unread(signature);
+			ArchiveLimit limit = this.archiveOptions.getArchiveLimit();
+			if (++this.count > limit.getMaxEntries()) {
+				throw new IOException("ZIP entry count exceeds limit");
+			}
+			this.currentHeader = ZipAdaptor.readHeader(this.sourceStream, this.archiveOptions);
+			if (this.currentHeader.getEntryPath() == null
+					|| this.currentHeader.getEntryPath().length() > limit.getMaxNameCharacters()) {
+				throw new IOException("Invalid ZIP entry name length");
+			}
+			long size = 30L + this.currentHeader.getNameLength() + this.currentHeader.getExtraFieldLength();
+			this.headerBytes = Math.addExact(this.headerBytes, size);
+			if (this.headerBytes > limit.getMaxHeaderBytes()) {
+				throw new IOException("ZIP header budget exceeded");
+			}
+			this.currentHeader.setDiskNumberStart(0);
+			this.currentHeader.setOffsetLocalHeader(this.position);
+			this.position = Math.addExact(this.position, size);
+			this.currentHeader.setOffsetStartOfData(this.position);
+			this.written = 0;
+			this.crc.reset();
+			if ((this.currentHeader.getGeneralPurpose() & 0x2000) != 0) {
+				throw new IOException("ZIP entry requires central-directory metadata");
+			}
+			if (this.currentHeader.hasDataDescriptor()) {
+				if (this.currentHeader.getCompressionMethod() != ZipGlobals.COMP_DEFLATE) {
+					throw new IOException("Streaming ZIP entries with a data descriptor require DEFLATE compression");
+				}
+				this.zip64 = this.currentHeader.getExtraDataRecords().stream()
+						.anyMatch(extra -> extra.headerId() == ZipGlobals.ZIP64_EXTRA_HEADER_ID);
+				this.lastInput = 0;
+				if (this.currentHeader.encryptionMethod() == ZipGlobals.ENC_METHOD_STRONG) {
+					openStrongDescriptor();
+				} else if (this.currentHeader.encrypted()) {
+					openDescriptorCipher();
+				}
+				this.inflater = new Inflater(true);
+				this.currentHeader.setCompressedSize(Globals.DEFAULT_VALUE_LONG);
+				this.currentHeader.setUncompressedSize(Globals.DEFAULT_VALUE_LONG);
+				this.currentHeader.setCrc32(Globals.DEFAULT_VALUE_LONG);
+			} else {
+				long stored = this.currentHeader.getCompressedSize();
+				long plain = this.currentHeader.getUncompressedSize();
+				if (stored < 0 || plain < 0 || stored > limit.getMaxCompressedBytes()
+						|| plain > limit.getMaxEntryBytes() || plain > limit.getMaxTotalBytes() - this.total
+						|| (plain > 0 && (stored == 0 || (double) plain / stored > limit.getMaxCompressionRatio()))) {
+					throw new IOException("Invalid ZIP entry sizes");
+				}
+				this.boundedStream = new BoundedInputStream(this.sourceStream, stored, false);
+				if (this.currentHeader.encryptionMethod() == ZipGlobals.ENC_METHOD_STRONG) {
+					StrongDecryptionHeader header = readStrongHeader(this.boundedStream, stored);
+					InputStream decrypted = StrongInputStream.entry("", this.currentHeader.getEntryPath(),
+							this.boundedStream, stored, this.archiveOptions.getPasswordProvider(),
+							this.archiveOptions.getCertificateProvider(),
+							(StrongEncryptionInfo) this.currentHeader.getEncryptionInfo(), header);
+					this.decodeStream = ZipAdaptor.decodeEntry(decrypted, this.currentHeader, this.archiveOptions);
 				} else {
-					countOffset += this.dataFile.length();
+					this.decodeStream = ZipAdaptor.openStream(this.boundedStream, "", this.currentHeader, this.archiveOptions);
 				}
 			}
-		} else {
-			this.dataFile.seek(this.dataFile.getFilePointer() - offset);
+			this.reported = this.currentHeader.duplicate();
+			return this.reported;
+		} catch (IOException | RuntimeException e) {
+			this.failed = true;
+			throw e;
 		}
-
 	}
 
 	/**
-	 * <h3 class="en-US">Read the last data bytes from the archive file</h3>
-	 * <h3 class="zh-CN">读取归档文件的最后二进制数据</h3>
+	 * <h3 class="en-US">Read the local Strong Encryption metadata and account for its length</h3>
 	 *
-	 * @param length <span class="en-US">Read data length</span>
-	 *               <span class="zh-CN">读取数据长度</span>
-	 * @return <span class="en-US">Binary data bytes</span>
-	 * <span class="zh-CN">二进制字节数组</span>
-	 * @throws IOException <span class="en-US">If an error occurs when read data bytes</span>
-	 *                     <span class="zh-CN">执行操作时出错</span>
+	 * <h3 class="zh-CN">读取本地强加密元数据并计入头部长度</h3>
+	 *
+	 * @param source <span class="en-US">Source</span>
+	 *               <span class="zh-CN">输入源</span>
+	 * @param maxStored <span class="en-US">Maximum available stored bytes</span>
+	 *                  <span class="zh-CN">允许读取的最大存储字节数</span>
+	 * @return <span class="en-US">Parsed local decryption header</span>
+	 *         <span class="zh-CN">解析后的本地解密头</span>
+	 * @throws IOException <span class="en-US">If the operation cannot complete on the underlying archive or stream</span>
+	 *                     <span class="zh-CN">无法在底层归档或数据流上完成操作时抛出</span>
 	 */
-	public byte[] readLastBytes(final int length) throws IOException {
-		this.ensureOpen();
-		if (length <= 0 || (long) length > this.totalSize) {
-			throw new ArchiveException(0x0000001A000FL);
+	private StrongDecryptionHeader readStrongHeader(final InputStream source, final long maxStored) throws IOException {
+		long budget = this.archiveOptions.getArchiveLimit().getMaxHeaderBytes() - this.headerBytes;
+		StrongDecryptionHeader header = ZipCrypto.readStrongDecryptionHeader(new DataInputStream(source),
+				Math.min(budget, maxStored));
+		this.headerBytes = Math.addExact(this.headerBytes, header.serializedSize());
+		this.currentHeader.setEncryptionInfo(new StrongEncryptionInfo(header.algorithm(), header.keyBitLength(),
+				header.flags(), header.recipients() == null ? new byte[0] : header.recipients().toCentralBytes()));
+		return header;
+	}
+
+	/**
+	 * <h3 class="en-US">Initialize Strong Encryption for a deferred-size DEFLATE member</h3>
+	 *
+	 * <h3 class="zh-CN">为延迟声明大小的 DEFLATE 成员初始化强加密解码器</h3>
+	 *
+	 * @throws IOException <span class="en-US">If the operation cannot complete on the underlying archive or stream</span>
+	 *                     <span class="zh-CN">无法在底层归档或数据流上完成操作时抛出</span>
+	 */
+	private void openStrongDescriptor() throws IOException {
+		StrongDecryptionHeader header = readStrongHeader(this.sourceStream,
+				this.archiveOptions.getArchiveLimit().getMaxCompressedBytes());
+		EncryptionProvider cipher = EncryptionProvider.resolve(header.algorithm());
+		this.paddedBlockSize = cipher.usesPadding() ? cipher.blockSize() : 0;
+		this.encryptionOverhead = header.serializedSize();
+		this.strong = StrongInputStream.descriptorEngine(this.currentHeader.getEntryPath(),
+				this.archiveOptions.getPasswordProvider(), this.archiveOptions.getCertificateProvider(), header);
+	}
+
+	/**
+	 * <h3 class="en-US">Initialize traditional ZIP or WinZip AES decryption for streamed data</h3>
+	 *
+	 * <h3 class="zh-CN">为流式正文初始化传统 ZIP 或 WinZip AES 解密</h3>
+	 *
+	 * @throws IOException <span class="en-US">If the operation cannot complete on the underlying archive or stream</span>
+	 *                     <span class="zh-CN">无法在底层归档或数据流上完成操作时抛出</span>
+	 */
+	private void openDescriptorCipher() throws IOException {
+		PasswordRequest request = new PasswordRequest(PasswordPurpose.READ_ENTRY, "", this.currentHeader.getEntryPath(), 1);
+		char[] chars = null;
+		byte[] password = null;
+		try (PasswordCredentials credentials = this.archiveOptions.getPasswordProvider().credentials(request)
+				.orElseThrow(() -> new IOException("Missing ZIP entry password"))) {
+			chars = credentials.copyPassword();
+			password = ZipCrypto.encodePassword(chars, credentials.isUtf8Encoding());
+			switch (this.currentHeader.encryptionMethod()) {
+				case ZipGlobals.ENC_METHOD_STANDARD:
+					byte[] header = new byte[ZipGlobals.STD_DEC_HDR_SIZE];
+					this.dataStream.readFully(header);
+					this.standard = new StandardCryptoEngine(password, header, (this.currentHeader.getLastModifiedTime() >>> 8) & 255);
+					this.encryptionOverhead = header.length;
+					break;
+				case ZipGlobals.ENC_METHOD_AES:
+					int strength = ((AesEncryptionInfo) this.currentHeader.getEncryptionInfo()).getStrength();
+					this.aes = AesCryptoEngine.openDescriptor(this.sourceStream, strength, password);
+					this.encryptionOverhead = AesCryptoEngine.descriptorOverhead(strength);
+					break;
+				default:
+					throw new IOException("Unsupported ZIP descriptor encryption");
+			}
+		} finally {
+			RawUtils.clear(chars);
+			RawUtils.clear(password);
 		}
-		this.openFile(this.splitCount - 1);
-		byte[] readBuffer = new byte[length];
-		int bufferOffset = length;
-		while (bufferOffset > 0) {
-			long fileSize = this.dataFile.length();
-			int readLength = (int) Math.min(bufferOffset, fileSize);
-			bufferOffset -= readLength;
-			this.dataFile.seek(fileSize - readLength);
-			this.dataFile.readFully(readBuffer, bufferOffset, readLength);
-			if (bufferOffset > 0) {
-				this.previousFile();
+	}
+
+	/**
+	 * <h3 class="en-US">Release the entry cipher and clear its buffers</h3>
+	 *
+	 * <h3 class="zh-CN">释放条目解密器并清除缓冲区</h3>
+	 */
+	private void releaseCipher() {
+		if (this.strong != null) {
+			this.strong.close();
+			this.strong = null;
+		}
+		RawUtils.clear(this.decryptedBlock);
+		this.decryptedBlock = null;
+		this.paddedBlockSize = 0;
+		if (this.aes != null) {
+			this.aes.close();
+			this.aes = null;
+		}
+		if (this.standard != null) {
+			this.standard.close();
+			this.standard = null;
+		}
+		this.encryptionOverhead = 0;
+	}
+
+	/**
+	 * <h3 class="en-US">Inflate the next chunk of the current DEFLATE entry.</h3>
+	 *
+	 * <p class="en-US">Refills the inflater from the source as needed. The last input block
+	 * is retained so that {@link #finishDescriptor()} can push back any bytes read past
+	 * the end of the compressed payload.</p>
+	 *
+	 * <h3 class="zh-CN">解压当前 DEFLATE 条目的下一段数据。</h3>
+	 *
+	 * <p class="zh-CN">解压器需要输入时，从源流补充压缩数据。保留最后读入的数据块，
+	 * 以便 {@link #finishDescriptor()} 将越过压缩正文末尾的预读字节推回源流。</p>
+	 *
+	 * @param bytes  <span class="en-US">Destination for the uncompressed bytes.</span>
+	 *               <span class="zh-CN">接收解压数据的缓冲区。</span>
+	 * @param offset <span class="en-US">Offset in the destination at which to start writing.</span>
+	 *               <span class="zh-CN">解压数据在目标缓冲区中的起始写入位置。</span>
+	 * @param length <span class="en-US">Maximum number of uncompressed bytes to write.</span>
+	 *               <span class="zh-CN">本次最多写入的解压字节数。</span>
+	 * @return <span class="en-US">The number of bytes written, or {@code -1} at the end
+	 * of the DEFLATE payload.</span>
+	 * <span class="zh-CN">本次写入的字节数；到达 DEFLATE 正文末尾时返回 {@code -1}。</span>
+	 * @throws IOException <span class="en-US">If reading fails, the compressed data is invalid
+	 *                     or truncated, the inflater cannot proceed, or the compressed-byte
+	 *                     limit is exceeded.</span>
+	 *                     <span class="zh-CN">读取失败、压缩数据无效或截断、解压器无法继续，
+	 *                     或已消耗的压缩字节数超过限额时抛出。</span>
+	 */
+	private int inflate(final byte[] bytes, final int offset, final int length) throws IOException {
+		while (true) {
+			int n;
+			try {
+				n = this.inflater.inflate(bytes, offset, length);
+			} catch (DataFormatException e) {
+				throw new IOException("Invalid ZIP DEFLATE payload", e);
+			}
+			if (this.inflater.getBytesRead() + this.encryptionOverhead > this.archiveOptions.getArchiveLimit().getMaxCompressedBytes()) {
+				throw new IOException("Compressed ZIP entry exceeds limit");
+			}
+			if (n > 0) {
+				return n;
+			}
+			if (this.inflater.finished()) {
+				return -1;
+			}
+			if (!this.inflater.needsInput() || this.inflater.needsDictionary()) {
+				throw new IOException("Invalid ZIP inflater state");
+			}
+			if (this.aes != null) {
+				this.aes.authenticateCiphertext(this.compressed, this.lastInput);
+			}
+			if (this.paddedBlockSize > 0) {
+				this.dataStream.readFully(this.compressed, 0, this.paddedBlockSize);
+				this.lastInput = this.paddedBlockSize;
+			} else {
+				this.lastInput = this.sourceStream.read(this.compressed);
+			}
+			if (lastInput <= 0) {
+				throw new EOFException("Truncated ZIP DEFLATE payload");
+			}
+			byte[] input = this.compressed;
+			if (this.aes != null) {
+				input = this.aes.previewCiphertext(input, this.lastInput);
+			} else if (this.standard != null) {
+				input = this.standard.update(input, 0, this.lastInput);
+			} else if (this.strong != null) {
+				RawUtils.clear(this.decryptedBlock);
+				this.decryptedBlock = this.strong.decryptDescriptorChunk(input, this.lastInput);
+				input = this.decryptedBlock;
+			}
+			this.inflater.setInput(input, 0, this.lastInput);
+		}
+	}
+
+	/**
+	 * <h3 class="en-US">Read one size field from the current ZIP data descriptor.</h3>
+	 * <h3 class="zh-CN">从当前 ZIP 数据描述符中读取一个大小字段。</h3>
+	 *
+	 * @return <span class="en-US">The little-endian field value as a {@code long}.
+	 * A standard descriptor uses an unsigned 32-bit field; a ZIP64 descriptor
+	 * uses a 64-bit field.</span>
+	 * <span class="zh-CN">以 {@code long} 返回按小端序读取的字段值。
+	 * 普通描述符使用 32 位无符号字段，ZIP64 描述符使用 64 位字段。</span>
+	 * @throws IOException <span class="en-US">If the source cannot be read or ends
+	 *                     before the complete field is available.</span>
+	 *                     <span class="zh-CN">源流读取失败或字段尚未读完整时源流已结束。</span>
+	 */
+	private long descriptorSize() throws IOException {
+		return this.zip64
+				? Long.reverseBytes(this.dataStream.readLong())
+				: Integer.toUnsignedLong(Integer.reverseBytes(this.dataStream.readInt()));
+	}
+
+	/**
+	 * <h3 class="en-US">Read and validate the data descriptor after a DEFLATE payload.</h3>
+	 *
+	 * <p class="en-US">Pushes back bytes left unused by the inflater and releases the inflater.
+	 * The local ZIP64 extra field and the actual compressed and uncompressed sizes determine
+	 * the width of the descriptor's size fields. The descriptor signature is optional.</p>
+	 * <p class="en-US">Checks both sizes and the final compression ratio, and verifies the CRC
+	 * when enabled. On success, fills in the sizes and CRC in the header previously returned
+	 * by {@link #getNextEntry()} and advances the logical position past the descriptor.</p>
+	 *
+	 * <h3 class="zh-CN">在 DEFLATE 正文结束后读取并校验数据描述符。</h3>
+	 *
+	 * <p class="zh-CN">将解压器未消耗的预读字节推回源流，并释放解压器。根据本地 ZIP64
+	 * 扩展字段及实际压缩、解压大小确定描述符中大小字段的宽度。描述符可以带签名或省略签名。</p>
+	 * <p class="zh-CN">核对压缩大小、解压大小和条目的最终压缩比，并在启用校验时核对 CRC。
+	 * 校验成功后，将大小和 CRC 回填到 {@link #getNextEntry()} 先前返回的文件头中，
+	 * 并将归档逻辑位置推进到描述符之后。</p>
+	 *
+	 * @throws IOException <span class="en-US">If pushback or reading fails, the descriptor
+	 *                     is truncated, a size or CRC check fails, or the final compression
+	 *                     ratio exceeds the configured limit.</span>
+	 *                     <span class="zh-CN">字节回推或读取失败、描述符截断、大小或 CRC 校验失败，
+	 *                     或最终压缩比超过配置限额时抛出。</span>
+	 */
+	private void finishDescriptor() throws IOException {
+		int tail = this.inflater.getRemaining();
+		if (this.paddedBlockSize > 0) {
+			// A block-aligned DEFLATE stream has a separate, full padding block.
+			if (tail == 0) {
+				this.dataStream.readFully(this.compressed, 0, this.paddedBlockSize);
+				RawUtils.clear(this.decryptedBlock);
+				this.decryptedBlock = this.strong.decryptDescriptorChunk(this.compressed, this.paddedBlockSize);
+				tail = this.paddedBlockSize;
+			}
+			for (int i = this.paddedBlockSize - tail; i < this.paddedBlockSize; i++) {
+				if (Byte.toUnsignedInt(this.decryptedBlock[i]) != tail) {
+					throw new IOException("Invalid Strong ZIP payload padding");
+				}
+			}
+			this.encryptionOverhead = Math.addExact(this.encryptionOverhead, tail);
+		} else if (tail > 0) {
+			this.sourceStream.unread(this.compressed, this.lastInput - tail, tail);
+		}
+		long stored = Math.addExact(this.inflater.getBytesRead(), this.encryptionOverhead);
+		if (stored > this.archiveOptions.getArchiveLimit().getMaxCompressedBytes()) {
+			throw new IOException("Compressed ZIP entry exceeds limit");
+		}
+		if (this.strong != null) {
+			this.strong.finishDescriptorCipher();
+		}
+		if (this.aes != null) {
+			this.aes.authenticateCiphertext(this.compressed, this.lastInput - tail);
+			this.aes.finish();
+			byte[] tag = new byte[ZipGlobals.AES_AUTH_LENGTH];
+			this.dataStream.readFully(tag);
+			if (!MessageDigest.isEqual(tag, this.aes.calculateAuthentication())) {
+				throw new IOException("Invalid ZIP AES authentication code");
 			}
 		}
-		return readBuffer;
-	}
-
-	/**
-	 * <h3 class="en-US">Determine whether the current input stream is a multipart (split) file.</h3>
-	 * <h3 class="zh-CN">判断当前输入流是分卷文件</h3>
-	 *
-	 * @return <span class="en-US">Determine result</span>
-	 * <span class="zh-CN">判断结果</span>
-	 */
-	public boolean splitArchive() {
-		return this.splitCount > 1L;
-	}
-
-	private boolean numberedArchive() {
-		return this.splitPathMapping.values().stream()
-				.anyMatch(splitFile -> splitFile.getType() == ZipOptions.SplitType.NUMBERED);
-	}
-
-	/**
-	 * <h3 class="en-US">Confirm that the current stream has not been closed.</h3>
-	 * <h3 class="zh-CN">确认当前流未被关闭</h3>
-	 *
-	 * @throws IOException <span class="en-US">If current stream closed</span>
-	 *                     <span class="zh-CN">当前流未被关闭</span>
-	 */
-	private void ensureOpen() throws IOException {
-		if (this.closed) {
-			throw new IOException("Stream closed");
-		}
-	}
-
-	/**
-	 * <h3 class="en-US">Open the archive split file by the given index value</h3>
-	 * <h3 class="zh-CN">打开指定分片的分卷文件</h3>
-	 *
-	 * @param diskNumber <span class="en-US">Split index value</span>
-	 *                   <span class="zh-CN">分卷索引值</span>
-	 * @throws IOException <span class="en-US">If an error occurs when close current file or open target file</span>
-	 *                     <span class="zh-CN">执行操作时出错</span>
-	 */
-	private synchronized void openFile(final long diskNumber) throws IOException {
-		if (!this.splitPathMapping.containsKey(diskNumber)) {
-			throw new ArchiveException(0x0000001A0005L);
-		}
-		if (this.diskNumber == diskNumber) {
-			return;
-		}
-		DataFile newFile = this.dataFile.newFile(this.splitPathMapping.get(diskNumber).getFilePath());
-		this.dataFile.close();
-		this.dataFile = newFile;
-		this.diskNumber = diskNumber;
-	}
-
-	/**
-	 * <h3 class="en-US">Check the next archive split file was existed</h3>
-	 * <h3 class="zh-CN">检查是否还有下一个分卷文件</h3>
-	 *
-	 * @return <span class="en-US">Check result</span>
-	 * <span class="zh-CN">检查结果</span>
-	 */
-	private boolean hasPrevious() {
-		return this.splitPathMapping.containsKey(this.diskNumber - 1);
-	}
-
-	/**
-	 * <h3 class="en-US">Open the next archive split file</h3>
-	 * <h3 class="zh-CN">打开下一个分卷文件</h3>
-	 *
-	 * @throws IOException <span class="en-US">If an error occurs when close current file or open target file</span>
-	 *                     <span class="zh-CN">执行操作时出错</span>
-	 */
-	private void previousFile() throws IOException {
-		if (this.hasPrevious()) {
-			this.openFile(this.diskNumber - 1);
+		releaseCipher();
+		this.zip64 = this.zip64 || stored >= ZipGlobals.ZIP_64_LIMIT || this.written >= ZipGlobals.ZIP_64_LIMIT;
+		this.inflater.end();
+		this.inflater = null;
+		long checksum = Integer.toUnsignedLong(Integer.reverseBytes(this.dataStream.readInt()));
+		boolean signed = false;
+		long compressedSize;
+		long plain;
+		if (checksum == ZipGlobals.DATA_DESCRIPTOR_SIGNATURE) {
+			// An unsigned descriptor can have a CRC equal to the optional signature.
+			int bytes = this.zip64 ? 16 : 8;
+			byte[] lookahead = new byte[bytes];
+			this.dataStream.readFully(lookahead);
+			java.nio.ByteBuffer fields = java.nio.ByteBuffer.wrap(lookahead).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+			compressedSize = this.zip64 ? fields.getLong() : Integer.toUnsignedLong(fields.getInt());
+			plain = this.zip64 ? fields.getLong() : Integer.toUnsignedLong(fields.getInt());
+			if (checksum != crc.getValue() || compressedSize != stored || plain != this.written) {
+				this.sourceStream.unread(lookahead);
+				signed = true;
+				checksum = Integer.toUnsignedLong(Integer.reverseBytes(this.dataStream.readInt()));
+				compressedSize = descriptorSize();
+				plain = descriptorSize();
+			}
 		} else {
-			throw new ArchiveException(0x0000001A000AL);
+			compressedSize = descriptorSize();
+			plain = descriptorSize();
 		}
-	}
-
-	/**
-	 * <h3 class="en-US">Check the next archive split file was existed</h3>
-	 * <h3 class="zh-CN">检查是否还有下一个分卷文件</h3>
-	 *
-	 * @return <span class="en-US">Check result</span>
-	 * <span class="zh-CN">检查结果</span>
-	 */
-	private boolean hasNext() {
-		return this.splitPathMapping.containsKey(this.diskNumber + 1);
-	}
-
-	/**
-	 * <h3 class="en-US">Open the next archive split file</h3>
-	 * <h3 class="zh-CN">打开下一个分卷文件</h3>
-	 *
-	 * @throws IOException <span class="en-US">If an error occurs when close current file or open target file</span>
-	 *                     <span class="zh-CN">执行操作时出错</span>
-	 */
-	private void nextFile() throws IOException {
-		if (this.hasNext()) {
-			this.openFile(this.diskNumber + 1);
-		} else {
-			throw new ArchiveException(0x0000001A000AL);
+		if (compressedSize != stored || plain != this.written
+				|| (this.archiveOptions.isVerify() && ZipAdaptor.verifyCRC(this.currentHeader) && checksum != crc.getValue())) {
+			throw new IOException("Invalid ZIP data descriptor");
 		}
-	}
-
-	/**
-	 * <h2 class="en-US">Zip split file information</h2>
-	 * <h2 class="zh-CN">Zip 分卷文件信息</h2>
-	 *
-	 * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
-	 * @version $Revision: 1.0.0 $ $Date: Oct 26, 2026 09:37:28 $
-	 */
-	private static final class SplitFile {
-
-		/**
-		 * <span class="en-US">Split file path</span>
-		 * <span class="zh-CN">分卷文件路径</span>
-		 */
-		private final String filePath;
-		/**
-		 * <span class="en-US">File size</span>
-		 * <span class="zh-CN">文件长度</span>
-		 */
-		private final long fileSize;
-		/**
-		 * <span class="en-US">Part type</span>
-		 * <span class="zh-CN">分卷类型</span>
-		 */
-		private final ZipOptions.SplitType type;
-
-		/**
-		 * <h3 class="en-US">Private constructor method for the Zip split file information</h3>
-		 * <h3 class="zh-CN">Zip 分卷文件信息的私有构造方法</h3>
-		 *
-		 * @param filePath <span class="en-US">Split file path</span>
-		 *                 <span class="zh-CN">分卷文件路径</span>
-		 * @param type     <span class="en-US">Enumeration value of the archive split type</span>
-		 *                 <span class="zh-CN">分卷类型枚举值</span>
-		 */
-		private SplitFile(final String filePath, final ZipOptions.SplitType type) {
-			this.filePath = filePath;
-			this.fileSize = FileUtils.fileSize(this.filePath);
-			this.type = type;
+		if ((double) this.written / Math.max(1L, stored) > this.archiveOptions.getArchiveLimit().getMaxCompressionRatio()) {
+			throw new IOException("ZIP compression ratio exceeds limit");
 		}
-
-		/**
-		 * <h3 class="en-US">Getter method for the split file path</h3>
-		 * <h3 class="zh-CN">分卷文件路径的 Getter 方法</h3>
-		 *
-		 * @return <span class="en-US">Split file path</span>
-		 * <span class="zh-CN">分卷文件路径</span>
-		 */
-		public String getFilePath() {
-			return this.filePath;
-		}
-
-		/**
-		 * <h3 class="en-US">Getter method for the file size</h3>
-		 * <h3 class="zh-CN">文件长度的 Getter 方法</h3>
-		 *
-		 * @return <span class="en-US">File size</span>
-		 * <span class="zh-CN">文件长度</span>
-		 */
-		public long getFileSize() {
-			return this.fileSize;
-		}
-
-		/**
-		 * <h3 class="en-US">Getter method for the enumeration value of the archive part type</h3>
-		 * <h3 class="zh-CN">分卷类型枚举值的 Getter 方法</h3>
-		 *
-		 * @return <span class="en-US">Enumeration value of the archive split type</span>
-		 * <span class="zh-CN">分卷类型枚举值</span>
-		 */
-		public ZipOptions.SplitType getType() {
-			return this.type;
-		}
+		this.reported.setCompressedSize(stored);
+		this.reported.setUncompressedSize(plain);
+		this.reported.setCrc32(checksum);
+		this.position = Math.addExact(this.position, Math.addExact(stored, (signed ? 8L : 4L) + (zip64 ? 16L : 8L)));
 	}
 }

@@ -37,7 +37,6 @@ import java.util.stream.Stream;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.2.0 $ $Date: Jan 13, 2010 15:53:41 $
  */
-@SuppressWarnings("unused")
 public final class ClassUtils {
 	/**
 	 * <span class="en-US">Suffix for array class names: "[]"</span>
@@ -58,12 +57,12 @@ public final class ClassUtils {
 	 * <span class="en-US">The CGLIB class separator character "$$"</span>
 	 * <span class="zh-CN">CGLIB 类分隔符 “$$”</span>
 	 */
-	private static final String CGLIB_CLASS_SEPARATOR = "$$";
+	private static final String CGLIB_CLASS_SEPARATOR = "" + INNER_CLASS_SEPARATOR + INNER_CLASS_SEPARATOR;
 	/**
 	 * <span class="en-US">The Bytebuddy class separator character "$ByteBuddy"</span>
 	 * <span class="zh-CN">Bytebuddy 类分隔符“$ByteBuddy”</span>
 	 */
-	private static final String BYTEBUDDY_CLASS_SEPARATOR = "$ByteBuddy";
+	private static final String BYTEBUDDY_CLASS_SEPARATOR = INNER_CLASS_SEPARATOR + "ByteBuddy";
 	/**
 	 * <span class="en-US">The ".class" file suffix</span>
 	 * <span class="zh-CN">“.class” 文件后缀</span>
@@ -495,7 +494,7 @@ public final class ClassUtils {
 	 * <span class="zh-CN">原始类，如果未找到则返回<code>null</code></span>
 	 */
 	public static Class<?> primitiveWrapper(@Nonnull final Class<?> clazz) {
-		if (clazz.isPrimitive()) {
+		if (Objects.requireNonNull(clazz, "clazz").isPrimitive()) {
 			return PRIMITIVE_WRAPPER_TYPE_MAP
 					.entrySet()
 					.stream()
@@ -1072,7 +1071,8 @@ public final class ClassUtils {
 	 */
 	private static Class<?>[] parseTypeParameters(@Nonnull final Class<?> clazz,
 	                                              @Nonnull final Map<String, Class<?>> typeMappings) {
-		Type genericType = clazz.getGenericSuperclass();
+		Objects.requireNonNull(typeMappings, "typeMappings");
+		Type genericType = Objects.requireNonNull(clazz, "clazz").getGenericSuperclass();
 		if (!ObjectUtils.nullSafeEquals(genericType, Object.class)) {
 			if (genericType instanceof ParameterizedType) {
 				Type[] actualTypes = ((ParameterizedType) genericType).getActualTypeArguments();

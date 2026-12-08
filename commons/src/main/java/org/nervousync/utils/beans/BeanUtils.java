@@ -63,7 +63,6 @@ import java.util.*;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.2.0 $ $Date: Jun 25, 2015 14:55:15 $
  */
-@SuppressWarnings("unused")
 public final class BeanUtils {
 
 	/**
@@ -308,8 +307,8 @@ public final class BeanUtils {
 	 * @return <span class="en-US">Converted object instance</span>
 	 * <span class="zh-CN">转换后的实例对象</span>
 	 */
-	public static <T> T stringToObject(final String string, final StringType stringType,
-	                                   final Class<T> beanClass, final String... schemaPaths) {
+	public static <T> T stringToObject(final String string, @Nonnull final StringType stringType,
+	                                   @Nonnull final Class<T> beanClass, final String... schemaPaths) {
 		return stringToObject(string, stringType, Globals.DEFAULT_ENCODING, beanClass, schemaPaths);
 	}
 
@@ -332,8 +331,8 @@ public final class BeanUtils {
 	 * @return <span class="en-US">Converted object instance</span>
 	 * <span class="zh-CN">转换后的实例对象</span>
 	 */
-	public static <T> T stringToObject(final String string, final StringType stringType, final String encoding,
-	                                   final Class<T> beanClass, final String... schemaPaths) {
+	public static <T> T stringToObject(final String string, @Nonnull final StringType stringType, final String encoding,
+	                                   @Nonnull final Class<T> beanClass, final String... schemaPaths) {
 		if (StringUtils.isEmpty(string)) {
 			LOGGER.error("Parse_Empty_String_Error");
 			return null;
@@ -370,8 +369,9 @@ public final class BeanUtils {
 	 * @return <span class="en-US">Converted object instance</span>
 	 * <span class="zh-CN">转换后的实例对象</span>
 	 */
-	public static <T> T streamToObject(@Nonnull final InputStream inputStream, final StringType stringType,
-	                                   final String encoding, final Class<T> beanClass, final String... schemaPaths) {
+	public static <T> T streamToObject(@Nonnull final InputStream inputStream, @Nonnull final StringType stringType,
+	                                   final String encoding, @Nonnull final Class<T> beanClass,
+	                                   final String... schemaPaths) {
 		return BEAN_CONVERTER.streamToObject(inputStream, stringType, encoding, ALLOWLIST_FILTER, beanClass, schemaPaths);
 	}
 
@@ -392,8 +392,8 @@ public final class BeanUtils {
 	 * @return <span class="en-US">Converted object instance list</span>
 	 * <span class="zh-CN">转换后的实例对象列表</span>
 	 */
-	public static <T> List<T> stringToList(final String string, final StringType stringType,
-	                                       final String encoding, final Class<T> beanClass) {
+	public static <T> List<T> stringToList(final String string, @Nonnull final StringType stringType,
+	                                       final String encoding, @Nonnull final Class<T> beanClass) {
 		if (StringUtils.isEmpty(string)) {
 			LOGGER.warn("Parse_Empty_String_Error");
 			return Collections.emptyList();
@@ -424,7 +424,7 @@ public final class BeanUtils {
 	 * @return <span class="en-US">Converted object instance list</span>
 	 * <span class="zh-CN">转换后的实例对象列表</span>
 	 */
-	public static <T> List<T> streamToList(@Nonnull final InputStream inputStream, final StringType stringType,
+	public static <T> List<T> streamToList(@Nonnull final InputStream inputStream, @Nonnull final StringType stringType,
 	                                       final String encoding, final Class<T> beanClass) {
 		return BEAN_CONVERTER.streamToList(inputStream, stringType, encoding, beanClass);
 	}
@@ -442,12 +442,15 @@ public final class BeanUtils {
 	 * @return <span class="en-US">Converted data map</span>
 	 * <span class="zh-CN">转换后的数据映射表</span>
 	 */
-	public static Map<String, Object> stringToMap(final String string, final StringType stringType, final String encoding) {
+	public static Map<String, Object> stringToMap(final String string, @Nonnull final StringType stringType,
+	                                              final String encoding) {
 		if (StringUtils.isEmpty(string)) {
 			LOGGER.error("Parse_Empty_String_Error");
 			return null;
 		}
-		try (InputStream inputStream = new ByteArrayInputStream(string.getBytes(StringUtils.isEmpty(encoding) ? Globals.DEFAULT_ENCODING : encoding))) {
+		try (InputStream inputStream =
+				     new ByteArrayInputStream(
+						     string.getBytes(StringUtils.isEmpty(encoding) ? Globals.DEFAULT_ENCODING : encoding))) {
 			return streamToMap(inputStream, stringType, encoding);
 		} catch (IOException e) {
 			LOGGER.error("Parse_String_Error");
@@ -471,8 +474,8 @@ public final class BeanUtils {
 	 * @return <span class="en-US">Converted data map</span>
 	 * <span class="zh-CN">转换后的数据映射表</span>
 	 */
-	public static Map<String, Object> streamToMap(@Nonnull final InputStream inputStream, final StringType stringType,
-	                                              final String encoding) {
+	public static Map<String, Object> streamToMap(@Nonnull final InputStream inputStream,
+	                                              @Nonnull final StringType stringType, final String encoding) {
 		return BEAN_CONVERTER.streamToMap(inputStream, stringType, encoding);
 	}
 

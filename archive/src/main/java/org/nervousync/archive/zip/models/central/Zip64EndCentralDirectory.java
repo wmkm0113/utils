@@ -578,7 +578,8 @@ public final class Zip64EndCentralDirectory {
 			this.totalNumberOfDisks = totalNumberOfDisks;
 		}
 
-		public byte[] toByteArray() throws IOException {
+		@Nonnull
+		public byte[] toByteArray() {
 			ByteBuffer buffer = ByteBuffer.allocate(20).order(ByteOrder.LITTLE_ENDIAN);
 
 			buffer.putInt((int) ZipGlobals.ZIP64_END_OF_CENTRAL_DIRECTORY_LOCATOR_SIGNATURE);

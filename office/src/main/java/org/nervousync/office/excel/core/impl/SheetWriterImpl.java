@@ -24,6 +24,7 @@ import org.nervousync.office.excel.SheetWriter;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * <h2 class="en-US">Sheet data writer implementation class</h2>
@@ -52,7 +53,7 @@ public final class SheetWriterImpl implements SheetWriter {
 	 *                  <span class="zh-CN">Excel工作簿实例对象</span>
 	 */
 	SheetWriterImpl(final String sheetName, @Nonnull final Workbook workbook) {
-		Sheet sheet = workbook.getSheet(sheetName);
+		Sheet sheet = Objects.requireNonNull(workbook, "workbook").getSheet(sheetName);
 		if (sheet == null) {
 			sheet = workbook.createSheet(sheetName);
 		}

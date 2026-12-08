@@ -31,6 +31,7 @@ import javax.crypto.spec.DESedeKeySpec;
 import javax.crypto.spec.SecretKeySpec;
 import java.security.Key;
 import java.security.SecureRandom;
+import java.util.Objects;
 
 /**
  * <h2 class="en-US">Cipher key define</h2>
@@ -93,7 +94,8 @@ public final class CipherKey {
 	 * @param randomAlgorithm <span class="en-US">Random algorithm</span>
 	 *                        <span class="zh-CN">随机数算法</span>
 	 */
-	public CipherKey(final String algorithm, final int keySize, final byte[] keyBytes, final String randomAlgorithm) {
+	public CipherKey(@Nonnull final String algorithm, final int keySize, @Nonnull final byte[] keyBytes,
+	                 final String randomAlgorithm) {
 		this(algorithm, keySize, keyBytes, randomAlgorithm, Globals.DEFAULT_VALUE_STRING);
 	}
 
@@ -127,11 +129,11 @@ public final class CipherKey {
 	 * @param provider        <span class="en-US">Third party crypto provider name</span>
 	 *                        <span class="zh-CN">第三方加密库提供商名称</span>
 	 */
-	public CipherKey(final String algorithm, final int keySize, final byte[] keyBytes,
+	public CipherKey(@Nonnull final String algorithm, final int keySize, @Nonnull final byte[] keyBytes,
 	                 final String randomAlgorithm, final String provider) {
-		this.algorithm = algorithm;
+		this.algorithm = Objects.requireNonNull(algorithm, "algorithm");
 		this.keySize = keySize;
-		this.keyBytes = keyBytes;
+		this.keyBytes = Objects.requireNonNull(keyBytes, "keyBytes");
 		this.randomAlgorithm = randomAlgorithm;
 		this.provider = provider;
 	}

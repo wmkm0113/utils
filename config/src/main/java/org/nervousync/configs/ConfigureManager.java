@@ -45,7 +45,6 @@ import java.util.function.Predicate;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.0.0 $ $Date: Oct 09, 2023 09:48:31 $
  */
-@SuppressWarnings("unused")
 public final class ConfigureManager {
 	/**
 	 * <span class="en-US">Multilingual supported logger instance</span>
@@ -243,7 +242,7 @@ public final class ConfigureManager {
 	 * <span class="zh-CN">转换后的实例对象</span>
 	 */
 	public <T> Optional<T> readConfigure(@Nonnull final Class<T> targetClass, final String suffix) {
-		return Optional.ofNullable(targetClass.getAnnotation(OutputConfig.class))
+		return Optional.ofNullable(Objects.requireNonNull(targetClass, "targetClass").getAnnotation(OutputConfig.class))
 				.map(outputConfig -> this.readConfigure(targetClass, suffix, outputConfig));
 	}
 
@@ -259,7 +258,7 @@ public final class ConfigureManager {
 	 * <span class="zh-CN">SHA256 值</span>
 	 */
 	public String identifyCode(@Nonnull final Class<?> targetClass, final String suffix) {
-		return Optional.ofNullable(targetClass.getAnnotation(OutputConfig.class))
+		return Optional.ofNullable(Objects.requireNonNull(targetClass, "targetClass").getAnnotation(OutputConfig.class))
 				.filter(outputConfig -> SUPPORTED_TYPES.contains(outputConfig.type()))
 				.map(outputConfig -> this.parseName(targetClass, outputConfig.type(), suffix))
 				.filter(this.existsFiles::containsKey)
@@ -294,7 +293,7 @@ public final class ConfigureManager {
 	 * <span class="zh-CN">操作结果</span>
 	 */
 	public boolean saveConfigure(@Nonnull final Object object, final String suffix) {
-		StringType stringType = stringType(object.getClass());
+		StringType stringType = stringType(Objects.requireNonNull(object, "object").getClass());
 		if (SUPPORTED_TYPES.contains(stringType)) {
 			this.encryptFields(object);
 			String fileName = this.parseName(object.getClass(), stringType, suffix);
@@ -369,8 +368,7 @@ public final class ConfigureManager {
 	 * @return <span class="en-US">Convert result</span>
 	 * <span class="zh-CN">转换结果</span>
 	 */
-	public boolean importConfigure(final Class<?> targetClass, final String filePath,
-	                               final String suffix) {
+	public boolean importConfigure(final Class<?> targetClass, final String filePath, final String suffix) {
 		StringType stringType = stringType(filePath);
 		return Optional.of(FileUtils.readFile(filePath))
 				.filter(StringUtils::notBlank)
@@ -399,8 +397,8 @@ public final class ConfigureManager {
 	 */
 	private <T> T readConfigure(@Nonnull final Class<T> targetClass, final String suffix,
 	                            @Nonnull final OutputConfig outputConfig) {
-		if (SUPPORTED_TYPES.contains(outputConfig.type())) {
-			String fileName = this.parseName(targetClass, outputConfig.type(), suffix);
+		if (SUPPORTED_TYPES.contains(Objects.requireNonNull(outputConfig, "outputConfig").type())) {
+			String fileName = this.parseName(Objects.requireNonNull(targetClass, "targetClass"), outputConfig.type(), suffix);
 			if (!this.existsFiles.containsKey(fileName)) {
 				return null;
 			}
@@ -434,7 +432,7 @@ public final class ConfigureManager {
 	 * <span class="zh-CN">输出数据类型</span>
 	 */
 	private static StringType stringType(@Nonnull final Class<?> clazz) {
-		return Optional.ofNullable(clazz.getAnnotation(OutputConfig.class))
+		return Optional.ofNullable(Objects.requireNonNull(clazz, "clazz").getAnnotation(OutputConfig.class))
 				.map(OutputConfig::type)
 				.orElse(StringType.UNKNOWN);
 	}
@@ -449,7 +447,7 @@ public final class ConfigureManager {
 	 * <span class="zh-CN">XML 描述文件路径</span>
 	 */
 	private static String schemaPath(@Nonnull final Class<?> clazz) {
-		return Optional.ofNullable(clazz.getAnnotation(XmlRootElement.class))
+		return Optional.ofNullable(Objects.requireNonNull(clazz, "clazz").getAnnotation(XmlRootElement.class))
 				.filter(xmlRoot ->
 						!ObjectUtils.nullSafeEquals(Globals.DEFAULT_XML_ANNOTATION_VALUE, xmlRoot.namespace()))
 				.map(XmlRootElement::namespace)
@@ -467,8 +465,8 @@ public final class ConfigureManager {
 	 * @return <span class="en-US">Parsed profile name</span>
 	 * <span class="zh-CN">解析的配置文件名称</span>
 	 */
-	private String parseName(@Nonnull final Class<?> clazz, final StringType stringType,
-	                         final String suffix) {
+	private String parseName(@Nonnull final Class<?> clazz, final StringType stringType, final String suffix) {
+		Objects.requireNonNull(clazz, "clazz");
 		String fileName = Globals.DEFAULT_XML_ANNOTATION_VALUE;
 		if (StringType.XML.equals(stringType)) {
 			if (clazz.isAnnotationPresent(XmlRootElement.class)) {
@@ -664,7 +662,7 @@ public final class ConfigureManager {
 			}
 			return Optional.of(extName(stringType))
 					.filter(StringUtils::notBlank)
-					.map(extName -> filePath.toLowerCase().endsWith(extName))
+					.map(extName -> filePath.toLowerCase(Locale.ROOT).endsWith(extName))
 					.orElse(Boolean.FALSE);
 		};
 	}
@@ -679,7 +677,7 @@ public final class ConfigureManager {
 	 * <span class="zh-CN">文件扩展名</span>
 	 */
 	private static String extName(@Nonnull final StringType stringType) {
-		return switch (stringType) {
+		return switch (Objects.requireNonNull(stringType, "stringType")) {
 			case XML -> ".xml";
 			case JSON -> ".json";
 			case SERIALIZABLE -> ".dat";
@@ -700,7 +698,7 @@ public final class ConfigureManager {
 	private static StringType stringType(final String filePath) {
 		String extName = StringUtils.getFilenameExtension(filePath);
 		if (StringUtils.notBlank(extName)) {
-			switch (extName.toLowerCase()) {
+			switch (extName.toLowerCase(Locale.ROOT)) {
 				case "xml":
 					return StringType.XML;
 				case "json":

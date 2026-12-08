@@ -28,6 +28,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
 import java.nio.charset.Charset;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 
@@ -50,7 +51,6 @@ import java.util.Properties;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.2.0 $ $Date: Jan 14, 2010 11:47:08 $
  */
-@SuppressWarnings("unused")
 public final class PropertiesUtils {
 	/**
 	 * <span class="en-US">Multilingual supported logger instance</span>
@@ -234,7 +234,7 @@ public final class PropertiesUtils {
 
 			fileOutputStream = new FileOutputStream(propertiesFilePath, false);
 
-			switch (fileExtName.toLowerCase()) {
+			switch (fileExtName.toLowerCase(Locale.ROOT)) {
 				case "xml":
 					properties.storeToXML(fileOutputStream, comment, Globals.DEFAULT_ENCODING);
 					break;

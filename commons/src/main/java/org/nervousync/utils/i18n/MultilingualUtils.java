@@ -25,6 +25,7 @@ import org.nervousync.i18n.MessageProvider;
 import org.nervousync.i18n.impl.DefaultMessageProviderImpl;
 
 import java.util.Iterator;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.ServiceLoader;
 
@@ -36,7 +37,6 @@ import java.util.ServiceLoader;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.0.0 $ $Date: Jul 19, 2023 16:39:41 $
  */
-@SuppressWarnings("unused")
 public final class MultilingualUtils {
 
 	/**
@@ -132,7 +132,7 @@ public final class MultilingualUtils {
 	 * <span class="zh-CN">适配器名称</span>
 	 */
 	public static String providerName(@Nonnull final Class<?> clazz, final String languageCode) {
-		return Optional.ofNullable(clazz.getAnnotation(Provider.class))
+		return Optional.ofNullable(Objects.requireNonNull(clazz, "clazz").getAnnotation(Provider.class))
 				.filter(provider -> LocaleUtils.notBlank(provider.titleKey()))
 				.map(provider -> newAgent(clazz).findMessage(provider.titleKey(), languageCode))
 				.orElse(Globals.DEFAULT_VALUE_STRING);
@@ -163,7 +163,7 @@ public final class MultilingualUtils {
 	 * <span class="zh-CN">适配器名称</span>
 	 */
 	public static String providerDescription(@Nonnull final Class<?> clazz, final String languageCode) {
-		return Optional.ofNullable(clazz.getAnnotation(Provider.class))
+		return Optional.ofNullable(Objects.requireNonNull(clazz, "clazz").getAnnotation(Provider.class))
 				.filter(provider -> LocaleUtils.notBlank(provider.descriptionKey()))
 				.map(provider -> newAgent(clazz).findMessage(provider.descriptionKey(), languageCode))
 				.orElse(Globals.DEFAULT_VALUE_STRING);

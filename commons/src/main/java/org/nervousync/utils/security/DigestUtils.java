@@ -260,6 +260,8 @@ public final class DigestUtils extends SecurityUtils {
 				CRCConfig.newInstance(32, 0x04C11DB7, 0xFFFFFFFFL, 0x00000000, Boolean.FALSE, Boolean.FALSE));
 		registerConfig("CRC-32/XFER",
 				CRCConfig.newInstance(32, 0x000000AF, 0x00000000, 0x00000000, Boolean.FALSE, Boolean.FALSE));
+		registerConfig("CRC-64/ECMA-182",
+				CRCConfig.newInstance(64, 0x42F0E1EBA9EA3693L, 0x0000000000000000L, 0x0000000000000000L, Boolean.FALSE, Boolean.FALSE));
 		registerConfig("CRC-64/XZ",
 				CRCConfig.newInstance(64, 0x42F0E1EBA9EA3693L, 0xFFFFFFFFFFFFFFFFL, 0xFFFFFFFFFFFFFFFFL, Boolean.TRUE, Boolean.TRUE));
 		LOGGER.info("Registered_CRC_Algorithm",
@@ -297,6 +299,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">CRC algorithm name list</span>
 	 * <span class="zh-CN">CRC算法名列表</span>
 	 */
+	@Nonnull
 	public static List<String> registeredCRC() {
 		return new ArrayList<>(REGISTERED_CRC_CONFIG.keySet());
 	}
@@ -312,7 +315,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @throws CryptoException <span class="en-US">If CRC algorithm didn't find</span>
 	 *                         <span class="zh-CN">如果CRC算法未找到</span>
 	 */
-	public static CryptoAdaptor CRC(final String algorithm) throws CryptoException {
+	@Nonnull
+	public static CryptoAdaptor CRC(@Nonnull final String algorithm) throws CryptoException {
 		return CRCAdaptor(algorithm);
 	}
 
@@ -327,7 +331,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @throws CryptoException <span class="en-US">If CRC algorithm didn't find</span>
 	 *                         <span class="zh-CN">如果CRC算法未找到</span>
 	 */
-	public static CRCAdaptor CRCAdaptor(final String algorithm) throws CryptoException {
+	@Nonnull
+	public static CRCAdaptor CRCAdaptor(@Nonnull final String algorithm) throws CryptoException {
 		if (REGISTERED_CRC_CONFIG.containsKey(algorithm)) {
 			return new CRCDigestAdapterImpl(REGISTERED_CRC_CONFIG.get(algorithm));
 		}
@@ -343,7 +348,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">CRC configure information instance or null if not found</span>
 	 * <span class="zh-CN">找到的CRC配置信息实例对象，如果未找到返回<code>null</code></span>
 	 */
-	public static CRCConfig crcConfig(final String algorithm) {
+	public static CRCConfig crcConfig(@Nonnull final String algorithm) {
 		return REGISTERED_CRC_CONFIG.get(algorithm);
 	}
 
@@ -360,7 +365,9 @@ public final class DigestUtils extends SecurityUtils {
 	 * @throws CryptoException <span class="en-US">If CRC algorithm didn't find</span>
 	 *                         <span class="zh-CN">如果CRC算法未找到</span>
 	 */
-	public static String CRCResult(final String algorithm, final byte[] result) throws DataInvalidException, CryptoException {
+	@Nonnull
+	public static String CRCResult(@Nonnull final String algorithm, @Nonnull final byte[] result)
+			throws DataInvalidException, CryptoException {
 		long crc = RawUtils.readLong(result, ByteOrder.LITTLE_ENDIAN);
 		return Optional.ofNullable(DigestUtils.crcConfig(algorithm))
 				.map(crcConfig -> {
@@ -382,7 +389,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String CRC(final String algorithm, final Object source) {
+	@Nonnull
+	public static String CRC(@Nonnull final String algorithm, @Nonnull final Object source) {
 		CryptoAdaptor crcAdaptor = CRC(algorithm);
 		DigestUtils.process(crcAdaptor, source);
 		return CRCResult(algorithm, crcAdaptor.finish().clone());
@@ -410,7 +418,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static byte[] MD5(final Object source) {
+	@Nonnull
+	public static byte[] MD5(@Nonnull final Object source) {
 		return digest("MD5", source);
 	}
 
@@ -423,7 +432,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String MD5(final Object source, @Nonnull final EncodeType encodeType) {
+	public static String MD5(@Nonnull final Object source, @Nonnull final EncodeType encodeType) {
 		return DigestUtils.encode(MD5(source), encodeType);
 	}
 
@@ -438,7 +447,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @throws CryptoException <span class="en-US">If algorithm didn't find</span>
 	 *                         <span class="zh-CN">如果算法未找到</span>
 	 */
-	public static CryptoAdaptor HmacMD5(final byte[] keyBytes) throws CryptoException {
+	public static CryptoAdaptor HmacMD5(@Nonnull final byte[] keyBytes) throws CryptoException {
 		return DIGEST_PROVIDER.initDigest(new CipherConfig("HmacMD5"), new CipherKey("HmacMD5", keyBytes));
 	}
 
@@ -453,7 +462,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static byte[] HmacMD5(final byte[] keyBytes, final Object source) {
+	@Nonnull
+	public static byte[] HmacMD5(@Nonnull final byte[] keyBytes, @Nonnull final Object source) {
 		return hmac("HmacMD5", keyBytes, source);
 	}
 
@@ -468,7 +478,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String HmacMD5(final byte[] keyBytes, final Object source, @Nonnull final EncodeType encodeType) {
+	public static String HmacMD5(@Nonnull final byte[] keyBytes, @Nonnull final Object source,
+	                             @Nonnull final EncodeType encodeType) {
 		return DigestUtils.encode(HmacMD5(keyBytes, source), encodeType);
 	}
 
@@ -494,7 +505,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static byte[] SHA1(final Object source) {
+	@Nonnull
+	public static byte[] SHA1(@Nonnull final Object source) {
 		return digest("SHA1", source);
 	}
 
@@ -507,7 +519,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String SHA1(final Object source, @Nonnull final EncodeType encodeType) {
+	public static String SHA1(@Nonnull final Object source, @Nonnull final EncodeType encodeType) {
 		return DigestUtils.encode(SHA1(source), encodeType);
 	}
 
@@ -522,7 +534,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @throws CryptoException <span class="en-US">If algorithm didn't find</span>
 	 *                         <span class="zh-CN">如果算法未找到</span>
 	 */
-	public static CryptoAdaptor HmacSHA1(final byte[] keyBytes) throws CryptoException {
+	public static CryptoAdaptor HmacSHA1(@Nonnull final byte[] keyBytes) throws CryptoException {
 		return DIGEST_PROVIDER.initDigest(new CipherConfig("HmacSHA1"), new CipherKey("HmacSHA1", keyBytes));
 	}
 
@@ -537,7 +549,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static byte[] HmacSHA1(final byte[] keyBytes, final Object source) {
+	@Nonnull
+	public static byte[] HmacSHA1(@Nonnull final byte[] keyBytes, @Nonnull final Object source) {
 		return hmac("HmacSHA1", keyBytes, source);
 	}
 
@@ -552,7 +565,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String HmacSHA1(final byte[] keyBytes, final Object source, @Nonnull final EncodeType encodeType) {
+	public static String HmacSHA1(@Nonnull final byte[] keyBytes, @Nonnull final Object source,
+	                              @Nonnull final EncodeType encodeType) {
 		return DigestUtils.encode(HmacSHA1(keyBytes, source), encodeType);
 	}
 
@@ -591,7 +605,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String SHA224(final Object source, @Nonnull final EncodeType encodeType) {
+	@Nonnull
+	public static String SHA224(@Nonnull final Object source, @Nonnull final EncodeType encodeType) {
 		return encode(SHA224(source), encodeType);
 	}
 
@@ -606,7 +621,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @throws CryptoException <span class="en-US">If algorithm didn't find</span>
 	 *                         <span class="zh-CN">如果算法未找到</span>
 	 */
-	public static CryptoAdaptor HmacSHA224(final byte[] keyBytes) throws CryptoException {
+	public static CryptoAdaptor HmacSHA224(@Nonnull final byte[] keyBytes) throws CryptoException {
 		return DIGEST_PROVIDER.initDigest(new CipherConfig("HmacSHA224"), new CipherKey("HmacSHA224", keyBytes));
 	}
 
@@ -621,7 +636,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static byte[] HmacSHA224(final byte[] keyBytes, final Object source) {
+	@Nonnull
+	public static byte[] HmacSHA224(@Nonnull final byte[] keyBytes, @Nonnull final Object source) {
 		return hmac("HmacSHA224", keyBytes, source);
 	}
 
@@ -636,7 +652,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String HmacSHA224(final byte[] keyBytes, final Object source, @Nonnull final EncodeType encodeType) {
+	public static String HmacSHA224(@Nonnull final byte[] keyBytes, final Object source,
+	                                @Nonnull final EncodeType encodeType) {
 		return encode(HmacSHA224(keyBytes, source), encodeType);
 	}
 
@@ -662,7 +679,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static byte[] SHA256(final Object source) {
+	@Nonnull
+	public static byte[] SHA256(@Nonnull final Object source) {
 		return digest("SHA-256", source);
 	}
 
@@ -675,7 +693,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String SHA256(final Object source, @Nonnull final EncodeType encodeType) {
+	public static String SHA256(@Nonnull final Object source, @Nonnull final EncodeType encodeType) {
 		return encode(SHA256(source), encodeType);
 	}
 
@@ -690,7 +708,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @throws CryptoException <span class="en-US">If algorithm didn't find</span>
 	 *                         <span class="zh-CN">如果算法未找到</span>
 	 */
-	public static CryptoAdaptor HmacSHA256(final byte[] keyBytes) throws CryptoException {
+	public static CryptoAdaptor HmacSHA256(@Nonnull final byte[] keyBytes) throws CryptoException {
 		return DIGEST_PROVIDER.initDigest(new CipherConfig("HmacSHA256"), new CipherKey("HmacSHA256", keyBytes));
 	}
 
@@ -705,7 +723,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static byte[] HmacSHA256(final byte[] keyBytes, final Object source) {
+	@Nonnull
+	public static byte[] HmacSHA256(@Nonnull final byte[] keyBytes, @Nonnull final Object source) {
 		return hmac("HmacSHA256", keyBytes, source);
 	}
 
@@ -720,7 +739,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String HmacSHA256(final byte[] keyBytes, final Object source, @Nonnull final EncodeType encodeType) {
+	public static String HmacSHA256(@Nonnull final byte[] keyBytes, @Nonnull final Object source,
+	                                @Nonnull final EncodeType encodeType) {
 		return encode(HmacSHA256(keyBytes, source), encodeType);
 	}
 
@@ -746,7 +766,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static byte[] SHA384(final Object source) {
+	@Nonnull
+	public static byte[] SHA384(@Nonnull final Object source) {
 		return digest("SHA-384", source);
 	}
 
@@ -759,7 +780,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String SHA384(final Object source, @Nonnull final EncodeType encodeType) {
+	public static String SHA384(@Nonnull final Object source, @Nonnull final EncodeType encodeType) {
 		return encode(SHA384(source), encodeType);
 	}
 
@@ -774,7 +795,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @throws CryptoException <span class="en-US">If algorithm didn't find</span>
 	 *                         <span class="zh-CN">如果算法未找到</span>
 	 */
-	public static CryptoAdaptor HmacSHA384(final byte[] keyBytes) throws CryptoException {
+	public static CryptoAdaptor HmacSHA384(@Nonnull final byte[] keyBytes) throws CryptoException {
 		return DIGEST_PROVIDER.initDigest(new CipherConfig("HmacSHA384"), new CipherKey("HmacSHA384", keyBytes));
 	}
 
@@ -789,7 +810,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static byte[] HmacSHA384(final byte[] keyBytes, final Object source) {
+	@Nonnull
+	public static byte[] HmacSHA384(@Nonnull final byte[] keyBytes, @Nonnull final Object source) {
 		return hmac("HmacSHA384", keyBytes, source);
 	}
 
@@ -804,7 +826,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String HmacSHA384(final byte[] keyBytes, final Object source, @Nonnull final EncodeType encodeType) {
+	public static String HmacSHA384(@Nonnull final byte[] keyBytes, @Nonnull final Object source,
+	                                @Nonnull final EncodeType encodeType) {
 		return encode(HmacSHA384(keyBytes, source), encodeType);
 	}
 
@@ -830,7 +853,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static byte[] SHA512(final Object source) {
+	@Nonnull
+	public static byte[] SHA512(@Nonnull final Object source) {
 		return digest("SHA-512", source);
 	}
 
@@ -843,7 +867,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String SHA512(final Object source, @Nonnull final EncodeType encodeType) {
+	public static String SHA512(@Nonnull final Object source, @Nonnull final EncodeType encodeType) {
 		return encode(SHA512(source), encodeType);
 	}
 
@@ -858,7 +882,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @throws CryptoException <span class="en-US">If algorithm didn't find</span>
 	 *                         <span class="zh-CN">如果算法未找到</span>
 	 */
-	public static CryptoAdaptor HmacSHA512(final byte[] keyBytes) throws CryptoException {
+	public static CryptoAdaptor HmacSHA512(@Nonnull final byte[] keyBytes) throws CryptoException {
 		return DIGEST_PROVIDER.initDigest(new CipherConfig("HmacSHA512"), new CipherKey("HmacSHA512", keyBytes));
 	}
 
@@ -873,7 +897,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static byte[] HmacSHA512(final byte[] keyBytes, final Object source) {
+	@Nonnull
+	public static byte[] HmacSHA512(@Nonnull final byte[] keyBytes, @Nonnull final Object source) {
 		return hmac("HmacSHA512", keyBytes, source);
 	}
 
@@ -888,7 +913,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String HmacSHA512(final byte[] keyBytes, final Object source, @Nonnull final EncodeType encodeType) {
+	public static String HmacSHA512(@Nonnull final byte[] keyBytes, @Nonnull final Object source,
+	                                @Nonnull final EncodeType encodeType) {
 		return encode(HmacSHA512(keyBytes, source), encodeType);
 	}
 
@@ -914,7 +940,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static byte[] SHA512_224(final Object source) {
+	@Nonnull
+	public static byte[] SHA512_224(@Nonnull final Object source) {
 		return digest("SHA-512/224", source);
 	}
 
@@ -927,7 +954,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String SHA512_224(final Object source, @Nonnull final EncodeType encodeType) {
+	public static String SHA512_224(@Nonnull final Object source, @Nonnull final EncodeType encodeType) {
 		return encode(SHA512_224(source), encodeType);
 	}
 
@@ -942,7 +969,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @throws CryptoException <span class="en-US">If algorithm didn't find</span>
 	 *                         <span class="zh-CN">如果算法未找到</span>
 	 */
-	public static CryptoAdaptor HmacSHA512_224(final byte[] keyBytes) throws CryptoException {
+	public static CryptoAdaptor HmacSHA512_224(@Nonnull final byte[] keyBytes) throws CryptoException {
 		return DIGEST_PROVIDER.initDigest(new CipherConfig("HmacSHA512/224"), new CipherKey("HmacSHA512/224", keyBytes));
 	}
 
@@ -957,7 +984,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static byte[] HmacSHA512_224(final byte[] keyBytes, final Object source) {
+	@Nonnull
+	public static byte[] HmacSHA512_224(@Nonnull final byte[] keyBytes, @Nonnull final Object source) {
 		return hmac("HmacSHA512/224", keyBytes, source);
 	}
 
@@ -972,7 +1000,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String HmacSHA512_224(final byte[] keyBytes, final Object source, @Nonnull final EncodeType encodeType) {
+	public static String HmacSHA512_224(@Nonnull final byte[] keyBytes, @Nonnull final Object source,
+	                                    @Nonnull final EncodeType encodeType) {
 		return encode(HmacSHA512_224(keyBytes, source), encodeType);
 	}
 
@@ -998,7 +1027,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static byte[] SHA512_256(final Object source) {
+	@Nonnull
+	public static byte[] SHA512_256(@Nonnull final Object source) {
 		return digest("SHA-512/256", source);
 	}
 
@@ -1011,7 +1041,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String SHA512_256(final Object source, @Nonnull final EncodeType encodeType) {
+	public static String SHA512_256(@Nonnull final Object source, @Nonnull final EncodeType encodeType) {
 		return encode(SHA512_256(source), encodeType);
 	}
 
@@ -1026,7 +1056,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @throws CryptoException <span class="en-US">If algorithm didn't find</span>
 	 *                         <span class="zh-CN">如果算法未找到</span>
 	 */
-	public static CryptoAdaptor HmacSHA512_256(final byte[] keyBytes) throws CryptoException {
+	public static CryptoAdaptor HmacSHA512_256(@Nonnull final byte[] keyBytes) throws CryptoException {
 		return DIGEST_PROVIDER.initDigest(new CipherConfig("HmacSHA512/256"), new CipherKey("HmacSHA512/256", keyBytes));
 	}
 
@@ -1041,7 +1071,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static byte[] HmacSHA512_256(final byte[] keyBytes, final Object source) {
+	@Nonnull
+	public static byte[] HmacSHA512_256(@Nonnull final byte[] keyBytes, @Nonnull final Object source) {
 		return hmac("HmacSHA512/256", keyBytes, source);
 	}
 
@@ -1056,7 +1087,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String HmacSHA512_256(final byte[] keyBytes, final Object source, @Nonnull final EncodeType encodeType) {
+	public static String HmacSHA512_256(@Nonnull final byte[] keyBytes, @Nonnull final Object source,
+	                                    @Nonnull final EncodeType encodeType) {
 		return encode(HmacSHA512_256(keyBytes, source), encodeType);
 	}
 
@@ -1082,7 +1114,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static byte[] SHA3_224(final Object source) {
+	@Nonnull
+	public static byte[] SHA3_224(@Nonnull final Object source) {
 		return digest("SHA3-224", source);
 	}
 
@@ -1095,7 +1128,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String SHA3_224(final Object source, @Nonnull final EncodeType encodeType) {
+	public static String SHA3_224(@Nonnull final Object source, @Nonnull final EncodeType encodeType) {
 		return encode(SHA3_224(source), encodeType);
 	}
 
@@ -1110,7 +1143,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @throws CryptoException <span class="en-US">If algorithm didn't find</span>
 	 *                         <span class="zh-CN">如果算法未找到</span>
 	 */
-	public static CryptoAdaptor HmacSHA3_224(final byte[] keyBytes) throws CryptoException {
+	public static CryptoAdaptor HmacSHA3_224(@Nonnull final byte[] keyBytes) throws CryptoException {
 		return DIGEST_PROVIDER.initDigest(new CipherConfig("HmacSHA3-224"), new CipherKey("HmacSHA3-224", keyBytes));
 	}
 
@@ -1125,7 +1158,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static byte[] HmacSHA3_224(final byte[] keyBytes, final Object source) {
+	@Nonnull
+	public static byte[] HmacSHA3_224(@Nonnull final byte[] keyBytes, @Nonnull final Object source) {
 		return hmac("HmacSHA3-224", keyBytes, source);
 	}
 
@@ -1140,7 +1174,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String HmacSHA3_224(final byte[] keyBytes, final Object source, @Nonnull final EncodeType encodeType) {
+	public static String HmacSHA3_224(@Nonnull final byte[] keyBytes, @Nonnull final Object source,
+	                                  @Nonnull final EncodeType encodeType) {
 		return encode(HmacSHA3_224(keyBytes, source), encodeType);
 	}
 
@@ -1166,7 +1201,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static byte[] SHA3_256(final Object source) {
+	@Nonnull
+	public static byte[] SHA3_256(@Nonnull final Object source) {
 		return digest("SHA3-256", source);
 	}
 
@@ -1179,7 +1215,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String SHA3_256(final Object source, @Nonnull final EncodeType encodeType) {
+	public static String SHA3_256(@Nonnull final Object source, @Nonnull final EncodeType encodeType) {
 		return encode(SHA3_256(source), encodeType);
 	}
 
@@ -1194,7 +1230,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @throws CryptoException <span class="en-US">If algorithm didn't find</span>
 	 *                         <span class="zh-CN">如果算法未找到</span>
 	 */
-	public static CryptoAdaptor HmacSHA3_256(final byte[] keyBytes) throws CryptoException {
+	public static CryptoAdaptor HmacSHA3_256(@Nonnull final byte[] keyBytes) throws CryptoException {
 		return DIGEST_PROVIDER.initDigest(new CipherConfig("HmacSHA3-256"), new CipherKey("HmacSHA3-256", keyBytes));
 	}
 
@@ -1209,7 +1245,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static byte[] HmacSHA3_256(final byte[] keyBytes, final Object source) {
+	@Nonnull
+	public static byte[] HmacSHA3_256(@Nonnull final byte[] keyBytes, @Nonnull final Object source) {
 		return hmac("HmacSHA3-256", keyBytes, source);
 	}
 
@@ -1224,7 +1261,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String HmacSHA3_256(final byte[] keyBytes, final Object source, @Nonnull final EncodeType encodeType) {
+	public static String HmacSHA3_256(@Nonnull final byte[] keyBytes, @Nonnull final Object source,
+	                                  @Nonnull final EncodeType encodeType) {
 		return encode(HmacSHA3_256(keyBytes, source), encodeType);
 	}
 
@@ -1250,7 +1288,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static byte[] SHA3_384(final Object source) {
+	@Nonnull
+	public static byte[] SHA3_384(@Nonnull final Object source) {
 		return digest("SHA3-384", source);
 	}
 
@@ -1263,7 +1302,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String SHA3_384(final Object source, @Nonnull final EncodeType encodeType) {
+	public static String SHA3_384(@Nonnull final Object source, @Nonnull final EncodeType encodeType) {
 		return encode(SHA3_384(source), encodeType);
 	}
 
@@ -1278,7 +1317,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @throws CryptoException <span class="en-US">If algorithm didn't find</span>
 	 *                         <span class="zh-CN">如果算法未找到</span>
 	 */
-	public static CryptoAdaptor HmacSHA3_384(final byte[] keyBytes) throws CryptoException {
+	public static CryptoAdaptor HmacSHA3_384(@Nonnull final byte[] keyBytes) throws CryptoException {
 		return DIGEST_PROVIDER.initDigest(new CipherConfig("HmacSHA3-384"), new CipherKey("HmacSHA3-384", keyBytes));
 	}
 
@@ -1293,7 +1332,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static byte[] HmacSHA3_384(final byte[] keyBytes, final Object source) {
+	@Nonnull
+	public static byte[] HmacSHA3_384(@Nonnull final byte[] keyBytes, @Nonnull final Object source) {
 		return hmac("HmacSHA3-384", keyBytes, source);
 	}
 
@@ -1308,7 +1348,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String HmacSHA3_384(final byte[] keyBytes, final Object source, @Nonnull final EncodeType encodeType) {
+	public static String HmacSHA3_384(@Nonnull final byte[] keyBytes, @Nonnull final Object source,
+	                                  @Nonnull final EncodeType encodeType) {
 		return encode(HmacSHA3_384(keyBytes, source), encodeType);
 	}
 
@@ -1334,7 +1375,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static byte[] SHA3_512(final Object source) {
+	@Nonnull
+	public static byte[] SHA3_512(@Nonnull final Object source) {
 		return digest("SHA3-512", source);
 	}
 
@@ -1347,7 +1389,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String SHA3_512(final Object source, @Nonnull final EncodeType encodeType) {
+	public static String SHA3_512(@Nonnull final Object source, @Nonnull final EncodeType encodeType) {
 		return encode(SHA3_512(source), encodeType);
 	}
 
@@ -1362,7 +1404,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @throws CryptoException <span class="en-US">If algorithm didn't find</span>
 	 *                         <span class="zh-CN">如果算法未找到</span>
 	 */
-	public static CryptoAdaptor HmacSHA3_512(final byte[] keyBytes) throws CryptoException {
+	public static CryptoAdaptor HmacSHA3_512(@Nonnull final byte[] keyBytes) throws CryptoException {
 		return DIGEST_PROVIDER.initDigest(new CipherConfig("HmacSHA3-512"), new CipherKey("HmacSHA3-512", keyBytes));
 	}
 
@@ -1377,7 +1419,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static byte[] HmacSHA3_512(final byte[] keyBytes, final Object source) {
+	@Nonnull
+	public static byte[] HmacSHA3_512(@Nonnull final byte[] keyBytes, @Nonnull final Object source) {
 		return hmac("HmacSHA3-512", keyBytes, source);
 	}
 
@@ -1392,7 +1435,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String HmacSHA3_512(final byte[] keyBytes, final Object source, @Nonnull final EncodeType encodeType) {
+	public static String HmacSHA3_512(@Nonnull final byte[] keyBytes, @Nonnull final Object source,
+	                                  @Nonnull final EncodeType encodeType) {
 		return encode(HmacSHA3_512(keyBytes, source), encodeType);
 	}
 
@@ -1418,7 +1462,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static byte[] SHAKE128(final Object source) {
+	@Nonnull
+	public static byte[] SHAKE128(@Nonnull final Object source) {
 		return digest("SHAKE128", source);
 	}
 
@@ -1431,7 +1476,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String SHAKE128(final Object source, @Nonnull final EncodeType encodeType) {
+	public static String SHAKE128(@Nonnull final Object source, @Nonnull final EncodeType encodeType) {
 		return encode(SHAKE128(source), encodeType);
 	}
 
@@ -1457,7 +1502,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static byte[] SHAKE256(final Object source) {
+	@Nonnull
+	public static byte[] SHAKE256(@Nonnull final Object source) {
 		return digest("SHAKE256", source);
 	}
 
@@ -1470,7 +1516,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String SHAKE256(final Object source, @Nonnull final EncodeType encodeType) {
+	public static String SHAKE256(@Nonnull final Object source, @Nonnull final EncodeType encodeType) {
 		return encode(SHAKE256(source), encodeType);
 	}
 
@@ -1496,7 +1542,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static byte[] SM3(final Object source) {
+	@Nonnull
+	public static byte[] SM3(@Nonnull final Object source) {
 		return digest("SM3", source);
 	}
 
@@ -1509,7 +1556,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String SM3(final Object source, final EncodeType encodeType) {
+	public static String SM3(@Nonnull final Object source, final EncodeType encodeType) {
 		return encode(SM3(source), encodeType);
 	}
 
@@ -1524,7 +1571,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @throws CryptoException <span class="en-US">If algorithm didn't find</span>
 	 *                         <span class="zh-CN">如果算法未找到</span>
 	 */
-	public static CryptoAdaptor HmacSM3(final byte[] keyBytes) throws CryptoException {
+	public static CryptoAdaptor HmacSM3(@Nonnull final byte[] keyBytes) throws CryptoException {
 		return DIGEST_PROVIDER.initDigest(new CipherConfig("HmacSM3"), new CipherKey("HmacSM3", keyBytes));
 	}
 
@@ -1539,7 +1586,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static byte[] HmacSM3(final byte[] keyBytes, final Object source) {
+	@Nonnull
+	public static byte[] HmacSM3(@Nonnull final byte[] keyBytes, @Nonnull final Object source) {
 		return hmac("HmacSM3", keyBytes, source);
 	}
 
@@ -1554,7 +1602,8 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
-	public static String HmacSM3(final byte[] keyBytes, final Object source, final EncodeType encodeType) {
+	public static String HmacSM3(@Nonnull final byte[] keyBytes, @Nonnull final Object source,
+	                             @Nonnull final EncodeType encodeType) {
 		return encode(HmacSM3(keyBytes, source), encodeType);
 	}
 
@@ -1569,6 +1618,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Binary data bytes of calculate result</span>
 	 * <span class="zh-CN">计算结果的字节数组</span>
 	 */
+	@Nonnull
 	private static byte[] digest(@Nonnull final String name, @Nonnull final Object source) {
 		CryptoAdaptor adaptor = DIGEST_PROVIDER.initDigest(new CipherConfig(name), null);
 		process(adaptor, source);
@@ -1588,6 +1638,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Binary data bytes of calculate result</span>
 	 * <span class="zh-CN">计算结果的字节数组</span>
 	 */
+	@Nonnull
 	private static byte[] hmac(@Nonnull final String name, @Nonnull final byte[] keyBytes, @Nonnull final Object source) {
 		CryptoAdaptor adaptor = DIGEST_PROVIDER.initDigest(new CipherConfig(name), new CipherKey(name, keyBytes));
 		process(adaptor, source);

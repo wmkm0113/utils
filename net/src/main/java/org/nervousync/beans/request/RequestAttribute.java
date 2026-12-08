@@ -19,6 +19,7 @@ package org.nervousync.beans.request;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 import jakarta.annotation.Nonnull;
 import jakarta.servlet.http.HttpServletRequest;
@@ -30,7 +31,6 @@ import jakarta.servlet.http.HttpServletRequest;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.1.0 $ $Date: Aug 06, 2018 08:56:50 $
  */
-@SuppressWarnings("unused")
 public final class RequestAttribute {
 
 	/**
@@ -57,7 +57,7 @@ public final class RequestAttribute {
 	 *                <span class="en-US">HttpServletRequest实例对象，不允许为null</span>
 	 */
 	public RequestAttribute(@Nonnull final HttpServletRequest request) {
-		this.sessionId = request.getSession().getId();
+		this.sessionId = Objects.requireNonNull(request, "request").getSession().getId();
 		this.attributeMap = new HashMap<>();
 
 		Enumeration<String> e = request.getAttributeNames();

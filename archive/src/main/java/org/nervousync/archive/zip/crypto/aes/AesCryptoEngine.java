@@ -101,10 +101,11 @@ public final class AesCryptoEngine extends CryptoEngine {
 	public AesCryptoEngine(@Nonnull final CryptoMode mode, @Nonnull final byte[] aesKey, @Nonnull final byte[] macKey) {
 		super(mode);
 		this.counterEncryptor = CryptoUtils.AESEncryptor("ECB", "NoPadding", aesKey, null);
-		this.macBasedPRF = DigestUtils.HmacSHA1(macKey);
+		this.macBasedPRF = DigestUtils.HmacSHA1(Objects.requireNonNull(macKey, "macKey"));
 	}
 
 	@Override
+	@Nonnull
 	public byte[] process(@Nonnull final byte[] buffer, final int offset, final int length) throws IOException {
 		byte[] output = Arrays.copyOfRange(buffer, offset, offset + length);
 		switch (this.getMode()) {
@@ -195,6 +196,7 @@ public final class AesCryptoEngine extends CryptoEngine {
 	 * @throws IOException <span class="en-US">Data invalid</span>
 	 *                     <span class="zh-CN">数据错误</span>
 	 */
+	@Nonnull
 	static AesCryptoEngine newEngine(final int strength, final byte[] password) throws IOException {
 		Objects.requireNonNull(password, "password");
 		AesConfig config = new AesConfig(strength);
@@ -242,6 +244,7 @@ public final class AesCryptoEngine extends CryptoEngine {
 	 * @throws IOException <span class="en-US">Data invalid</span>
 	 *                     <span class="zh-CN">数据错误</span>
 	 */
+	@Nonnull
 	static AesCryptoEngine newEngine(final InputStream sourceStream, final int strength,
 	                                 final long storedSize, final byte[] password) throws IOException {
 		Objects.requireNonNull(password, "password");
@@ -251,6 +254,29 @@ public final class AesCryptoEngine extends CryptoEngine {
 		if (storedSize < overhead) {
 			throw new EOFException("Invalid WinZip AES entry size");
 		}
+		return openDescriptor(sourceStream, strength, password);
+	}
+
+	/**
+	 * <h3 class="en-US">Read the AES salt and password verifier and initialize decryption</h3>
+	 *
+	 * <h3 class="zh-CN">读取 AES 盐值和密码校验值并初始化解密</h3>
+	 *
+	 * @param sourceStream <span class="en-US">Source stream</span>
+	 *                     <span class="zh-CN">输入数据流</span>
+	 * @param strength <span class="en-US">Strength</span>
+	 *                 <span class="zh-CN">AES 密钥强度标识</span>
+	 * @param password <span class="en-US">Password</span>
+	 *                 <span class="zh-CN">用于条目加密或解密的密码</span>
+	 * @return <span class="en-US">Initialized AES decryption engine</span>
+	 *         <span class="zh-CN">已初始化的 AES 解密引擎</span>
+	 * @throws IOException <span class="en-US">If the operation cannot complete on the underlying archive or stream</span>
+	 *                     <span class="zh-CN">无法在底层归档或数据流上完成操作时抛出</span>
+	 */
+	@Nonnull
+	public static AesCryptoEngine openDescriptor(final InputStream sourceStream, final int strength,
+	                                             final byte[] password) throws IOException {
+		AesConfig config = new AesConfig(strength);
 
 		byte[] salt = null, storedVerifier = null, keyBytes = null, passwordVerifier = null;
 		DeriveKey deriveKey = null;
@@ -282,6 +308,21 @@ public final class AesCryptoEngine extends CryptoEngine {
 		}
 	}
 
+	/**
+	 * <h3 class="en-US">Read exactly the requested number of bytes</h3>
+	 *
+	 * <h3 class="zh-CN">完整读取指定字节数</h3>
+	 *
+	 * @param inputStream <span class="en-US">Input stream</span>
+	 *                    <span class="zh-CN">输入数据流</span>
+	 * @param length <span class="en-US">Length</span>
+	 *               <span class="zh-CN">数据长度（字节）</span>
+	 * @return <span class="en-US">Exactly the requested bytes</span>
+	 *         <span class="zh-CN">指定长度的字节数组</span>
+	 * @throws IOException <span class="en-US">If the requested bytes cannot be read in full</span>
+	 *                     <span class="zh-CN">无法完整读取指定字节数时抛出</span>
+	 */
+	@Nonnull
 	static byte[] readFully(final InputStream inputStream, final int length) throws IOException {
 		byte[] dataBytes = new byte[length];
 		int readLength = 0;
@@ -293,6 +334,61 @@ public final class AesCryptoEngine extends CryptoEngine {
 			readLength += readLen;
 		}
 		return dataBytes;
+	}
+
+	/**
+	 * <h3 class="en-US">Decrypt candidate ciphertext before the DEFLATE boundary is known</h3>
+	 *
+	 * <p class="en-US">This advances the CTR state. Authenticate only the prefix consumed by the inflater.</p>
+	 *
+	 * <h3 class="zh-CN">在确定 DEFLATE 边界前解密候选密文</h3>
+	 *
+	 * <p class="zh-CN">此操作推进 CTR 状态。仅应对解压器实际消费的密文前缀更新认证码。</p>
+	 *
+	 * @param input <span class="en-US">Ciphertext buffer, possibly including read-ahead bytes</span>
+	 *              <span class="zh-CN">可能包含预读数据的密文缓冲区</span>
+	 * @param length <span class="en-US">Length</span>
+	 *               <span class="zh-CN">数据长度（字节）</span>
+	 * @return <span class="en-US">Decrypted bytes for the inflater</span>
+	 *         <span class="zh-CN">交给解压器的已解密字节</span>
+	 */
+	@Nonnull
+	public byte[] previewCiphertext(final byte[] input, final int length) {
+		byte[] output = Arrays.copyOf(input, length);
+		this.processCtr(output);
+		return output;
+	}
+
+	/**
+	 * <h3 class="en-US">Authenticate ciphertext consumed by the inflater</h3>
+	 *
+	 * <h3 class="zh-CN">对解压器实际消费的密文更新认证码</h3>
+	 *
+	 * @param input <span class="en-US">Source of the input data</span>
+	 *              <span class="zh-CN">输入数据源</span>
+	 * @param length <span class="en-US">Number of ciphertext bytes consumed</span>
+	 *               <span class="zh-CN">实际消费的密文字节数</span>
+	 */
+	public void authenticateCiphertext(final byte[] input, final int length) {
+		if (length > 0) {
+			this.macBasedPRF.append(input, 0, length);
+		}
+	}
+
+	/**
+	 * <h3 class="en-US">Calculate the stored AES overhead for this key strength</h3>
+	 *
+	 * <h3 class="zh-CN">计算指定密钥强度对应的 AES 附加存储长度</h3>
+	 *
+	 * @param strength <span class="en-US">Strength</span>
+	 *                 <span class="zh-CN">AES 密钥强度标识</span>
+	 * @return <span class="en-US">Total salt, verifier and authentication bytes</span>
+	 *         <span class="zh-CN">盐值、校验值和认证码的总字节数</span>
+	 * @throws IOException <span class="en-US">If the operation cannot complete on the underlying archive or stream</span>
+	 *                     <span class="zh-CN">无法在底层归档或数据流上完成操作时抛出</span>
+	 */
+	public static int descriptorOverhead(final int strength) throws IOException {
+		return new AesConfig(strength).saltLength + ZipGlobals.PASSWORD_VERIFIER_LENGTH + ZipGlobals.AES_AUTH_LENGTH;
 	}
 
 	/**

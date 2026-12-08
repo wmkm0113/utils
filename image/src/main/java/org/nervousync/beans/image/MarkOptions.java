@@ -16,6 +16,7 @@
  */
 package org.nervousync.beans.image;
 
+import jakarta.annotation.Nonnull;
 import org.nervousync.commons.Globals;
 
 import javax.swing.*;
@@ -122,6 +123,7 @@ public final class MarkOptions {
 	 * @return <span class="en-US">Initialized MarkOptions instance</span>
 	 * <span class="en-US">初始化的MarkOptions实例对象</span>
 	 */
+	@Nonnull
 	public static MarkOptions markIcon(final MarkLocation markLocation, final String markPath,
 	                                   final float transparency) {
 		return new MarkOptions(MarkType.ICON, markLocation, markPath, transparency, null, null,
@@ -146,6 +148,7 @@ public final class MarkOptions {
 	 * @return <span class="en-US">Initialized MarkOptions instance</span>
 	 * <span class="en-US">初始化的MarkOptions实例对象</span>
 	 */
+	@Nonnull
 	public static MarkOptions markText(final MarkLocation markLocation, final String markText,
 	                                   final Color color, final String fontName, final int fontSize) {
 		return new MarkOptions(MarkType.TEXT, markLocation, null, Globals.DEFAULT_VALUE_FLOAT,

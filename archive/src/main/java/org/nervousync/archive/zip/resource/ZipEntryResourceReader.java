@@ -40,7 +40,7 @@ import org.nervousync.archive.zip.crypto.standard.StandardInputStream;
 import org.nervousync.archive.zip.crypto.strong.StrongInputStream;
 import org.nervousync.archive.zip.io.AbstractFilterInputStream;
 import org.nervousync.archive.zip.io.BoundedInputStream;
-import org.nervousync.archive.zip.io.ZipArchiveInputStream;
+import org.nervousync.archive.zip.io.ZipSplitInputStream;
 import org.nervousync.archive.zip.models.EntryMetaData;
 import org.nervousync.archive.zip.models.crypto.AesEncryptionInfo;
 import org.nervousync.archive.zip.models.crypto.StrongEncryptionInfo;
@@ -71,7 +71,7 @@ public final class ZipEntryResourceReader implements ResourceReader {
 	 * <span class="en-US">Current archive file input stream</span>
 	 * <span class="zh-CN">当前压缩文件输入流</span>
 	 */
-	private final ZipArchiveInputStream inputStream;
+	private final ZipSplitInputStream inputStream;
 	/**
 	 * <span class="en-US">Zip adaptor</span>
 	 * <span class="zh-CN">Zip 适配器</span>
@@ -125,7 +125,7 @@ public final class ZipEntryResourceReader implements ResourceReader {
 	 * @param metadataHeader   <span class="en-US">Full Item Attributes</span>
 	 *                         <span class="zh-CN">完整条目属性</span>
 	 */
-	public ZipEntryResourceReader(final ZipArchiveInputStream inputStream, final ZipAdaptor zipAdaptor,
+	public ZipEntryResourceReader(final ZipSplitInputStream inputStream, final ZipAdaptor zipAdaptor,
 	                              final ArchiveOptions options, final ZipOptions zipOptions,
 	                              final LocalFileHeader fileHeader, final FileHeader metadataHeader) {
 		this.inputStream = inputStream;
@@ -200,40 +200,44 @@ public final class ZipEntryResourceReader implements ResourceReader {
 
 		try {
 			switch (this.fileHeader.getCompressionMethod()) {
-				case ZipGlobals.COMP_STORE ->
-						this.entryStream = new EntryVerificationInputStream(inputStream, this.fileHeader.getUncompressedSize(),
-								this.fileHeader.getCompressedSize(), this.options.getArchiveLimit(), this.fileHeader.getCrc32(),
-								this.options.isVerify() && ZipAdaptor.verifyCRC(this.fileHeader));
-				case ZipGlobals.COMP_DEFLATE, ZipGlobals.COMP_DEFLATE64 ->
-						this.entryStream = new EntryVerificationInputStream(
-								new DeflateInputStream(
-										new BufferedInputStream(inputStream, Globals.DEFAULT_BUFFER_SIZE),
-										this.fileHeader.getCompressionMethod() == ZipGlobals.COMP_DEFLATE64),
-								this.fileHeader.getUncompressedSize(), this.fileHeader.getCompressedSize(),
-								this.options.getArchiveLimit(), this.fileHeader.getCrc32(),
-								this.options.isVerify() && ZipAdaptor.verifyCRC(this.fileHeader));
-				case ZipGlobals.COMP_BZIP2 -> {
+				case ZipGlobals.COMP_STORE:
+					this.entryStream = new EntryVerificationInputStream(inputStream, this.fileHeader.getUncompressedSize(),
+							this.fileHeader.getCompressedSize(), this.options.getArchiveLimit(), this.fileHeader.getCrc32(),
+							this.options.isVerify() && ZipAdaptor.verifyCRC(this.fileHeader));
+					break;
+				case ZipGlobals.COMP_DEFLATE:
+				case ZipGlobals.COMP_DEFLATE64:
+					this.entryStream = new EntryVerificationInputStream(
+							new DeflateInputStream(
+									new BufferedInputStream(inputStream, Globals.DEFAULT_BUFFER_SIZE),
+									this.fileHeader.getCompressionMethod() == ZipGlobals.COMP_DEFLATE64),
+							this.fileHeader.getUncompressedSize(), this.fileHeader.getCompressedSize(),
+							this.options.getArchiveLimit(), this.fileHeader.getCrc32(),
+							this.options.isVerify() && ZipAdaptor.verifyCRC(this.fileHeader));
+					break;
+				case ZipGlobals.COMP_BZIP2:
 					inputStream = new BufferedInputStream(inputStream, Globals.DEFAULT_BUFFER_SIZE);
 					this.entryStream = new EntryVerificationInputStream(
 							new BZip2InputStream(inputStream), this.fileHeader.getUncompressedSize(),
 							this.fileHeader.getCompressedSize(), this.options.getArchiveLimit(), this.fileHeader.getCrc32(),
 							this.options.isVerify() && ZipAdaptor.verifyCRC(this.fileHeader));
-				}
-				case ZipGlobals.COMP_LZMA -> {
-					inputStream = new BufferedInputStream(inputStream, Globals.DEFAULT_BUFFER_SIZE);
-
+					break;
+				case ZipGlobals.COMP_LZMA:
 					this.entryStream = new EntryVerificationInputStream(
 							new LZMAInputStream(inputStream, this.fileHeader.getUncompressedSize(),
 									(this.fileHeader.getGeneralPurpose() & 0x0002) != 0),
 							this.fileHeader.getUncompressedSize(), this.fileHeader.getCompressedSize(),
 							this.options.getArchiveLimit(), this.fileHeader.getCrc32(),
 							this.options.isVerify() && ZipAdaptor.verifyCRC(this.fileHeader));
-				}
-				case ZipGlobals.COMP_XZ -> this.entryStream = new EntryVerificationInputStream(
-						new XZInputStream(inputStream, false), this.fileHeader.getUncompressedSize(),
-						this.fileHeader.getCompressedSize(), this.options.getArchiveLimit(), this.fileHeader.getCrc32(),
-						this.options.isVerify() && ZipAdaptor.verifyCRC(this.fileHeader));
-				default -> throw new ArchiveException(0x0000001B004AL, fileHeader.getCompressionMethod());
+					break;
+				case ZipGlobals.COMP_XZ:
+					this.entryStream = new EntryVerificationInputStream(
+							new XZInputStream(inputStream, false), this.fileHeader.getUncompressedSize(),
+							this.fileHeader.getCompressedSize(), this.options.getArchiveLimit(), this.fileHeader.getCrc32(),
+							this.options.isVerify() && ZipAdaptor.verifyCRC(this.fileHeader));
+					break;
+				default:
+					throw new ArchiveException(0x0000001B004AL, fileHeader.getCompressionMethod());
 			}
 		} catch (IOException | RuntimeException e) {
 			IOUtils.closeStream(inputStream);

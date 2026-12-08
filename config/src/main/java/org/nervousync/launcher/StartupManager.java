@@ -45,7 +45,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.0.0 $ $Date: Jun 28, 2022 15:25:33 $
  */
-@SuppressWarnings("unused")
 public final class StartupManager {
 
 	/**
@@ -280,7 +279,8 @@ public final class StartupManager {
 	 *                       <span class="en-US">启动器配置信息实例对象</span>
 	 */
 	private void startLauncher(@Nonnull final LauncherConfig launcherConfig) {
-		StartupLauncher startupLauncher = this.registeredLaunchers.get(launcherConfig.getLauncherClass());
+		StartupLauncher startupLauncher =
+				this.registeredLaunchers.get(Objects.requireNonNull(launcherConfig, "launcherConfig").getLauncherClass());
 		if (startupLauncher != null && !startupLauncher.isRunning()) {
 			startupLauncher.startup();
 		}

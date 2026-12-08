@@ -34,6 +34,7 @@ import java.security.*;
 import java.security.interfaces.RSAPublicKey;
 import java.security.spec.*;
 import java.util.Arrays;
+import java.util.Objects;
 
 /**
  * <h2 class="en-US">Abstract asymmetric crypto adapter class</h2>
@@ -90,7 +91,7 @@ public abstract class AsymmetricCryptoAdaptorImpl extends CryptoAdaptorImpl {
 	 */
 	protected AsymmetricCryptoAdaptorImpl(@Nonnull final String providerName, @Nonnull final CipherConfig cipherConfig,
 	                                      @Nonnull final CryptoMode cryptoMode, @Nonnull final CipherKey cipherKey) {
-		this.providerName = providerName;
+		this.providerName = Objects.requireNonNull(providerName, "providerName");
 		this.config(cipherConfig, cryptoMode, cipherKey, null);
 		this.appendBuffer = new byte[0];
 		this.dataBytes = new byte[0];
@@ -121,6 +122,7 @@ public abstract class AsymmetricCryptoAdaptorImpl extends CryptoAdaptorImpl {
 	}
 
 	@Override
+	@Nonnull
 	public final byte[] finish(final byte[] dataBytes, final int position, final int length) throws CryptoException {
 		if (dataBytes == null || position < 0 || length < 0 || position > dataBytes.length - length) {
 			throw new CryptoException(0x000000150001L);

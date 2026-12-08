@@ -79,7 +79,6 @@ import java.util.*;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.2.0 $ $Date: Jun 25, 2015 16:26:15 $
  */
-@SuppressWarnings("unused")
 public final class CertificateUtils {
 	/**
 	 * <span class="en-US">Multilingual supported logger instance</span>
@@ -125,6 +124,8 @@ public final class CertificateUtils {
 	public static X509Certificate x509(@Nonnull final PublicKey publicKey, final long serialNumber,
 	                                   final Date beginDate, final Date endDate, final String commonName,
 	                                   @Nonnull final PrivateKey signKey, final String signAlgorithm) {
+		Objects.requireNonNull(publicKey, "publicKey");
+		Objects.requireNonNull(signKey, "signKey");
 		if (StringUtils.isEmpty(signAlgorithm)) {
 			return null;
 		}
@@ -906,7 +907,7 @@ public final class CertificateUtils {
 	 */
 	private static boolean matchDomain(final String matchDomain, final String domainName) {
 		return matchDomain.startsWith("*")
-				? domainName.toLowerCase().endsWith(matchDomain.substring(1).toLowerCase())
+				? domainName.toLowerCase().endsWith(matchDomain.substring(1).toLowerCase(Locale.ROOT))
 				: domainName.equalsIgnoreCase(matchDomain);
 	}
 }

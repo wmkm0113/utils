@@ -54,6 +54,7 @@ public final class BouncyCastleCryptoProviderImpl implements CryptoProvider {
 	}
 
 	@Override
+	@Nonnull
 	public CryptoAdaptor initCipher(@Nonnull final CipherConfig cipherConfig, @Nonnull final CryptoMode cryptoMode,
 	                                @Nonnull final CipherKey cipherKey, final CipherParameters parameters) {
 		return cipherConfig.isAsymmetric()
@@ -89,6 +90,7 @@ public final class BouncyCastleCryptoProviderImpl implements CryptoProvider {
 	}
 
 	@Override
+	@Nonnull
 	public String provider() {
 		return "BC";
 	}
@@ -152,8 +154,8 @@ public final class BouncyCastleCryptoProviderImpl implements CryptoProvider {
 		 * @throws CryptoException <span class="en-US">If an error occurs when initialize cipher</span>
 		 *                         <span class="zh-CN">当初始化加密解密实例对象时出现异常</span>
 		 */
-		AsymmetricCryptoAdaptorImpl(final CipherConfig cipherConfig, final CryptoMode cryptoMode,
-		                            final CipherKey cipherKey) throws CryptoException {
+		AsymmetricCryptoAdaptorImpl(@Nonnull final CipherConfig cipherConfig, @Nonnull final CryptoMode cryptoMode,
+		                            @Nonnull final CipherKey cipherKey) throws CryptoException {
 			super("BC", cipherConfig, cryptoMode, cipherKey);
 		}
 	}
@@ -181,8 +183,9 @@ public final class BouncyCastleCryptoProviderImpl implements CryptoProvider {
 		 * @throws CryptoException <span class="en-US">If an error occurs when initialize cipher</span>
 		 *                         <span class="zh-CN">当初始化加密解密实例对象时出现异常</span>
 		 */
-		SymmetricCryptoAdaptorImpl(final CipherConfig cipherConfig, final CryptoMode cryptoMode,
-		                           final CipherKey cipherKey, final CipherParameters parameters) throws CryptoException {
+		SymmetricCryptoAdaptorImpl(@Nonnull final CipherConfig cipherConfig, @Nonnull final CryptoMode cryptoMode,
+		                           @Nonnull final CipherKey cipherKey, final CipherParameters parameters)
+				throws CryptoException {
 			super("BC", cipherConfig, cryptoMode, cipherKey, parameters);
 		}
 	}

@@ -32,6 +32,7 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.Iterator;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -41,7 +42,6 @@ import java.util.Optional;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.2.0 $ $Date: May 1, 2018 13:49:46 $
  */
-@SuppressWarnings("unused")
 public final class ImageUtils {
 	/**
 	 * <span class="en-US">Multilingual supported logger instance</span>
@@ -469,6 +469,7 @@ public final class ImageUtils {
 	 *                      <span class="zh-CN">水印选项</span>
 	 */
 	public static void markImage(@Nonnull final BufferedImage bufferedImage, final MarkOptions markOptions) {
+		Objects.requireNonNull(bufferedImage, "bufferedImage");
 		Graphics2D graphics = bufferedImage.createGraphics();
 		markImage(graphics, bufferedImage.getWidth(), bufferedImage.getHeight(), markOptions);
 		graphics.dispose();
@@ -662,6 +663,7 @@ public final class ImageUtils {
 	 */
 	public static BufferedImage processImage(@Nonnull final BufferedImage srcImage, final int targetWidth,
 	                                         final int targetHeight, final MarkOptions markOptions) {
+		Objects.requireNonNull(srcImage, "srcImage");
 		checkSize(targetWidth, targetHeight);
 		if (targetWidth > 0 && targetHeight > 0) {
 			BufferedImage bufferedImage = new BufferedImage(targetWidth, targetHeight, BufferedImage.TYPE_INT_RGB);

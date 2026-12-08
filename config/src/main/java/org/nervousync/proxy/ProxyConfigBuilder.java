@@ -35,7 +35,6 @@ import java.net.Proxy;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.0.0 $ $Date: Jan 4, 2019 16:22:54 $
  */
-@SuppressWarnings("unused")
 public final class ProxyConfigBuilder<P extends ParentBuilder> extends AbstractBuilder<P, ProxyConfig> {
 
 	/**

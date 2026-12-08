@@ -17,6 +17,7 @@
 
 package org.nervousync.security.digest;
 
+import jakarta.annotation.Nonnull;
 import org.nervousync.beans.security.CipherConfig;
 import org.nervousync.commons.Globals;
 import org.nervousync.exceptions.crypto.CryptoException;
@@ -30,6 +31,8 @@ import java.security.InvalidKeyException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Arrays;
+import java.util.Locale;
+import java.util.Objects;
 
 /**
  * <h2 class="en-US">Abstract implement class of the digest adapter</h2>
@@ -65,11 +68,11 @@ public final class DigestAdaptorImpl extends CryptoAdaptor {
 	 * @throws CryptoException <span class="en-US">If an error occurs when initialize adaptor</span>
 	 *                         <span class="zh-CN">当初始化适配器时出现异常</span>
 	 */
-	public DigestAdaptorImpl(final CipherConfig cipherConfig) {
-		if (StringUtils.isEmpty(cipherConfig.algorithm())) {
+	public DigestAdaptorImpl(@Nonnull final CipherConfig cipherConfig) {
+		if (StringUtils.isEmpty(Objects.requireNonNull(cipherConfig, "cipherConfig").algorithm())) {
 			throw new CryptoException(0x00000015000DL);
 		}
-		this.macMode = cipherConfig.algorithm().toUpperCase().contains("HMAC");
+		this.macMode = cipherConfig.algorithm().toUpperCase(Locale.ROOT).contains("HMAC");
 		if (this.macMode) {
 			this.digest = null;
 		} else {
@@ -94,6 +97,7 @@ public final class DigestAdaptorImpl extends CryptoAdaptor {
 	}
 
 	@Override
+	@Nonnull
 	public byte[] finish(final byte[] dataBytes, final int position, final int length) throws CryptoException {
 		if (dataBytes.length < (position + length)) {
 			throw new CryptoException(0x000000150001L);

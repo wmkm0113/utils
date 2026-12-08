@@ -30,7 +30,6 @@ import java.util.*;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.0.0 $ $Date: Nov 3, 2017 16:39:41 $
  */
-@SuppressWarnings("unused")
 public final class HuffmanTree {
 	/**
 	 * <span class="en-US">Node counter</span>
@@ -147,7 +146,7 @@ public final class HuffmanTree {
 		if (maxLength < 1 || maxLength > 30) {
 			throw new IllegalArgumentException("maxLength must be between 1 and 30");
 		}
-		int[] weights = frequencies.clone();
+		int[] weights = Objects.requireNonNull(frequencies, "frequencies").clone();
 		int present = 0;
 		long total = 0L;
 
@@ -616,9 +615,7 @@ public final class HuffmanTree {
 		 *               <span class="zh-CN">按符号下标存储的码长数组</span>
 		 */
 		private Book(@Nonnull final int[] source) {
-			Objects.requireNonNull(source, "lengths");
-
-			this.lengths = source.clone();
+			this.lengths = Objects.requireNonNull(source, "lengths").clone();
 			this.codes = new int[source.length];
 			Arrays.fill(this.codes, -1);
 

@@ -49,6 +49,7 @@ public final class DefaultCryptoProviderImpl implements CryptoProvider {
 	private final LoggerUtils.Logger logger = LoggerUtils.getLogger(this.getClass());
 
 	@Override
+	@Nonnull
 	public CryptoAdaptor initCipher(@Nonnull final CipherConfig cipherConfig, @Nonnull final CryptoMode cryptoMode,
 	                                @Nonnull final CipherKey cipherKey, final CipherParameters parameters) {
 		return cipherConfig.isAsymmetric()

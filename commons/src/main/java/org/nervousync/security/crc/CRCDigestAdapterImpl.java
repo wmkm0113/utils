@@ -16,12 +16,14 @@
  */
 package org.nervousync.security.crc;
 
+import jakarta.annotation.Nonnull;
 import org.nervousync.beans.digest.CRCConfig;
 import org.nervousync.exceptions.crypto.CryptoException;
 import org.nervousync.exceptions.utils.DataInvalidException;
 import org.nervousync.utils.commons.RawUtils;
 
 import java.nio.ByteOrder;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -79,8 +81,8 @@ public final class CRCDigestAdapterImpl extends CRCAdaptor {
 	 * @param crcConfig <span class="en-US">CRC configure</span>
 	 *                  <span class="zh-CN">CRC设置</span>
 	 */
-	public CRCDigestAdapterImpl(final CRCConfig crcConfig) {
-		this.crcConfig = crcConfig;
+	public CRCDigestAdapterImpl(@Nonnull final CRCConfig crcConfig) {
+		this.crcConfig = Objects.requireNonNull(crcConfig, "crcConfig");
 		if (this.crcConfig.isRefIn()) {
 			this.polynomial = reverseBit(this.crcConfig.getPolynomial(), this.crcConfig.getBit());
 			this.init = reverseBit(this.crcConfig.getInit(), this.crcConfig.getBit());
@@ -162,6 +164,7 @@ public final class CRCDigestAdapterImpl extends CRCAdaptor {
 	 *                         <span class="zh-CN">当处理数据时出现异常</span>
 	 */
 	@Override
+	@Nonnull
 	public byte[] finish(final byte[] dataBytes, final int position, final int length) throws CryptoException {
 		this.append(dataBytes, position, length);
 		long crc = this.getValue();

@@ -84,7 +84,7 @@ public final class EnhanceBeanConverterImpl implements BeanConverter {
 	public String objectToString(@Nonnull final Object object, @Nonnull final StringType stringType,
 	                             final String encoding, final boolean formatted) {
 		signature(object);
-		return switch (stringType) {
+		return switch (Objects.requireNonNull(stringType, "stringType")) {
 			case JSON -> formatted
 					? JSON_MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(object)
 					: JSON_MAPPER.writeValueAsString(object);
@@ -96,10 +96,10 @@ public final class EnhanceBeanConverterImpl implements BeanConverter {
 	}
 
 	@Override
-	public <T> T streamToObject(@Nonnull final InputStream inputStream, final StringType stringType,
+	public <T> T streamToObject(@Nonnull final InputStream inputStream, @Nonnull final StringType stringType,
 	                            final String encoding, final String filter, final Class<T> beanClass,
 	                            final String... schemaPaths) {
-		T readObject = switch (stringType) {
+		T readObject = switch (Objects.requireNonNull(stringType, "stringType")) {
 			case JSON -> JSON_MAPPER.readValue(inputStream, beanClass);
 			case YAML -> YAML_MAPPER.readValue(inputStream, beanClass);
 			default ->
@@ -110,9 +110,9 @@ public final class EnhanceBeanConverterImpl implements BeanConverter {
 	}
 
 	@Override
-	public <T> List<T> streamToList(@Nonnull final InputStream inputStream, final StringType stringType,
+	public <T> List<T> streamToList(@Nonnull final InputStream inputStream, @Nonnull final StringType stringType,
 	                                final String encoding, final Class<T> beanClass) {
-		return switch (stringType) {
+		return switch (Objects.requireNonNull(stringType, "stringType")) {
 			case JSON -> JSON_MAPPER.readValue(inputStream,
 					JSON_MAPPER.getTypeFactory().constructParametricType(ArrayList.class, beanClass));
 			case YAML -> YAML_MAPPER.readValue(inputStream,
@@ -122,9 +122,9 @@ public final class EnhanceBeanConverterImpl implements BeanConverter {
 	}
 
 	@Override
-	public Map<String, Object> streamToMap(@Nonnull final InputStream inputStream, final StringType stringType,
+	public Map<String, Object> streamToMap(@Nonnull final InputStream inputStream, @Nonnull final StringType stringType,
 	                                       final String encoding) {
-		return switch (stringType) {
+		return switch (Objects.requireNonNull(stringType, "stringType")) {
 			case JSON -> JSON_MAPPER.readValue(inputStream, new TypeReference<>() {});
 			case YAML -> YAML_MAPPER.readValue(inputStream, new TypeReference<>() {});
 			default -> Map.of();
@@ -147,7 +147,7 @@ public final class EnhanceBeanConverterImpl implements BeanConverter {
 	 *               <span class="zh-CN">需要生成数字签名的 JavaBean 实例对象</span>
 	 */
 	private static void signature(@Nonnull final Object object) {
-		Signature signature = object.getClass().getAnnotation(Signature.class);
+		Signature signature = Objects.requireNonNull(object, "object").getClass().getAnnotation(Signature.class);
 		if (signature == null || StringUtils.isEmpty(signature.value())) {
 			return;
 		}

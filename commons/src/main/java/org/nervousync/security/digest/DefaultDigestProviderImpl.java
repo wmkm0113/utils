@@ -39,6 +39,7 @@ public final class DefaultDigestProviderImpl implements DigestProvider {
 	private final LoggerUtils.Logger logger = LoggerUtils.getLogger(this.getClass());
 
 	@Override
+	@Nonnull
 	public CryptoAdaptor initDigest(@Nonnull final CipherConfig cipherConfig, final CipherKey cipherKey) {
 		DigestAdaptorImpl adaptor = new DigestAdaptorImpl(cipherConfig);
 		if (adaptor.isMacMode()) {

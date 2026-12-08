@@ -17,6 +17,7 @@
 
 package org.nervousync.archive.io.xz;
 
+import jakarta.annotation.Nonnull;
 import org.nervousync.archive.enumerations.xz.XZCheck;
 import org.nervousync.security.CryptoAdaptor;
 import org.nervousync.utils.commons.RawUtils;
@@ -32,11 +33,13 @@ import java.util.zip.CRC32;
 
 /**
  * <h2 class="en-US">XZ structural coding, bounded counters and integrity state.</h2>
+ * <p class="en-US">
+ * No filter decoding is performed here. Structural CRC32 uses the JDK;
+ * XZ CRC64 uses a reflected lookup table. Index summaries retain constant memory.
+ * </p>
+ *
  * <h2 class="zh-CN">XZ 结构编码、有界计数及完整性状态。</h2>
- * <p class="en-US">No filter decoding is performed here. Structural CRC32 uses the JDK;
- * XZ CRC64 uses a reflected lookup table. Index summaries retain constant memory.</p>
- * <p class="zh-CN">本类不解码过滤器；结构 CRC32 使用 JDK，XZ CRC64 使用反射查找表。
- * 索引摘要保持固定内存用量。</p>
+ * <p class="zh-CN">本类不解码过滤器；结构 CRC32 使用 JDK，XZ CRC64 使用反射查找表。索引摘要保持固定内存用量。</p>
  *
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.0.0 $ $Date: Oct 26, 2026 09:37:28 $
@@ -65,7 +68,7 @@ final class XZCodec {
 	 * @throws IOException <span class="en-US">If an error occurs when read data</span>
 	 *                     <span class="zh-CN">读取数据出错</span>
 	 */
-	static int readByte(final InputStream inputStream) throws IOException {
+	static int readByte(@Nonnull final InputStream inputStream) throws IOException {
 		int value = inputStream.read();
 		if (value < 0) {
 			throw new EOFException("Truncated XZ stream");
@@ -106,8 +109,8 @@ final class XZCodec {
 	}
 
 	/**
-	 * <span class="en-US">Encode a nonnegative 63-bit VLI.</span>
-	 * <span class="zh-CN">编码非负的 63 位 VLI。</span>
+	 * <h3 class="en-US">Encode a nonnegative 63-bit VLI.</h3>
+	 * <h3 class="zh-CN">编码非负的 63 位 VLI。</h3>
 	 *
 	 * @param output <span class="en-US">Output stream</span>
 	 *               <span class="zh-CN">输出流</span>
@@ -160,7 +163,7 @@ final class XZCodec {
 	 * @param length <span class="en-US">Read length</span>
 	 *               <span class="zh-CN">读取长度</span>
 	 */
-	static long crc32(byte[] buffer, int offset, int length) {
+	static long crc32(final byte[] buffer, final int offset, final int length) {
 		CRC32 crc = new CRC32();
 		crc.update(buffer, offset, length);
 		return crc.getValue();
@@ -179,7 +182,8 @@ final class XZCodec {
 	 * @param crcOffset <span class="en-US">CRC offset value</span>
 	 *                  <span class="zh-CN">CRC 偏移值</span>
 	 */
-	static void verifyCrc(byte[] buffer, int offset, int length, int crcOffset) throws IOException {
+	static void verifyCrc(final byte[] buffer, final int offset, final int length, final int crcOffset)
+			throws IOException {
 		if (crc32(buffer, offset, length) != RawUtils.readUnsignedInt(buffer, crcOffset, ByteOrder.LITTLE_ENDIAN)) {
 			throw new IOException("XZ structural CRC32 mismatch");
 		}
@@ -212,10 +216,10 @@ final class XZCodec {
 		private final CryptoAdaptor crc64;
 
 		/**
-		 * <span class="en-US">Create fresh state for one Block.</span>
-		 * <span class="zh-CN">为一个 Block 创建全新状态。</span>
+		 * <h3 class="en-US">Create fresh state for one Block.</h3>
+		 * <h3 class="zh-CN">为一个 Block 创建全新状态。</h3>
 		 */
-		Check(XZCheck type) {
+		Check(final XZCheck type) {
 			this.type = type;
 			this.crc32 = type == XZCheck.CRC32 ? new CRC32() : null;
 			this.sha256 = type == XZCheck.SHA256 ? DigestUtils.SHA256() : null;
@@ -223,21 +227,28 @@ final class XZCodec {
 		}
 
 		/**
-		 * <span class="en-US">Include uncompressed bytes in the selected Check.</span>
-		 * <span class="zh-CN">将未压缩字节加入所选校验。</span>
+		 * <h3 class="en-US">Include uncompressed bytes in the selected Check.</h3>
+		 * <h3 class="zh-CN">将未压缩字节加入所选校验。</h3>
 		 */
-		void update(byte[] bytes, int offset, int length) {
+		void update(final byte[] bytes, final int offset, final int length) {
 			switch (this.type) {
-				case CRC32 -> this.crc32.update(bytes, offset, length);
-				case CRC64 -> this.crc64.append(bytes, offset, length);
-				case SHA256 -> this.sha256.append(bytes, offset, length);
-				default -> {}
+				case CRC32:
+					this.crc32.update(bytes, offset, length);
+					break;
+				case CRC64:
+					this.crc64.append(bytes, offset, length);
+					break;
+				case SHA256:
+					this.sha256.append(bytes, offset, length);
+					break;
+				default:
+					break;
 			}
 		}
 
 		/**
-		 * <span class="en-US">Finalize once and return bytes in their XZ wire order.</span>
-		 * <span class="zh-CN">完成一次校验并返回 XZ 编码顺序的字节。</span>
+		 * <h3 class="en-US">Finalize once and return bytes in their XZ wire order.</h3>
+		 * <h3 class="zh-CN">完成一次校验并返回 XZ 编码顺序的字节。</h3>
 		 */
 		byte[] finish() {
 			return switch (this.type) {
@@ -276,10 +287,10 @@ final class XZCodec {
 		long uncompressedSize;
 
 		/**
-		 * <span class="en-US">Add validated sizes in their original order.</span>
-		 * <span class="zh-CN">按原始顺序加入经过验证的大小。</span>
+		 * <h3 class="en-US">Add validated sizes in their original order.</h3>
+		 * <h3 class="zh-CN">按原始顺序加入经过验证的大小。</h3>
 		 */
-		void addRecord(long unpadded, long uncompressed) throws IOException {
+		void addRecord(final long unpadded, final long uncompressed) throws IOException {
 			if (unpadded < 5) {
 				throw new IOException("Invalid XZ Index Unpadded Size");
 			}
@@ -292,10 +303,10 @@ final class XZCodec {
 		}
 
 		/**
-		 * <span class="en-US">Compare count, totals and ordered SHA-256 values.</span>
-		 * <span class="zh-CN">比较数量、总大小及有序 SHA-256 值。</span>
+		 * <h3 class="en-US">Compare count, totals and ordered SHA-256 values.</h3>
+		 * <h3 class="zh-CN">比较数量、总大小及有序 SHA-256 值。</h3>
 		 */
-		void verify(Index other) throws IOException {
+		void verify(@Nonnull final Index other) throws IOException {
 			if (this.records != other.records || this.blocksSize != other.blocksSize
 					|| this.uncompressedSize != other.uncompressedSize
 					|| !MessageDigest.isEqual(this.digest.finish(), other.digest.finish())) {

@@ -31,7 +31,6 @@ import java.util.Optional;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.2.0 $ $Date: Jun 3, 2015 11:20:20 $
  */
-@SuppressWarnings("unused")
 public final class IOUtils {
 	/**
 	 * <span class="en-US">Multilingual supported logger instance</span>

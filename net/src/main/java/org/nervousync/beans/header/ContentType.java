@@ -23,6 +23,7 @@ import org.nervousync.enumerations.beans.StringType;
 import org.nervousync.utils.commons.StringUtils;
 
 import java.util.Arrays;
+import java.util.Locale;
 
 /**
  * <h2 class="en-US">Parsed information of Content-Type from the http response header</h2>
@@ -88,7 +89,7 @@ public final class ContentType {
 		}
 		String charsetEncoding =
 				Arrays.stream(StringUtils.tokenizeToStringArray(contentType, ";"))
-						.filter(string -> string.trim().toLowerCase().startsWith("charset="))
+						.filter(string -> string.trim().toLowerCase(Locale.ROOT).startsWith("charset="))
 						.findFirst()
 						.map(string -> string.substring("charset=".length()))
 						.orElse(Globals.DEFAULT_ENCODING);

@@ -38,7 +38,6 @@ import java.util.*;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.2.0 $ $Date: Jan 13, 2010 11:15:20 $
  */
-@SuppressWarnings("unused")
 public final class DateTimeUtils {
 
 	/**
@@ -924,7 +923,7 @@ public final class DateTimeUtils {
 	 * <span class="zh-CN">偏移毫秒数</span>
 	 */
 	public static long offsetMilliseconds(@Nonnull final ZoneId zoneId) {
-		return zoneId.getRules().getOffset(Instant.now()).getTotalSeconds() * 1000L;
+		return Objects.requireNonNull(zoneId, "zoneId").getRules().getOffset(Instant.now()).getTotalSeconds() * 1000L;
 	}
 
 	/**

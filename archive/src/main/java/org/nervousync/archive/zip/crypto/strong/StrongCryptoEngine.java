@@ -142,13 +142,11 @@ public final class StrongCryptoEngine extends CryptoEngine {
 	}
 
 	/**
-	 * <h3 class="en-US">Encrypt data</h3>
-	 * <h3 class="zh-CN">加密数据</h3>
+	 * <h3 class="en-US">Decrypt descriptor chunk</h3>
+	 * <h3 class="zh-CN">解密数据块</h3>
 	 *
-	 * @param buffer <span class="en-US">Buffer</span>
+	 * @param input  <span class="en-US">Buffer</span>
 	 *               <span class="zh-CN">缓冲区</span>
-	 * @param offset <span class="en-US">Offset value</span>
-	 *               <span class="zh-CN">偏移值</span>
 	 * @param length <span class="en-US">Data length</span>
 	 *               <span class="zh-CN">数据长度</span>
 	 * @return <span class="en-US">Encrypted data</span>
@@ -156,6 +154,49 @@ public final class StrongCryptoEngine extends CryptoEngine {
 	 * @throws IOException <span class="en-US">Data length invalid</span>
 	 *                     <span class="zh-CN">数据长度非法</span>
 	 */
+	@Nonnull
+	public byte[] decryptDescriptorChunk(final byte[] input, final int length) throws IOException {
+		if (this.closed || this.finished || this.getMode() != CryptoMode.DECRYPT) {
+			throw new IOException("Inactive Strong descriptor decryptor");
+		}
+		byte[] result = this.adaptor.update(input, 0, length);
+		if (result.length != length) {
+			throw this.invalidData();
+		}
+		return result;
+	}
+
+	/**
+	 * <h3 class="en-US">Finalize the Strong Encryption cipher at the descriptor boundary</h3>
+	 *
+	 * <h3 class="zh-CN">在描述符边界结束 Strong Encryption 解密</h3>
+	 *
+	 * @throws IOException <span class="en-US">If the cipher produces unexpected final bytes</span>
+	 *                     <span class="zh-CN">密码引擎结束时产生意外字节时抛出</span>
+	 */
+	public void finishDescriptorCipher() throws IOException {
+		if (this.adaptor.finish().length != 0) {
+			throw this.invalidData();
+		}
+		this.finished = true;
+	}
+
+	/**
+	 * <h3 class="en-US">Encrypt the specified payload range</h3>
+	 * <h3 class="zh-CN">加密指定范围的正文</h3>
+	 *
+	 * @param buffer <span class="en-US">Buffer</span>
+	 *               <span class="zh-CN">数据缓冲区</span>
+	 * @param offset <span class="en-US">Offset</span>
+	 *               <span class="zh-CN">缓冲区或数据的字节偏移量</span>
+	 * @param length <span class="en-US">Length</span>
+	 *               <span class="zh-CN">数据长度（字节）</span>
+	 * @return <span class="en-US">Encrypted output produced for the input range</span>
+	 * <span class="zh-CN">从指定输入范围生成的密文</span>
+	 * @throws IOException <span class="en-US">If the operation cannot complete on the underlying archive or stream</span>
+	 *                     <span class="zh-CN">无法在底层归档或数据流上完成操作时抛出</span>
+	 */
+	@Nonnull
 	private byte[] encrypt(@Nonnull final byte[] buffer, final int offset, final int length) throws IOException {
 		long nextLength = Math.addExact(this.inputLength, length);
 		if (this.expectedLength != Globals.DEFAULT_VALUE_LONG && nextLength > this.expectedLength) {

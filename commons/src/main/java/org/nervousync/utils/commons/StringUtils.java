@@ -73,7 +73,6 @@ import java.util.stream.Stream;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.2.0 $ $Date: Jan 13, 2010 15:53:41 $
  */
-@SuppressWarnings("unused")
 public final class StringUtils {
 	/**
 	 * <span class="en-US">Multilingual supported logger instance</span>
@@ -234,6 +233,7 @@ public final class StringUtils {
 	 * <span class="zh-CN">编码后的Base32字符串</span>
 	 */
 	public static String base32Encode(final byte[] bytes, @Nonnull final String alphabet, final boolean padding) {
+		Objects.requireNonNull(alphabet, "alphabet");
 		if (bytes == null) {
 			return Globals.DEFAULT_VALUE_STRING;
 		}
@@ -315,6 +315,7 @@ public final class StringUtils {
 	 * <span class="zh-CN">解码后的二进制字节数组</span>
 	 */
 	public static byte[] base32Decode(final String string, @Nonnull final String alphabet) {
+		Objects.requireNonNull(alphabet, "alphabet");
 		if (string == null || string.isEmpty()) {
 			return new byte[0];
 		}
@@ -528,7 +529,7 @@ public final class StringUtils {
 	 */
 	@Deprecated
 	public static boolean isMD5(final String string) {
-		return StringUtils.notBlank(string) && StringUtils.matches(string.toLowerCase(), RegexGlobals.MD5_VALUE);
+		return StringUtils.notBlank(string) && StringUtils.matches(string.toLowerCase(Locale.ROOT), RegexGlobals.MD5_VALUE);
 	}
 
 	/**
@@ -541,7 +542,7 @@ public final class StringUtils {
 	 * <span class="zh-CN">检查匹配返回<code>true</code>，不匹配返回<code>false</code></span>
 	 */
 	public static boolean isUUID(final String string) {
-		return StringUtils.notBlank(string) && StringUtils.matches(string.toLowerCase(), RegexGlobals.UUID);
+		return StringUtils.notBlank(string) && StringUtils.matches(string.toLowerCase(Locale.ROOT), RegexGlobals.UUID);
 	}
 
 	/**
@@ -1158,8 +1159,8 @@ public final class StringUtils {
 		if (str.length() < prefix.length()) {
 			return false;
 		}
-		String lcStr = str.substring(0, prefix.length()).toLowerCase();
-		String lcPrefix = prefix.toLowerCase();
+		String lcStr = str.substring(0, prefix.length()).toLowerCase(Locale.ROOT);
+		String lcPrefix = prefix.toLowerCase(Locale.ROOT);
 		return lcStr.equals(lcPrefix);
 	}
 
@@ -1186,8 +1187,8 @@ public final class StringUtils {
 			return false;
 		}
 
-		String lcStr = str.substring(str.length() - suffix.length()).toLowerCase();
-		String lcSuffix = suffix.toLowerCase();
+		String lcStr = str.substring(str.length() - suffix.length()).toLowerCase(Locale.ROOT);
+		String lcSuffix = suffix.toLowerCase(Locale.ROOT);
 		return lcStr.equals(lcSuffix);
 	}
 
@@ -1552,6 +1553,7 @@ public final class StringUtils {
 	}
 
 	private static Collection<String> arrayToList(@Nonnull final String[] pathArray) {
+		Objects.requireNonNull(pathArray, "pathArray");
 		List<String> pathElements = new LinkedList<>();
 		int tops = 0;
 		for (int i = pathArray.length - 1; i >= 0; i--) {
@@ -2418,7 +2420,7 @@ public final class StringUtils {
 	 * @return <span class="en-US">Check result. <code>true</code> for valid, <code>false</code> for invalid</span>
 	 * <span class="zh-CN">检查结果。<code>true</code>合法地址，<code>false</code>非法地址</span>
 	 */
-	public static boolean isIPv6Address(@Nonnull final String ipAddress) {
+	public static boolean isIPv6Address(final String ipAddress) {
 		return StringUtils.matches(ipAddress, RegexGlobals.IPV6_REGEX)
 				|| StringUtils.matches(ipAddress, RegexGlobals.IPV6_COMPRESS_REGEX);
 	}
@@ -2572,7 +2574,7 @@ public final class StringUtils {
 		}
 		switch (codeType) {
 			case CHN_ID_Code:
-				String cardCode = code.toUpperCase();
+				String cardCode = code.toUpperCase(Locale.ROOT);
 				if (StringUtils.matches(cardCode, RegexGlobals.CHN_ID_Card)) {
 					int validateCode = CHN_ID_CARD_CODE.indexOf(cardCode.charAt(17));
 					if (validateCode != -1) {
@@ -2585,7 +2587,7 @@ public final class StringUtils {
 				}
 				break;
 			case CHN_Social_Code:
-				String creditCode = code.toUpperCase();
+				String creditCode = code.toUpperCase(Locale.ROOT);
 				if (StringUtils.matches(creditCode, RegexGlobals.CHN_Social_Credit)) {
 					int validateCode = CHN_SOCIAL_CREDIT_CODE.indexOf(creditCode.charAt(17));
 					if (validateCode != -1) {

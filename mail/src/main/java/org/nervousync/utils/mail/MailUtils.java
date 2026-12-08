@@ -97,6 +97,7 @@ public final class MailUtils {
 	 * <span class="zh-CN">生成的电子邮件代理实例对象</span>
 	 */
 	public static MailClient client(@Nonnull final MailConfig mailConfig) {
+		Objects.requireNonNull(mailConfig, "mailConfig");
 		if (StringUtils.isEmpty(mailConfig.getUserName()) || StringUtils.isEmpty(mailConfig.getPassword())) {
 			return null;
 		}
@@ -200,7 +201,7 @@ public final class MailUtils {
 				smtpProperties(properties, serverConfig.isAuthLogin(), serverConfig.getSecureProtocol(), port);
 				break;
 			case IMAP:
-				imapProperties(properties, serverConfig.getHostName().toLowerCase().endsWith("gmail.com"),
+				imapProperties(properties, serverConfig.getHostName().toLowerCase(Locale.ROOT).endsWith("gmail.com"),
 						serverConfig.isAuthLogin(), serverConfig.getSecureProtocol(), port);
 				break;
 			case POP3:
@@ -227,6 +228,7 @@ public final class MailUtils {
 	 */
 	private static void smtpProperties(@Nonnull final Properties properties, final boolean authLogin,
 	                                   final SecureProtocol secureProtocol, final int hostPort) {
+		Objects.requireNonNull(properties, "properties").setProperty(MAIL_STORE_PROTOCOL, "smtp");
 		properties.setProperty(MAIL_STORE_PROTOCOL, "smtp");
 		properties.setProperty(MAIL_TRANSPORT_PROTOCOL, "smtp");
 		if (authLogin) {
@@ -265,6 +267,7 @@ public final class MailUtils {
 	 */
 	private static void pop3Properties(@Nonnull final Properties properties,
 	                                   final SecureProtocol secureProtocol, final int hostPort) {
+		Objects.requireNonNull(properties, "properties").setProperty(MAIL_STORE_PROTOCOL, "pop3");
 		properties.setProperty(MAIL_STORE_PROTOCOL, "pop3");
 		properties.setProperty(MAIL_TRANSPORT_PROTOCOL, "pop3");
 
@@ -305,6 +308,7 @@ public final class MailUtils {
 	 */
 	private static void imapProperties(@Nonnull final Properties properties, final boolean gmail,
 	                                   final boolean authLogin, final SecureProtocol secureProtocol, final int hostPort) {
+		Objects.requireNonNull(properties, "properties").setProperty(MAIL_STORE_PROTOCOL, gmail ? "gimap" : "imap");
 		properties.setProperty(MAIL_STORE_PROTOCOL, gmail ? "gimap" : "imap");
 		if (authLogin) {
 			if (gmail) {

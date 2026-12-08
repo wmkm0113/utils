@@ -31,6 +31,7 @@ import org.nervousync.utils.commons.FileUtils;
 import org.nervousync.utils.commons.ObjectUtils;
 import org.nervousync.utils.commons.StringUtils;
 
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -45,7 +46,6 @@ import java.util.Optional;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.0.0 $ $Date: Jul 31, 2022 16:27:18 $
  */
-@SuppressWarnings("unused")
 public final class MailConfigBuilder<P extends ParentBuilder> extends AbstractBuilder<P, MailConfig> {
 
 	/**
@@ -339,7 +339,7 @@ public final class MailConfigBuilder<P extends ParentBuilder> extends AbstractBu
 		 */
 		private ServerConfigBuilder(final P parentBuilder, @Nonnull final MailConfig.ServerConfig serverConfig) {
 			super(parentBuilder);
-			this.serverConfig = serverConfig;
+			this.serverConfig = Objects.requireNonNull(serverConfig, "serverConfig");
 		}
 
 		/**
@@ -376,6 +376,7 @@ public final class MailConfigBuilder<P extends ParentBuilder> extends AbstractBu
 		 * <span class="zh-CN">邮件服务器配置构建器实例对象</span>
 		 */
 		public ServerConfigBuilder<P> secureProtocol(@Nonnull final SecureProtocol secureProtocol) {
+			Objects.requireNonNull(secureProtocol, "secureProtocol");
 			if (ObjectUtils.nullSafeEquals(this.serverConfig.getSecureProtocol(), secureProtocol)) {
 				return this;
 			}

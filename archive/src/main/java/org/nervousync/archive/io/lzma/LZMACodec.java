@@ -38,15 +38,15 @@ import java.util.Arrays;
 final class LZMACodec {
 
 	/**
-	 * <h4 class="en-US">Prevent construction of the helper namespace.</h4>
-	 * <h4 class="zh-CN">禁止创建仅用于组织辅助功能的外层类实例。</h4>
+	 * <h3 class="en-US">Prevent construction of the helper namespace.</h3>
+	 * <h3 class="zh-CN">禁止创建仅用于组织辅助功能的外层类实例。</h3>
 	 */
 	private LZMACodec() {
 	}
 
 	/**
-	 * <h4 class="en-US">Allocate equiprobable binary models.</h4>
-	 * <h4 class="zh-CN">分配初始等概率的二进制模型。</h4>
+	 * <h3 class="en-US">Allocate equiprobable binary models.</h3>
+	 * <h3 class="zh-CN">分配初始等概率的二进制模型。</h3>
 	 *
 	 * @param size <span class="en-US">Number of model slots.</span>
 	 *             <span class="zh-CN">模型槽数量。</span>
@@ -60,8 +60,8 @@ final class LZMACodec {
 	}
 
 	/**
-	 * <h4 class="en-US">Apply the LZMA state transition after a literal.</h4>
-	 * <h4 class="zh-CN">应用输出字面量后的 LZMA 状态转移。</h4>
+	 * <h3 class="en-US">Apply the LZMA state transition after a literal.</h3>
+	 * <h3 class="zh-CN">应用输出字面量后的 LZMA 状态转移。</h3>
 	 *
 	 * @param state <span class="en-US">Previous state, in 0..11.</span>
 	 *              <span class="zh-CN">原状态，范围为 0..11。</span>
@@ -146,8 +146,8 @@ final class LZMACodec {
 		final int[] repLength = probabilities(2 + 16 * 16 + 256);
 
 		/**
-		 * <h4 class="en-US">Allocate literal contexts for lc + lp bits.</h4>
-		 * <h4 class="zh-CN">按 lc + lp 位分配字面量上下文。</h4>
+		 * <h3 class="en-US">Allocate literal contexts for lc + lp bits.</h3>
+		 * <h3 class="zh-CN">按 lc + lp 位分配字面量上下文。</h3>
 		 *
 		 * @param contextBits <span class="en-US">Sum of the validated lc and lp properties.</span>
 		 *                    <span class="zh-CN">已校验属性 lc 与 lp 之和。</span>
@@ -157,8 +157,8 @@ final class LZMACodec {
 		}
 
 		/**
-		 * <h4 class="en-US">Reset all adaptive probability models.</h4>
-		 * <h4 class="zh-CN">重置全部自适应概率模型。</h4>
+		 * <h3 class="en-US">Reset all adaptive probability models.</h3>
+		 * <h3 class="zh-CN">重置全部自适应概率模型。</h3>
 		 *
 		 * <p class="en-US">
 		 * Restore probabilities to 1024/2048 without reallocating model arrays.
@@ -178,8 +178,8 @@ final class LZMACodec {
 	}
 
 	/**
-	 * <h4 class="en-US">Read one required unsigned byte.</h4>
-	 * <h4 class="zh-CN">读取一个必需的无符号字节。</h4>
+	 * <h3 class="en-US">Read one required unsigned byte.</h3>
+	 * <h3 class="zh-CN">读取一个必需的无符号字节。</h3>
 	 *
 	 * @param input <span class="en-US">Delegate stream.</span>
 	 *              <span class="zh-CN">底层流。</span>
@@ -218,8 +218,8 @@ final class LZMACodec {
 		private long code;
 
 		/**
-		 * <h4 class="en-US">Read the zero initialization byte and four-byte code point.</h4>
-		 * <h4 class="zh-CN">读取初始化零字节与四字节初始码值。</h4>
+		 * <h3 class="en-US">Read the zero initialization byte and four-byte code point.</h3>
+		 * <h3 class="zh-CN">读取初始化零字节与四字节初始码值。</h3>
 		 *
 		 * @param input <span class="en-US">Stream positioned at raw LZMA range data.</span>
 		 *              <span class="zh-CN">位于原始 LZMA 区间数据起点的流。</span>
@@ -234,8 +234,8 @@ final class LZMACodec {
 		}
 
 		/**
-		 * <h4 class="en-US">Refill one byte when the range falls below 2^24.</h4>
-		 * <h4 class="zh-CN">区间小于 2^24 时补入一个字节。</h4>
+		 * <h3 class="en-US">Refill one byte when the range falls below 2^24.</h3>
+		 * <h3 class="zh-CN">区间小于 2^24 时补入一个字节。</h3>
 		 *
 		 * @throws IOException <span class="en-US">The delegate fails, encoded data is truncated or malformed.</span>
 		 *                     <span class="zh-CN">底层流失败，或编码数据截断、损坏。</span>
@@ -250,8 +250,8 @@ final class LZMACodec {
 		}
 
 		/**
-		 * <h4 class="en-US">Decode one modeled bit and adapt its probability.</h4>
-		 * <h4 class="zh-CN">解码一个建模位并更新对应概率。</h4>
+		 * <h3 class="en-US">Decode one modeled bit and adapt its probability.</h3>
+		 * <h3 class="zh-CN">解码一个建模位并更新对应概率。</h3>
 		 *
 		 * @param models <span class="en-US">Adaptive probability array; each value represents P(bit=0) on a 2048-point scale.</span>
 		 *               <span class="zh-CN">自适应概率数组，每项以 2048 为分母表示位为 0 的概率。</span>
@@ -281,8 +281,8 @@ final class LZMACodec {
 		}
 
 		/**
-		 * <h4 class="en-US">Decode a tree symbol in most-significant-bit order.</h4>
-		 * <h4 class="zh-CN">按最高有效位优先顺序解码树符号。</h4>
+		 * <h3 class="en-US">Decode a tree symbol in most-significant-bit order.</h3>
+		 * <h3 class="zh-CN">按最高有效位优先顺序解码树符号。</h3>
 		 *
 		 * @param models <span class="en-US">Adaptive probability array; each value represents P(bit=0) on a 2048-point scale.</span>
 		 *               <span class="zh-CN">自适应概率数组，每项以 2048 为分母表示位为 0 的概率。</span>
@@ -302,8 +302,8 @@ final class LZMACodec {
 		}
 
 		/**
-		 * <h4 class="en-US">Decode a tree symbol in least-significant-bit order.</h4>
-		 * <h4 class="zh-CN">按最低有效位优先顺序解码树符号。</h4>
+		 * <h3 class="en-US">Decode a tree symbol in least-significant-bit order.</h3>
+		 * <h3 class="zh-CN">按最低有效位优先顺序解码树符号。</h3>
 		 *
 		 * @param models <span class="en-US">Adaptive probability array; each value represents P(bit=0) on a 2048-point scale.</span>
 		 *               <span class="zh-CN">自适应概率数组，每项以 2048 为分母表示位为 0 的概率。</span>
@@ -327,8 +327,8 @@ final class LZMACodec {
 		}
 
 		/**
-		 * <h4 class="en-US">Decode equiprobable bits without adaptive models.</h4>
-		 * <h4 class="zh-CN">不使用自适应模型，解码等概率位。</h4>
+		 * <h3 class="en-US">Decode equiprobable bits without adaptive models.</h3>
+		 * <h3 class="zh-CN">不使用自适应模型，解码等概率位。</h3>
 		 *
 		 * @param bits <span class="en-US">Number of bits in the encoded symbol.</span>
 		 *             <span class="zh-CN">编码符号的位数。</span>
@@ -353,8 +353,8 @@ final class LZMACodec {
 		}
 
 		/**
-		 * <h4 class="en-US">Decode a match length using low, middle or high trees.</h4>
-		 * <h4 class="zh-CN">通过低、中、高段概率树解码匹配长度。</h4>
+		 * <h3 class="en-US">Decode a match length using low, middle or high trees.</h3>
+		 * <h3 class="zh-CN">通过低、中、高段概率树解码匹配长度。</h3>
 		 *
 		 * @param models        <span class="en-US">Adaptive probability array; each value represents P(bit=0) on a 2048-point scale.</span>
 		 *                      <span class="zh-CN">自适应概率数组，每项以 2048 为分母表示位为 0 的概率。</span>
@@ -372,8 +372,8 @@ final class LZMACodec {
 		}
 
 		/**
-		 * <h4 class="en-US">Inspect the final range-code condition without consuming input.</h4>
-		 * <h4 class="zh-CN">不读取输入，检查最终区间码条件。</h4>
+		 * <h3 class="en-US">Inspect the final range-code condition without consuming input.</h3>
+		 * <h3 class="zh-CN">不读取输入，检查最终区间码条件。</h3>
 		 *
 		 * @return <span class="en-US">Whether code is zero; the caller must also validate size and/or EOS.</span>
 		 * <span class="zh-CN">码值是否为零；调用方还必须校验大小和/或 EOS。</span>
@@ -415,8 +415,8 @@ final class LZMACodec {
 		private long cacheSize = 1;
 
 		/**
-		 * <h4 class="en-US">Bind an output delegate without writing framing bytes.</h4>
-		 * <h4 class="zh-CN">绑定输出流，不写入格式封装字节。</h4>
+		 * <h3 class="en-US">Bind an output delegate without writing framing bytes.</h3>
+		 * <h3 class="zh-CN">绑定输出流，不写入格式封装字节。</h3>
 		 *
 		 * @param output <span class="en-US">Destination for raw range-coded data.</span>
 		 *               <span class="zh-CN">原始区间编码数据的目标流。</span>
@@ -426,8 +426,8 @@ final class LZMACodec {
 		}
 
 		/**
-		 * <h4 class="en-US">Shift out one lower-bound byte while resolving deferred carry.</h4>
-		 * <h4 class="zh-CN">移出下界的一个字节，同时处理延迟进位。</h4>
+		 * <h3 class="en-US">Shift out one lower-bound byte while resolving deferred carry.</h3>
+		 * <h3 class="zh-CN">移出下界的一个字节，同时处理延迟进位。</h3>
 		 *
 		 * <p class="en-US">The low 32 bits remain in the interval; the high part carries into the cached byte. A run of FF bytes is emitted only once its carry can no longer change.</p>
 		 * <p class="zh-CN">低 32 位保留区间信息，高位进位传递到缓存字节。连续 FF 字节要等进位不再变化时才能输出。</p>
@@ -453,8 +453,8 @@ final class LZMACodec {
 		}
 
 		/**
-		 * <h4 class="en-US">Encode one modeled bit and adapt its probability.</h4>
-		 * <h4 class="zh-CN">编码一个建模位并更新对应概率。</h4>
+		 * <h3 class="en-US">Encode one modeled bit and adapt its probability.</h3>
+		 * <h3 class="zh-CN">编码一个建模位并更新对应概率。</h3>
 		 *
 		 * @param models <span class="en-US">Adaptive probability array; each value represents P(bit=0) on a 2048-point scale.</span>
 		 *               <span class="zh-CN">自适应概率数组，每项以 2048 为分母表示位为 0 的概率。</span>
@@ -483,8 +483,8 @@ final class LZMACodec {
 		}
 
 		/**
-		 * <h4 class="en-US">Encode a tree symbol from its highest bit.</h4>
-		 * <h4 class="zh-CN">从最高位开始编码树符号。</h4>
+		 * <h3 class="en-US">Encode a tree symbol from its highest bit.</h3>
+		 * <h3 class="zh-CN">从最高位开始编码树符号。</h3>
 		 *
 		 * @param models <span class="en-US">Adaptive probability array; each value represents P(bit=0) on a 2048-point scale.</span>
 		 *               <span class="zh-CN">自适应概率数组，每项以 2048 为分母表示位为 0 的概率。</span>
@@ -507,8 +507,8 @@ final class LZMACodec {
 		}
 
 		/**
-		 * <h4 class="en-US">Encode a tree symbol from its lowest bit.</h4>
-		 * <h4 class="zh-CN">从最低位开始编码树符号。</h4>
+		 * <h3 class="en-US">Encode a tree symbol from its lowest bit.</h3>
+		 * <h3 class="zh-CN">从最低位开始编码树符号。</h3>
 		 *
 		 * @param models <span class="en-US">Adaptive probability array; each value represents P(bit=0) on a 2048-point scale.</span>
 		 *               <span class="zh-CN">自适应概率数组，每项以 2048 为分母表示位为 0 的概率。</span>
@@ -531,8 +531,8 @@ final class LZMACodec {
 		}
 
 		/**
-		 * <h4 class="en-US">Encode equiprobable bits without adapting models.</h4>
-		 * <h4 class="zh-CN">不调整概率模型，编码等概率位。</h4>
+		 * <h3 class="en-US">Encode equiprobable bits without adapting models.</h3>
+		 * <h3 class="zh-CN">不调整概率模型，编码等概率位。</h3>
 		 *
 		 * @param bits  <span class="en-US">Number of bits in the encoded symbol.</span>
 		 *              <span class="zh-CN">编码符号的位数。</span>
@@ -553,8 +553,8 @@ final class LZMACodec {
 		}
 
 		/**
-		 * <h4 class="en-US">Encode a match length through its selected length tree.</h4>
-		 * <h4 class="zh-CN">选择对应长度树并编码匹配长度。</h4>
+		 * <h3 class="en-US">Encode a match length through its selected length tree.</h3>
+		 * <h3 class="zh-CN">选择对应长度树并编码匹配长度。</h3>
 		 *
 		 * @param models        <span class="en-US">Adaptive probability array; each value represents P(bit=0) on a 2048-point scale.</span>
 		 *                      <span class="zh-CN">自适应概率数组，每项以 2048 为分母表示位为 0 的概率。</span>
@@ -583,8 +583,8 @@ final class LZMACodec {
 		}
 
 		/**
-		 * <h4 class="en-US">Perform five final lower-bound shifts to terminate range data.</h4>
-		 * <h4 class="zh-CN">执行五次最终下界移位，结束区间数据。</h4>
+		 * <h3 class="en-US">Perform five final lower-bound shifts to terminate range data.</h3>
+		 * <h3 class="zh-CN">执行五次最终下界移位，结束区间数据。</h3>
 		 *
 		 * <p class="en-US">This method neither emits a LZMA EOS symbol nor flushes or closes the delegate. The stream layer supplies the EOS policy and lifecycle.</p>
 		 * <p class="zh-CN">本方法不编码 LZMA EOS 符号，也不刷新或关闭底层流。EOS 策略与生命周期由流层管理。</p>

@@ -24,6 +24,10 @@ import org.nervousync.enumerations.net.IPType;
 import org.nervousync.utils.commons.StringUtils;
 
 import java.math.BigInteger;
+import java.util.LinkedList;
+import java.util.Locale;
+import java.util.Objects;
+import java.util.Queue;
 
 /**
  * <h2 class="en-US">IP Address Utilities</h2>
@@ -48,7 +52,6 @@ import java.math.BigInteger;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.2.0 $ $Date: Aug 15, 2022 16:23:13 $
  */
-@SuppressWarnings("unused")
 public final class IPUtils {
 	/**
 	 * <span class="en-US">Split character for IPv4 address</span>
@@ -84,7 +87,8 @@ public final class IPUtils {
 	 * @return <span class="en-US">Calculate result of IPRange instance</span>
 	 * <span class="zh-CN">根据计算结果生成的IPRange对象</span>
 	 */
-	public static IPRange calcRange(@Nonnull final String ipAddress, final int cidr) {
+	@Nonnull
+	public static IPRange calcRange(final String ipAddress, final int cidr) {
 		IPRange ipRange = new IPRange();
 		if (StringUtils.matches(ipAddress, RegexGlobals.IPV4_REGEX)) {
 			ipRange.setIpType(IPType.IPv4);
@@ -107,24 +111,39 @@ public final class IPUtils {
 
 	/**
 	 * <h3 class="en-US">Convert netmask string to CIDR value</h3>
-	 * <h3 class="zh-CN">转换子网掩码字符串为CIDR值</h3>
+	 * <h3 class="zh-CN">转换子网掩码字符串为 CIDR 值</h3>
 	 *
 	 * @param netmask <span class="en-US">IP address</span>
 	 *                <span class="zh-CN">IP地址</span>
 	 * @return <span class="en-US">CIDR value</span>
 	 * <span class="zh-CN">CIDR值</span>
 	 */
-	public static int netmaskToCIDR(@Nonnull final String netmask) {
+	public static int netmaskToCIDR(final String netmask) {
 		int result = 0;
-		String[] splitItems = StringUtils.tokenizeToStringArray(netmask, SPLIT_CHARACTER_IPV4);
-
-		for (String splitItem : splitItems) {
-			int number = Integer.parseInt(splitItem);
-			while (number > 0) {
-				if ((number % 2) == 1) {
-					result++;
+		if (StringUtils.matches(netmask, RegexGlobals.IPV4_REGEX)) {
+			String[] splitItems = StringUtils.tokenizeToStringArray(netmask, SPLIT_CHARACTER_IPV4);
+			for (String splitItem : splitItems) {
+				int number = Integer.parseInt(splitItem);
+				while (number > 0) {
+					if ((number % 2) == 1) {
+						result++;
+					}
+					number /= 2;
 				}
-				number /= 2;
+			}
+		} else if (StringUtils.matches(netmask, RegexGlobals.IPV6_NETMASK_REGEX)
+				|| StringUtils.matches(netmask, RegexGlobals.IPV6_COMPRESS_NETMASK_REGEX)) {
+			String[] splitItems = StringUtils.tokenizeToStringArray(netmask, SPLIT_CHARACTER_IPV6);
+			for (String splitItem : splitItems) {
+				String string = Integer.toString(Integer.valueOf(splitItem, 16), 2);
+				if (string.length() != 16) {
+					continue;
+				}
+				for (int i = 0 ; i < string.length() ; i++) {
+					if (string.charAt(i) == '1') {
+						result++;
+					}
+				}
 			}
 		}
 		return result;
@@ -151,6 +170,25 @@ public final class IPUtils {
 					calcCIDR = 0;
 				}
 				index++;
+			}
+			return stringBuilder.substring(1);
+		} else if (calcCIDR > 32 && calcCIDR <= 128) {
+			Queue<String> groups = new LinkedList<>();
+			for (int i = 0 ; i < calcCIDR / 16 ; i++) {
+				groups.offer("1".repeat(16));
+			}
+			if (calcCIDR % 16 != 0) {
+				groups.offer("1".repeat(calcCIDR % 16) + "0".repeat(16 - (calcCIDR % 16)));
+			}
+			StringBuilder stringBuilder = new StringBuilder();
+			boolean full = groups.size() == 8;
+			String item = groups.poll();
+			while (item != null) {
+				stringBuilder.append(SPLIT_CHARACTER_IPV6).append(Integer.toString(Integer.parseInt(item, 2), 16));
+				item = groups.poll();
+			}
+			if (!full) {
+				stringBuilder.append(SPLIT_CHARACTER_IPV6).append(SPLIT_CHARACTER_IPV6);
 			}
 			return stringBuilder.substring(1);
 		}
@@ -242,7 +280,7 @@ public final class IPUtils {
 				index++;
 			}
 
-			return stringBuilder.toString().toUpperCase();
+			return stringBuilder.toString().toUpperCase(Locale.ROOT);
 		}
 		return null;
 	}
@@ -478,7 +516,7 @@ public final class IPUtils {
 	 * <span class="zh-CN">展开后的IPv6地址字符串</span>
 	 */
 	public static String expandIgnore(@Nonnull final String ipv6Address) {
-		String resultAddress = ipv6Address;
+		String resultAddress = Objects.requireNonNull(ipv6Address, "ipv6Address");
 		if (resultAddress.contains("::")) {
 			int count = StringUtils.countOccurrencesOf(resultAddress, SPLIT_CHARACTER_IPV6);
 			resultAddress = StringUtils.replace(resultAddress, SPLIT_COMBO_CHARACTER_IPV6,
@@ -542,6 +580,8 @@ public final class IPUtils {
 	 * <span class="zh-CN">终止的IPv4地址字符串</span>
 	 */
 	private static String endIPv4(@Nonnull final String beginIP, @Nonnull final String netmask) {
+		Objects.requireNonNull(beginIP);
+		Objects.requireNonNull(netmask);
 		String[] addressItems = StringUtils.tokenizeToStringArray(beginIP, SPLIT_CHARACTER_IPV4);
 		String[] maskItems = StringUtils.tokenizeToStringArray(netmask, SPLIT_CHARACTER_IPV4);
 		StringBuilder stringBuilder = new StringBuilder();
@@ -607,7 +647,9 @@ public final class IPUtils {
 	 * @return <span class="en-US">Binary address string</span>
 	 * <span class="zh-CN">二进制地址字符串</span>
 	 */
+	@Nonnull
 	private static String hexToBin(@Nonnull final String hexAddress) {
+		Objects.requireNonNull(hexAddress);
 		StringBuilder binBuilder = new StringBuilder();
 		int index = 0;
 		while (index < hexAddress.length()) {
@@ -632,6 +674,7 @@ public final class IPUtils {
 	 * <span class="zh-CN">16进制地址字符串</span>
 	 */
 	private static String binToHex(@Nonnull final String binAddress) {
+		Objects.requireNonNull(binAddress);
 		StringBuilder binBuilder = new StringBuilder();
 		int index = 0;
 		while (index < binAddress.length()) {
@@ -639,7 +682,7 @@ public final class IPUtils {
 				binBuilder.append(SPLIT_CHARACTER_IPV6);
 			}
 			int binInt = Integer.parseInt(binAddress.substring(index, index + 4), 2);
-			binBuilder.append(Integer.toString(binInt, 16).toUpperCase());
+			binBuilder.append(Integer.toString(binInt, 16).toUpperCase(Locale.ROOT));
 			index += 4;
 		}
 		return binBuilder.substring(1);

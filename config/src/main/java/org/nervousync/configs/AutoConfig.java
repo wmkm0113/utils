@@ -22,6 +22,7 @@ import org.nervousync.annotations.configs.Configuration;
 import org.nervousync.utils.commons.ReflectionUtils;
 
 import java.lang.reflect.Field;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -33,6 +34,10 @@ import java.util.Optional;
  */
 public abstract class AutoConfig {
 
+	/**
+	 * <h3 class="en-US">Constructor method for the abstract class of configured file automatically loading</h3>
+	 * <h3 class="zh-CN">配置文件自动加载的抽象类的构造方法</h3>
+	 */
 	protected AutoConfig() {
 		Optional.ofNullable(ConfigureManager.getInstance())
 				.ifPresent(configureManager ->
@@ -42,7 +47,18 @@ public abstract class AutoConfig {
 								.forEach(field -> this.readConfig(configureManager, field)));
 	}
 
+	/**
+	 * <h3 class="en-US">Read configure information</h3>
+	 * <h3 class="zh-CN">读取配置信息</h3>
+	 *
+	 * @param configureManager <span class="en-US">Configure information manager</span>
+	 *                         <span class="zh-CN">配置信息管理器</span>
+	 * @param field            <span class="en-US">Field instance of the configure information</span>
+	 *                         <span class="zh-CN">配置信息属性对象</span>
+	 */
 	private void readConfig(@Nonnull final ConfigureManager configureManager, @Nonnull final Field field) {
+		Objects.requireNonNull(configureManager, "configureManager");
+		Objects.requireNonNull(field, "field");
 		Optional.ofNullable(field.getAnnotation(Configuration.class))
 				.map(Configuration::value)
 				.flatMap(suffix -> configureManager.readConfigure(field.getType(), suffix))

@@ -17,6 +17,7 @@
 
 package org.nervousync.security.crypto;
 
+import jakarta.annotation.Nonnull;
 import org.nervousync.beans.security.CipherConfig;
 import org.nervousync.beans.security.CipherKey;
 import org.nervousync.beans.security.CipherParameters;
@@ -24,6 +25,7 @@ import org.nervousync.enumerations.crypto.CryptoMode;
 import org.nervousync.security.CryptoAdaptor;
 
 import javax.crypto.Cipher;
+import java.util.Objects;
 
 /**
  * <h2 class="en-US">Abstract class of the crypto adapter</h2>
@@ -75,11 +77,11 @@ public abstract class CryptoAdaptorImpl extends CryptoAdaptor {
 	 * @param parameters   <span class="en-US">Crypto parameters</span>
 	 *                     <span class="zh-CN">加密解密参数</span>
 	 */
-	public final void config(final CipherConfig cipherConfig, final CryptoMode cryptoMode,
-	                         final CipherKey cipherKey, final CipherParameters parameters) {
-		this.cipherConfig = cipherConfig;
-		this.cryptoMode = cryptoMode;
-		this.cipherKey = cipherKey;
+	public final void config(@Nonnull final CipherConfig cipherConfig, @Nonnull final CryptoMode cryptoMode,
+	                         @Nonnull final CipherKey cipherKey, final CipherParameters parameters) {
+		this.cipherConfig = Objects.requireNonNull(cipherConfig, "cipherConfig");
+		this.cryptoMode = Objects.requireNonNull(cryptoMode, "cryptoMode");
+		this.cipherKey = Objects.requireNonNull(cipherKey, "cipherKey");
 		this.parameters = parameters;
 		this.reset();
 	}

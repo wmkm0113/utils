@@ -22,6 +22,7 @@ import org.nervousync.beans.i18n.BundleMessage;
 import org.nervousync.beans.i18n.BundleResource;
 import org.nervousync.commons.Globals;
 import org.nervousync.utils.i18n.LocaleUtils;
+import org.nervousync.utils.logger.LoggerUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -82,8 +83,9 @@ public final class MessageResource {
 	 *                       <span class="zh-CN">国际化资源数据</span>
 	 */
 	public void updateResource(@Nonnull final BundleResource bundleResource) {
+		Objects.requireNonNull(bundleResource, "bundleResource");
 		bundleResource.getErrorCodes().forEach((key, value) -> {
-			long errorCode = LocaleUtils.parseErrorCode(key);
+			long errorCode = LoggerUtils.parseErrorCode(key);
 			if (errorCode != Globals.DEFAULT_VALUE_LONG) {
 				this.codeKeysMap.put(errorCode, value);
 			}

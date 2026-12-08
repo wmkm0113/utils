@@ -24,10 +24,7 @@ import org.nervousync.utils.properties.PropertiesUtils;
 import java.io.*;
 import java.net.URL;
 import java.nio.charset.Charset;
-import java.util.Base64;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Properties;
+import java.util.*;
 
 /**
  * <h2 class="en-US">Data convert utilities</h2>
@@ -52,7 +49,6 @@ import java.util.Properties;
  * @author Steven Wee	<a href="mailto:wmkm0113@gmail.com">wmkm0113@gmail.com</a>
  * @version $Revision: 1.2.0 $ $Date: Jan 12, 2010 15:12:05 $
  */
-@SuppressWarnings("unused")
 public final class ConvertUtils {
 	/**
 	 * <span class="en-US">Multilingual supported logger instance</span>
@@ -273,10 +269,11 @@ public final class ConvertUtils {
 	 * @return <span class="en-US">Converted object instance</span>
 	 * <span class="zh-CN">转换后的实例对象</span>
 	 */
-	public static Object toObject(final InputStream inputStream, final String filter, boolean decode) {
-		if (inputStream == null || StringUtils.isEmpty(filter)) {
+	public static Object toObject(@Nonnull final InputStream inputStream, final String filter, boolean decode) {
+		if (StringUtils.isEmpty(filter)) {
 			return null;
 		}
+		Objects.requireNonNull(inputStream, "inputStream");
 		String filterRules = filter;
 		if (!filterRules.endsWith(";!*")) {
 			filterRules += ";!*";
@@ -418,7 +415,7 @@ public final class ConvertUtils {
 
 		@Override
 		public int read(@Nonnull final byte[] bytes, final int off, final int len) throws IOException {
-			int read = super.read(bytes, off, len);
+			int read = super.read(Objects.requireNonNull(bytes, "bytes"), off, len);
 			if (read > 0) {
 				this.checkLimit(read);
 			}

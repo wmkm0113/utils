@@ -39,6 +39,7 @@ public final class BoundedInputStream extends FilterInputStream {
 	 * <span class="zh-CN">剩余可读长度</span>
 	 */
 	private long remaining;
+	private final boolean closeOnClose;
 
 	/**
 	 * <h3 class="en-US">Constructor method for the bounded input stream</h3>
@@ -50,11 +51,25 @@ public final class BoundedInputStream extends FilterInputStream {
 	 *                    <span class="zh-CN">可读长度</span>
 	 */
 	public BoundedInputStream(final InputStream inputStream, final long length) {
+		this(inputStream, length, false);
+	}
+
+	/**
+	 * <h3 class="en-US">Constructor method for the bounded input stream</h3>
+	 * <h3 class="zh-CN">带有边界保护输入流的构造方法</h3>
+	 *
+	 * @param inputStream <span class="en-US">Original input stream</span>
+	 *                    <span class="zh-CN">原始输入流</span>
+	 * @param length      <span class="en-US">Limit read length</span>
+	 *                    <span class="zh-CN">可读长度</span>
+	 */
+	public BoundedInputStream(final InputStream inputStream, final long length, final boolean closeOnClose) {
 		super(inputStream);
 		if (length < 0L) {
 			throw new IllegalArgumentException("length must be non-negative");
 		}
 		this.remaining = length;
+		this.closeOnClose = closeOnClose;
 	}
 
 	/**
@@ -112,6 +127,9 @@ public final class BoundedInputStream extends FilterInputStream {
 	}
 
 	@Override
-	public void close() {
+	public void close() throws IOException {
+		if (this.closeOnClose) {
+			this.in.close();
+		}
 	}
 }

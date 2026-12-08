@@ -19,29 +19,32 @@ package org.nervousync.archive;
 
 import jakarta.annotation.Nonnull;
 import org.nervousync.archive.adaptor.ArchiveAdaptor;
-import org.nervousync.archive.commons.ZipGlobals;
-import org.nervousync.archive.core.DataFile;
+import org.nervousync.archive.core.CommitListener;
 import org.nervousync.archive.core.ResourceReader;
 import org.nervousync.archive.core.ResourceWriter;
 import org.nervousync.archive.enumerations.CompressionFraming;
 import org.nervousync.archive.enumerations.ContainerFormat;
-import org.nervousync.archive.enumerations.OpenMode;
 import org.nervousync.archive.enumerations.OverrideMode;
 import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.archive.options.ArchiveOptions;
 import org.nervousync.archive.options.ExtractOptions;
 import org.nervousync.archive.tar.TarAdaptor;
+import org.nervousync.archive.tar.TarOptions;
+import org.nervousync.archive.tar.io.TarArchiveInputStream;
 import org.nervousync.archive.zip.ZipAdaptor;
 import org.nervousync.archive.zip.ZipOptions;
-import org.nervousync.commons.Globals;
-import org.nervousync.utils.commons.FileUtils;
-import org.nervousync.utils.commons.StringUtils;
+import org.nervousync.archive.zip.io.ZipArchiveInputStream;
+import org.nervousync.enumerations.archive.OpenMode;
 
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -59,16 +62,6 @@ public final class ArchiveFile implements AutoCloseable {
 	 */
 	private final ArchiveAdaptor adaptor;
 	/**
-	 * <span class="en-US">Archive descriptor</span>
-	 * <span class="zh-CN">归档描述器</span>
-	 */
-	private final ArchiveDescriptor descriptor;
-	/**
-	 * <span class="en-US">Archive options</span>
-	 * <span class="zh-CN">归档选项</span>
-	 */
-	private final ArchiveOptions options;
-	/**
 	 * <span class="en-US">Rollback requested flag</span>
 	 * <span class="zh-CN">请求回滚标记</span>
 	 */
@@ -78,6 +71,11 @@ public final class ArchiveFile implements AutoCloseable {
 	 * <span class="zh-CN">关闭标记</span>
 	 */
 	private boolean closed = false;
+	/**
+	 * <span class="en-US">Whether an archive commit is in progress</span>
+	 * <span class="zh-CN">正在执行归档提交</span>
+	 */
+	private boolean committing;
 
 	/**
 	 * <h3 class="en-US">Private constructor method for the archive file</h3>
@@ -85,15 +83,9 @@ public final class ArchiveFile implements AutoCloseable {
 	 *
 	 * @param adaptor    <span class="en-US">Archive adaptor</span>
 	 *                   <span class="zh-CN">归档适配器</span>
-	 * @param descriptor <span class="en-US">Archive descriptor</span>
-	 *                   <span class="zh-CN">归档描述器</span>
-	 * @param options    <span class="en-US">Archive options</span>
-	 *                   <span class="zh-CN">归档选项</span>
 	 */
-	private ArchiveFile(final ArchiveAdaptor adaptor, final ArchiveDescriptor descriptor, final ArchiveOptions options) {
-		this.adaptor = adaptor;
-		this.descriptor = descriptor;
-		this.options = options;
+	private ArchiveFile(@Nonnull final ArchiveAdaptor adaptor) {
+		this.adaptor = Objects.requireNonNull(adaptor);
 	}
 
 	/**
@@ -109,6 +101,7 @@ public final class ArchiveFile implements AutoCloseable {
 	 * @throws IOException <span class="en-US">If an error occurs when open archive file</span>
 	 *                     <span class="zh-CN">打开归档文件出错</span>
 	 */
+	@Nonnull
 	public static ArchiveFile zipFile(final DataFile dataFile, final ZipOptions zipOptions)
 			throws IOException {
 		return zipFile(dataFile, ArchiveOptions.newBuilder().build(), zipOptions);
@@ -129,36 +122,95 @@ public final class ArchiveFile implements AutoCloseable {
 	 * @throws IOException <span class="en-US">If an error occurs when open archive file</span>
 	 *                     <span class="zh-CN">打开归档文件出错</span>
 	 */
+	@Nonnull
 	public static ArchiveFile zipFile(final DataFile dataFile, final ArchiveOptions options, final ZipOptions zipOptions)
 			throws IOException {
-		return new ArchiveFile(new ZipAdaptor(dataFile, options, zipOptions),
-				new ArchiveDescriptor(ContainerFormat.ZIP, null), options);
+		return new ArchiveFile(new ZipAdaptor(dataFile, options, zipOptions));
+	}
+
+	/**
+	 * <h3 class="en-US">Open a forward-only ZIP entry reader</h3>
+	 *
+	 * <p class="en-US">The reader takes ownership of the source. Call getNextEntry() before reading each entry.</p>
+	 *
+	 * <h3 class="zh-CN">打开顺序读取 ZIP 条目的输入流</h3>
+	 *
+	 * <p class="zh-CN">读取器接管输入流。读取每个条目的正文前应调用 getNextEntry()。</p>
+	 *
+	 * @param source <span class="en-US">ZIP source, closed when the reader is closed</span>
+	 *               <span class="zh-CN">ZIP 输入流，随读取器一同关闭</span>
+	 * @return <span class="en-US">Reader positioned before the first ZIP entry</span>
+	 *         <span class="zh-CN">位于首个 ZIP 条目前的顺序读取器</span>
+	 */
+	@Nonnull
+	public static ZipArchiveInputStream zipStream(final InputStream source) {
+		return zipStream(source, ArchiveOptions.newBuilder().build());
+	}
+
+	/**
+	 * <h3 class="en-US">Open a forward-only ZIP entry reader</h3>
+	 *
+	 * <p class="en-US">The reader takes ownership of the source. Call getNextEntry() before reading each entry.</p>
+	 *
+	 * <h3 class="zh-CN">打开顺序读取 ZIP 条目的输入流</h3>
+	 *
+	 * <p class="zh-CN">读取器接管输入流。读取每个条目的正文前应调用 getNextEntry()。</p>
+	 *
+	 * @param source <span class="en-US">ZIP source, closed when the reader is closed</span>
+	 *               <span class="zh-CN">ZIP 输入流，随读取器一同关闭</span>
+	 * @param options <span class="en-US">Options controlling this operation</span>
+	 *                <span class="zh-CN">操作使用的配置</span>
+	 * @return <span class="en-US">Reader positioned before the first ZIP entry</span>
+	 *         <span class="zh-CN">位于首个 ZIP 条目前的顺序读取器</span>
+	 */
+	@Nonnull
+	public static ZipArchiveInputStream zipStream(final InputStream source, final ArchiveOptions options) {
+		return new ZipArchiveInputStream(source, options);
+	}
+
+	/** Opens a forward-only reader on an uncompressed TAR byte stream. */
+	@Nonnull
+	public static TarArchiveInputStream tarStream(final InputStream source) {
+		return tarStream(source, ArchiveOptions.newBuilder().build());
+	}
+
+	/** Opens a TAR entry reader with the supplied charset, limits and strictness. */
+	@Nonnull
+	public static TarArchiveInputStream tarStream(final InputStream source, final ArchiveOptions options) {
+		return new TarArchiveInputStream(source, options);
 	}
 
 	/**
 	 * <h3 class="en-US">Static method for initialize Tar archive file</h3>
 	 * <h3 class="zh-CN">静态方法用于初始化 Tar 文件</h3>
 	 *
-	 * @param filePath <span class="en-US">Current zip file path</span>
-	 *                 <span class="zh-CN">当前压缩文件路径</span>
-	 * @param openMode <span class="en-US">Enumeration value of the open mode</span>
-	 *                 <span class="zh-CN">打开模式枚举值</span>
-	 * @param framing  <span class="en-US">Enumeration value of the compression framing</span>
-	 *                 <span class="zh-CN">压缩架构枚举值</span>
-	 * @param options  <span class="en-US">Archive options</span>
-	 *                 <span class="zh-CN">归档选项</span>
-	 * @return <span class="en-US">Archive file instance object</span>
-	 * <span class="zh-CN">归档文件实例对象</span>
+	 * @param dataFile   <span class="en-US">Archive file, a volume for reading, or the destination for creation.</span>
+	 *                   <span class="zh-CN">归档文件、用于读取的卷文件或新建目标。</span>
+	 * @param options    <span class="en-US">Indexing, extraction and resource-limit settings.</span>
+	 *                   <span class="zh-CN">归档索引、解压和资源限制选项。</span>
+	 * @param tarOptions <span class="en-US">TAR layout, volume discovery or creation settings, and member compression.</span>
+	 *                   <span class="zh-CN">TAR 布局、分卷发现或创建配置，以及条目正文压缩选项。</span>
+	 * @param framing    <span class="en-US">Archive compression: RAW, GZIP, BZIP2_STREAM or XZ. With splitFirst enabled it applies to each volume.</span>
+	 *                   <span class="zh-CN">归档压缩格式，可选 RAW、GZIP、BZIP2_STREAM 或 XZ。启用 splitFirst 时逐卷应用。</span>
+	 * @return <span class="en-US">The opened TAR archive.</span>
+	 * <span class="zh-CN">已打开的 TAR 归档。</span>
+	 * @throws IllegalArgumentException <span class="en-US">If the archive framing is unsupported.</span>
+	 *                                  <span class="zh-CN">归档压缩格式不受支持时抛出。</span>
+	 * @throws IOException              <span class="en-US">If opening the data file, discovering volumes or indexing the archive fails.</span>
+	 *                                  <span class="zh-CN">打开数据文件、发现卷或建立索引失败时抛出。</span>
 	 */
-	public static ArchiveFile tarFile(final String filePath, final OpenMode openMode,
-	                                  final CompressionFraming framing, final ArchiveOptions options) {
+	@Nonnull
+	public static ArchiveFile tarFile(final DataFile dataFile, final ArchiveOptions options,
+	                                  final TarOptions tarOptions, @Nonnull final CompressionFraming framing)
+			throws IOException {
 		ArchiveDescriptor descriptor = switch (framing) {
 			case GZIP -> new ArchiveDescriptor(ContainerFormat.TAR, CompressionDescriptor.TAR_GZ);
 			case BZIP2_STREAM -> new ArchiveDescriptor(ContainerFormat.TAR, CompressionDescriptor.TAR_BZ2);
 			case XZ -> new ArchiveDescriptor(ContainerFormat.TAR, CompressionDescriptor.TAR_XZ);
+			case RAW -> new ArchiveDescriptor(ContainerFormat.TAR, CompressionDescriptor.TAR);
 			default -> throw new IllegalArgumentException("Unknown framing: " + framing);
 		};
-		return new ArchiveFile(new TarAdaptor(filePath, openMode), descriptor, options);
+		return new ArchiveFile(new TarAdaptor(dataFile, options, tarOptions, descriptor));
 	}
 
 	/**
@@ -170,8 +222,21 @@ public final class ArchiveFile implements AutoCloseable {
 	 * @return <span class="en-US">Archive entry</span>
 	 * <span class="zh-CN">归档条目</span>
 	 */
+	@Nonnull
 	public Optional<ArchiveEntry> entry(final String entryPath) {
 		return this.adaptor.entry(entryPath);
+	}
+
+	/**
+	 * <h3 class="en-US">List the indexed ZIP or TAR member paths in archive order.</h3>
+	 * <h3 class="zh-CN">按归档顺序列出已建立索引的 ZIP 或 TAR 条目路径。</h3>
+	 *
+	 * @return <span class="en-US">An independent list including explicit directories and repeated paths.</span>
+	 * <span class="zh-CN">独立的路径列表，包含显式目录并保留重复路径。</span>
+	 */
+	@Nonnull
+	public List<String> entryList() {
+		return this.adaptor.entryList();
 	}
 
 	/**
@@ -213,16 +278,8 @@ public final class ArchiveFile implements AutoCloseable {
 	 *                     <span class="zh-CN">执行中出错</span>
 	 */
 	public ArchiveFile addDirectory(final String rootPath, final String folderPath) throws IOException {
-		for (String filePath : FileUtils.listFiles(folderPath)) {
-			String itemPath = filePath.substring(folderPath.length());
-			if (itemPath.startsWith(Globals.DEFAULT_PAGE_SEPARATOR)) {
-				itemPath = itemPath.substring(1);
-			}
-			String entryPath = StringUtils.isEmpty(rootPath)
-					? itemPath
-					: rootPath + ZipGlobals.DEFAULT_ZIP_PAGE_SEPARATOR + itemPath;
-			this.addFile(entryPath, filePath, Globals.DEFAULT_VALUE_STRING);
-		}
+		this.ensureWritable();
+		this.adaptor.addDirectory(rootPath, folderPath);
 		return this;
 	}
 
@@ -290,6 +347,23 @@ public final class ArchiveFile implements AutoCloseable {
 	}
 
 	/**
+	 * <h3 class="en-US">Stage a rename of an indexed ZIP or TAR file or directory tree in an EDIT session.</h3>
+	 * <h3 class="zh-CN">在 EDIT 会话中暂存已索引的 ZIP 或 TAR 文件或目录树重命名。</h3>
+	 *
+	 * @param sourcePath <span class="en-US">Current indexed path.</span>
+	 *                   <span class="zh-CN">当前索引路径。</span>
+	 * @param targetPath <span class="en-US">New archive path.</span>
+	 *                   <span class="zh-CN">新的归档内路径。</span>
+	 * @throws IOException <span class="en-US">If the format, entry type, or pending changes prevent renaming.</span>
+	 *                     <span class="zh-CN">归档格式、条目类型或待提交修改阻止重命名时抛出。</span>
+	 */
+	public ArchiveFile renameEntry(final String sourcePath, final String targetPath) throws IOException {
+		this.ensureWritable();
+		this.adaptor.renameEntry(sourcePath, targetPath);
+		return this;
+	}
+
+	/**
 	 * <h3 class="en-US">Merge the split archive file</h3>
 	 * <h3 class="zh-CN">合并分卷文件</h3>
 	 *
@@ -303,22 +377,21 @@ public final class ArchiveFile implements AutoCloseable {
 	}
 
 	/**
-	 * <h3 class="en-US">Rollback the modify</h3>
-	 * <h3 class="zh-CN">回滚修改</h3>
+	 * <h3 class="en-US">Merge the source volumes into a single archive on a caller-owned stream.</h3>
+	 * <h3 class="zh-CN">将源分卷合并为单个归档并写入调用方持有的输出流。</h3>
 	 *
-	 * @throws IOException <span class="en-US">If an error occurs when rollback modify</span>
-	 *                     <span class="zh-CN">执行中出错</span>
+	 * @param outputStream <span class="en-US">Destination positioned at the start of the archive. Flushed on success and left open.</span>
+	 *                     <span class="zh-CN">位于归档起点的目标输出流。成功时刷新，由调用方关闭。</span>
+	 * @throws IOException <span class="en-US">If merging is unsupported or reading or writing fails. The destination may contain partial output.</span>
+	 *                     <span class="zh-CN">不支持合并或读写失败时抛出。目标流中可能已有部分数据。</span>
 	 */
-	public void rollback() throws IOException {
-		if (this.closed) {
-			throw new ArchiveException(0x0000001A0046L);
-		}
-		this.rollbackRequested = true;
-		this.adaptor.rollback();
+	public void merge(@Nonnull final OutputStream outputStream) throws IOException {
+		this.adaptor.merge(outputStream);
 	}
 
 	@Override
 	public void close() throws Exception {
+		this.ensureOutsideCommit();
 		if (this.closed) {
 			return;
 		}
@@ -330,7 +403,7 @@ public final class ArchiveFile implements AutoCloseable {
 				return;
 			}
 			try {
-				adaptor.commit();
+				adaptor.commit(null);
 			} catch (IOException | RuntimeException e) {
 				this.rollbackRequested = true;
 				try {
@@ -343,6 +416,53 @@ public final class ArchiveFile implements AutoCloseable {
 				throw e;
 			}
 		}
+	}
+
+	/**
+	 * <h3 class="en-US">Commit the modify</h3>
+	 * <h3 class="zh-CN">提交修改</h3>
+	 *
+	 * @param listener <span class="en-US">Commit listener</span>
+	 *                 <span class="zh-CN">提交监听器</span>
+	 * @throws IOException <span class="en-US">If an error occurs when commit modify</span>
+	 *                     <span class="zh-CN">执行中出错</span>
+	 */
+	public void commit(final CommitListener listener) throws IOException {
+		this.ensureWritable();
+		Objects.requireNonNull(listener, "listener");
+		if (this.adaptor.openMode() == OpenMode.READ) {
+			throw new IOException("Expected a writable archive session");
+		}
+		this.committing = true;
+		try {
+			this.adaptor.commit(listener);
+		} catch (IOException | RuntimeException failure) {
+			this.rollbackRequested = true;
+			try {
+				this.adaptor.rollback();
+			} catch (Exception cleanup) {
+				failure.addSuppressed(cleanup);
+			}
+			throw failure;
+		} finally {
+			this.committing = false;
+		}
+	}
+
+	/**
+	 * <h3 class="en-US">Rollback the modify</h3>
+	 * <h3 class="zh-CN">回滚修改</h3>
+	 *
+	 * @throws IOException <span class="en-US">If an error occurs when rollback modify</span>
+	 *                     <span class="zh-CN">执行中出错</span>
+	 */
+	public void rollback() throws IOException {
+		this.ensureOutsideCommit();
+		if (this.closed) {
+			throw new ArchiveException(0x0000001A0046L);
+		}
+		this.rollbackRequested = true;
+		this.adaptor.rollback();
 	}
 
 	/**
@@ -410,6 +530,20 @@ public final class ArchiveFile implements AutoCloseable {
 			if (Files.isSymbolicLink(current) || !Files.isDirectory(current, LinkOption.NOFOLLOW_LINKS)) {
 				throw new ArchiveException(0x0000001A003DL, current);
 			}
+		}
+	}
+
+	/**
+	 * <h3 class="en-US">Reject changes during a commit</h3>
+	 *
+	 * <h3 class="zh-CN">提交期间拒绝修改归档</h3>
+	 *
+	 * @throws IOException <span class="en-US">If a commit is already in progress</span>
+	 *                     <span class="zh-CN">已有提交正在进行时抛出</span>
+	 */
+	private void ensureOutsideCommit() throws IOException {
+		if (this.committing) {
+			throw new IOException("Archive commit already in progress");
 		}
 	}
 

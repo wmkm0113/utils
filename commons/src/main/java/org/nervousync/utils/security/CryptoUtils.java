@@ -27,13 +27,13 @@ import org.nervousync.exceptions.crypto.CryptoException;
 import org.nervousync.security.CryptoAdaptor;
 import org.nervousync.security.crypto.CryptoProvider;
 import org.nervousync.security.crypto.DefaultCryptoProviderImpl;
-import org.nervousync.utils.logger.LoggerUtils;
 
 import java.io.ByteArrayOutputStream;
 import java.security.Key;
 import java.security.KeyPair;
 import java.security.PrivateKey;
 import java.security.PublicKey;
+import java.util.Objects;
 import java.util.ServiceLoader;
 
 /**
@@ -44,12 +44,6 @@ import java.util.ServiceLoader;
  * @version $Revision: 1.1.3 $ $Date: Jan 13, 2010 11:23:13 $
  */
 public final class CryptoUtils extends SecurityUtils {
-
-	/**
-	 * <span class="en-US">Multilingual supported logger instance</span>
-	 * <span class="zh-CN">多语言支持的日志对象</span>
-	 */
-	private static final LoggerUtils.Logger LOGGER = LoggerUtils.getLogger(CryptoUtils.class);
 
 	/**
 	 * <span class="en-US">Crypto adaptor instance object</span>
@@ -2256,7 +2250,7 @@ public final class CryptoUtils extends SecurityUtils {
 	 *                         <span class="zh-CN">如果算法未找到</span>
 	 */
 	public static CryptoAdaptor RSAEncryptor(final String padding, final Key publicKey) throws CryptoException {
-		return SECURITY_ADAPTOR.encryptor(new CipherConfig("RSA", "None", padding),
+		return SECURITY_ADAPTOR.encryptor(new CipherConfig("RSA", "ECB", padding),
 				new CipherKey("RSA", publicKey.getEncoded()), CipherParameters.EMPTY);
 	}
 
@@ -2296,7 +2290,7 @@ public final class CryptoUtils extends SecurityUtils {
 	 *                         <span class="zh-CN">如果算法未找到</span>
 	 */
 	public static CryptoAdaptor RSADecryptor(final String padding, final Key privateKey) throws CryptoException {
-		return SECURITY_ADAPTOR.decryptor(new CipherConfig("RSA", "None", padding),
+		return SECURITY_ADAPTOR.decryptor(new CipherConfig("RSA", "ECB", padding),
 				new CipherKey("RSA", privateKey.getEncoded()), CipherParameters.EMPTY);
 	}
 
@@ -2778,6 +2772,17 @@ public final class CryptoUtils extends SecurityUtils {
 		return SECURITY_ADAPTOR.privateKey(algorithm, keyBytes);
 	}
 
+	/**
+	 * <h3 class="en-US">Generate random initialization vector data</h3>
+	 * <h3 class="zh-CN">生成随机初始向量</h3>
+	 *
+	 * @param algorithm <span class="en-US">Key algorithm</span>
+	 *                  <span class="zh-CN">算法</span>
+	 * @param mode      <span class="en-US">Cipher Mode</span>
+	 *                  <span class="zh-CN">分组密码模式</span>
+	 * @return <span class="en-US">Initialization vector data</span>
+	 * <span class="zh-CN">初始向量数据</span>
+	 */
 	public static byte[] generateIV(@Nonnull final String algorithm, @Nonnull final String mode) {
 		int ivLength = ivLength(algorithm, mode);
 		if (ivLength > 0) {
@@ -2788,8 +2793,19 @@ public final class CryptoUtils extends SecurityUtils {
 		return new byte[0];
 	}
 
+	/**
+	 * <h3 class="en-US">Data length of the initialization vector</h3>
+	 * <h3 class="zh-CN">初始向量长度</h3>
+	 *
+	 * @param algorithm <span class="en-US">Key algorithm</span>
+	 *                  <span class="zh-CN">算法</span>
+	 * @param mode      <span class="en-US">Cipher Mode</span>
+	 *                  <span class="zh-CN">分组密码模式</span>
+	 * @return <span class="en-US">Data length</span>
+	 * <span class="zh-CN">数据长度</span>
+	 */
 	public static int ivLength(@Nonnull final String algorithm, @Nonnull final String mode) {
-		return switch (algorithm) {
+		return switch (Objects.requireNonNull(algorithm, "algorithm")) {
 			case "AES", "Twofish", "RC6", "SM4" -> "ECB".equalsIgnoreCase(mode) ? 0 : 16;
 			case "Blowfish", "DES", "DESede", "RC2", "RC5" -> "ECB".equalsIgnoreCase(mode) ? 0 : 8;
 			default -> Globals.DEFAULT_VALUE_INT;
