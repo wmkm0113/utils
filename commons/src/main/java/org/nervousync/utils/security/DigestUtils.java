@@ -371,7 +371,7 @@ public final class DigestUtils extends SecurityUtils {
 		long crc = RawUtils.readLong(result, ByteOrder.LITTLE_ENDIAN);
 		return Optional.ofNullable(DigestUtils.crcConfig(algorithm))
 				.map(crcConfig -> {
-					StringBuilder stringBuilder = new StringBuilder(Long.toString(crc, 16));
+					StringBuilder stringBuilder = new StringBuilder(Long.toUnsignedString(crc, 16));
 					while (stringBuilder.length() < crcConfig.getOutLength()) {
 						stringBuilder.insert(0, "0");
 					}

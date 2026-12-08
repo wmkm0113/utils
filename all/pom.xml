@@ -417,6 +417,10 @@
         </dependency>
         <dependency>
             <groupId>org.nervousync</groupId>
+            <artifactId>utils-id</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.nervousync</groupId>
             <artifactId>utils-image</artifactId>
         </dependency>
         <dependency>
