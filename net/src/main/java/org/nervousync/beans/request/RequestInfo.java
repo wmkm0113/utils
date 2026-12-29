@@ -534,10 +534,10 @@ public final class RequestInfo {
 		 *                      <span class="zh-CN">读取证书的密码</span>
 		 * @return <span class="en-US">Current RequestBuilder instance</span>
 		 * <span class="zh-CN">当前RequestBuilder实例对象</span>
-		 * @throws FileNotFoundException <span class="en-US">Certificate library file not found</span>
-		 *                               <span class="zh-CN">证书库文件未找到</span>
+		 * @throws IOException <span class="en-US">Certificate library file not found</span>
+		 *                     <span class="zh-CN">证书库文件未找到</span>
 		 */
-		public RequestBuilder addTrustStore(final String storePath, final String storePassword) throws FileNotFoundException {
+		public RequestBuilder addTrustStore(final String storePath, final String storePassword) throws IOException {
 			Optional.of(CertStore.newInstance(storePath, storePassword))
 					.filter(certStore ->
 							this.trustCertStores.stream().noneMatch(existCert ->
