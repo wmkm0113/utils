@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  ~ Licensed to the Nervousync Studio (NSYC) under one or more
+  ~ contributor license agreements. See the NOTICE file distributed with
+  ~ this work for additional information regarding copyright ownership.
+  ~ The ASF licenses this file to You under the Apache License, Version 2.0
+  ~ (the "License"); you may not use this file except in compliance with
+  ~ the License.  You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+    <entry key="EMail_Address_Not_Valid">不是有效的电子邮件地址</entry>
+    <entry key="Receive_Protocol_Unknown">未知的邮件协议。</entry>
+    <entry key="Send_Config_Error">发件服务器配置缺失或无效。</entry>
+    <entry key="Receive_Config_Error">收件服务器配置缺失或无效。</entry>
+    <entry key="Initialize_Client_Error">初始化电子邮件客户端出错</entry>
+    <entry key="Folders_Mail_Error">读取电子邮箱文件夹出错</entry>
+    <entry key="Send_Mail_Error">发送电子邮件出错</entry>
+    <entry key="Receive_Mail_Error">接收电子邮件出错</entry>
+    <entry key="Set_Status_Mail_Error">设置电子邮件状态出错</entry>
+    <entry key="Attachment_Receive_Mail_Error">接收电子邮件附件信息出错</entry>
+    <entry key="Verify_Signature_Mail_Error">验证电子邮件数字签名出错</entry>
+    <entry key="Mail_Attachment_Not_Found">找不到邮件附件。</entry>
+    <entry key="Mail_Inline_Resource_Error">加载邮件内嵌资源失败。</entry>
+    <entry key="Mail_Signing_Error">邮件签名失败。</entry>
+    <entry key="Mail_Recipients_Required">收件人列表不能为空。</entry>
+    <entry key="Mail_Storage_Path_Error">邮件存储目录为空或创建失败。</entry>
+    <entry key="Mail_Host_Required">邮件服务器主机名不能为空。</entry>
+    <entry key="Mail_Key_Store_Error">加载或初始化邮件密钥库失败。</entry>
+    <entry key="Mail_Signing_Key_Error">无法读取指定别名对应的邮件签名证书或私钥。</entry>
+</properties>

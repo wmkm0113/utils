@@ -1,12 +1,11 @@
 {
   "groupId": "org.nervousync",
-  "bundle": "utils",
+  "bundle": "utils-image",
   "alias": {
     "en": "en-US",
     "zh": "zh-CN"
   },
-  "errors": {
-  },
+  "errors": {},
   "messages": {
     "en-US": {
       "Read_Image_Error": {

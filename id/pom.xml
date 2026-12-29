@@ -23,14 +23,10 @@
     <parent>
         <groupId>org.nervousync</groupId>
         <artifactId>utils-parent</artifactId>
-        <version>1.4.0</version>
+        <version>1.5.0</version>
     </parent>
     <artifactId>utils-id</artifactId>
-    <properties>
-        <maven.compiler.source>11</maven.compiler.source>
-        <maven.compiler.target>11</maven.compiler.target>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-    </properties>
+    <name>Nervousync ID generator utilities</name>
     <dependencies>
         <dependency>
             <groupId>org.nervousync</groupId>

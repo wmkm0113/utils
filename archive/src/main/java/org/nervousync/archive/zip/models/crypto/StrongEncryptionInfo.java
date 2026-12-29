@@ -17,6 +17,7 @@
 
 package org.nervousync.archive.zip.models.crypto;
 
+import org.nervousync.archive.exceptions.ArchiveException;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -129,8 +130,7 @@ public final class StrongEncryptionInfo extends EncryptionInfo {
 		final int fixedSize = 8;
 
 		if (this.certificateData.length > 0xFFFF - fixedSize) {
-			throw new IOException(
-					"Strong encryption extra field exceeds 65535 bytes");
+			throw new ArchiveException(0x0000001A02F3L);
 		}
 
 		return ByteBuffer.allocate(fixedSize + this.certificateData.length)

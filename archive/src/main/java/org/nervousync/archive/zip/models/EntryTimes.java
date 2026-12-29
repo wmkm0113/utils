@@ -142,19 +142,19 @@ public final class EntryTimes {
 			try {
 				final byte[] data = record.getDataBytes();
 				if (data == null) {
-					throw new IOException("Missing ZIP timestamp payload");
+					throw new ArchiveException(0x0000001A02C0L);
 				}
 
 				final ByteBuffer bytes = ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN);
 
 				if (record.getHeaderId() == NTFS_ID) {
 					if (seenNtfs) {
-						throw new IOException("Duplicate NTFS timestamp field");
+						throw new ArchiveException(0x0000001A022BL);
 					}
 					seenNtfs = true;
 
 					if (bytes.remaining() < 4) {
-						throw new IOException("Truncated NTFS timestamp field");
+						throw new ArchiveException(0x0000001A0320L);
 					}
 
 					// Reserved。
@@ -165,18 +165,18 @@ public final class EntryTimes {
 
 					while (bytes.hasRemaining()) {
 						if (bytes.remaining() < 4) {
-							throw new IOException("Truncated NTFS attribute header");
+							throw new ArchiveException(0x0000001A031EL);
 						}
 
 						final int tag = Short.toUnsignedInt(bytes.getShort());
 						final int size = Short.toUnsignedInt(bytes.getShort());
 						if (size > bytes.remaining()) {
-							throw new IOException("Truncated NTFS attribute payload");
+							throw new ArchiveException(0x0000001A031FL);
 						}
 						final int end = bytes.position() + size;
 						if (tag == 0x0001) {
 							if (seenTimes || size != 24) {
-								throw new IOException("Invalid NTFS timestamp attribute");
+								throw new ArchiveException(0x0000001A026BL);
 							}
 							seenTimes = true;
 
@@ -189,15 +189,15 @@ public final class EntryTimes {
 					ntfs = parsed;
 				} else {
 					if (seenExtended) {
-						throw new IOException("Duplicate extended timestamp field");
+						throw new ArchiveException(0x0000001A022CL);
 					}
 					seenExtended = true;
 					if (!bytes.hasRemaining()) {
-						throw new IOException("Truncated extended timestamp flags");
+						throw new ArchiveException(0x0000001A0322L);
 					}
 					final int flags = Byte.toUnsignedInt(bytes.get());
 					if ((flags & ~0x07) != 0) {
-						throw new IOException("Unknown extended timestamp flags");
+						throw new ArchiveException(0x0000001A0330L);
 					}
 					final Instant[] parsed = new Instant[3];
 					for (int index = 0; index < 3; index++) {
@@ -208,12 +208,12 @@ public final class EntryTimes {
 							break;
 						}
 						if (bytes.remaining() < 4) {
-							throw new IOException("Truncated extended timestamp value");
+							throw new ArchiveException(0x0000001A0323L);
 						}
 						parsed[index] = Instant.ofEpochSecond(bytes.getInt());
 					}
 					if (bytes.hasRemaining()) {
-						throw new IOException("Unexpected extended timestamp data");
+						throw new ArchiveException(0x0000001A032EL);
 					}
 					extended = parsed;
 				}
@@ -256,7 +256,7 @@ public final class EntryTimes {
 						.add(BigInteger.valueOf(instant.getNano() / 100));
 
 		if (value.signum() <= 0 || value.bitLength() > 64) {
-			throw new IOException("Timestamp is outside the nonzero unsigned FILETIME range: " + instant);
+			throw new ArchiveException(0x0000001A031DL, instant);
 		}
 		return value.longValue();
 	}

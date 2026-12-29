@@ -29,11 +29,6 @@ import com.fasterxml.jackson.databind.ser.std.ToStringSerializer;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.fasterxml.jackson.dataformat.yaml.YAMLGenerator;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.vladsch.flexmark.html.HtmlRenderer;
-import com.vladsch.flexmark.parser.Parser;
-import com.vladsch.flexmark.profile.pegdown.Extensions;
-import com.vladsch.flexmark.profile.pegdown.PegdownOptionsAdapter;
-import com.vladsch.flexmark.util.data.DataHolder;
 import jakarta.annotation.Nonnull;
 import jakarta.xml.bind.annotation.XmlAttribute;
 import jakarta.xml.bind.annotation.XmlElement;
@@ -45,6 +40,7 @@ import org.nervousync.commons.Globals;
 import org.nervousync.enumerations.beans.StringType;
 import org.nervousync.enumerations.security.EncodeType;
 import org.nervousync.utils.commons.*;
+import org.nervousync.utils.logger.LoggerUtils;
 import org.nervousync.utils.security.DigestUtils;
 
 import java.io.*;
@@ -59,6 +55,8 @@ import java.util.*;
  * @version $Revision: 1.3.0 $ $Date: Jan 18, 2026 14:55:15 $
  */
 public final class EnhanceBeanConverterImpl implements BeanConverter {
+	private static final LoggerUtils.Logger LOGGER = LoggerUtils.getLogger(EnhanceBeanConverterImpl.class);
+
 	/**
 	 * <span class="en-US">JSON object mapper instance</span>
 	 * <span class="zh-CN">JSON数据映射实例对象</span>
@@ -175,14 +173,6 @@ public final class EnhanceBeanConverterImpl implements BeanConverter {
 		} catch (IOException ignore) {
 			return Map.of();
 		}
-	}
-
-	@Override
-	public String mdToHtml(final String markdown) {
-		DataHolder options = PegdownOptionsAdapter.flexmarkOptions(Boolean.TRUE, Extensions.ALL);
-		Parser parser = Parser.builder(options).build();
-		HtmlRenderer render = HtmlRenderer.builder(options).build();
-		return render.render(parser.parse(markdown));
 	}
 
 	/**

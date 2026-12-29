@@ -226,7 +226,7 @@ public final class ZipEntryResourceReader implements ResourceReader {
 		}
 
 		if (failure != null) {
-			throw failure;
+			throw ArchiveException.propagate(0x0000001A03AAL, failure);
 		}
 	}
 

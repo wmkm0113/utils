@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+    <entry key="Convert_Object_Error">An error occurred while converting the string to instance object</entry>
+    <entry key="Convert_List_Error">An error occurred while converting the string to object list</entry>
+</properties>

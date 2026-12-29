@@ -189,7 +189,7 @@ public interface CryptoProvider {
 	default byte[] symmetricKey(final String algorithm, final int keySize, final String randomAlgorithm)
 			throws CryptoException {
 		if (StringUtils.isEmpty(algorithm)) {
-			throw new CryptoException(0x00000015000DL, algorithm);
+			throw new CryptoException(0x000000150010L);
 		}
 
 		try {

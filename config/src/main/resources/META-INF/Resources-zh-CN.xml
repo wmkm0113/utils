@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  ~ Licensed to the Nervousync Studio (NSYC) under one or more
+  ~ contributor license agreements. See the NOTICE file distributed with
+  ~ this work for additional information regarding copyright ownership.
+  ~ The ASF licenses this file to You under the Apache License, Version 2.0
+  ~ (the "License"); you may not use this file except in compliance with
+  ~ the License.  You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+    <entry key="Startup_Manager_Update">启动管理器更新启动类型！启动器类名：{0}，启动类型：{1}</entry>
+    <entry key="Startup_Manager_Remove">启动管理器删除注册的启动器！启动器类名：{0}</entry>
+    <entry key="Startup_Manager_Start">启动管理器执行启动操作！启动器类名：{0}</entry>
+    <entry key="Startup_Manager_Stop">启动管理器执行停止操作！启动器类名：{0}</entry>
+    <entry key="Startup_Manager_Restart">启动管理器执行重启操作！启动器类名：{0}</entry>
+    <entry key="Startup_Manager_Save_Config_Error">启动管理器保存启动配置信息出错！</entry>
+    <entry key="Configure_Manager_Initialized">配置信息管理器已完成初始化</entry>
+    <entry key="Configure_Manager_Path_Null">配置信息存储路径为空</entry>
+    <entry key="Configure_Manager_Path_Not_Exists">配置信息存储路径：{0} 不存在或无法写入。</entry>
+    <entry key="Configure_Manager_Override_Path">覆盖已存在的配置信息，原配置文件路径：{0}，新配置文件路径：{1}</entry>
+    <entry key="Configure_Manager_Scan_Error">扫描配置信息存储路径时出错</entry>
+    <entry key="Match_Signature_Failed">检查数字签名失败！配置文件名：{0}</entry>
+</properties>

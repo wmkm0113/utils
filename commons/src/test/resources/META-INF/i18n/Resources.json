@@ -1,0 +1,128 @@
+{
+  "groupId": "org.nervousync",
+  "bundle": "utils-commons",
+  "alias": {
+    "en": "en-US",
+    "zh": "zh-CN"
+  },
+  "messages": {
+    "en-US": {
+      "Execute_Begin_Test": {
+        "pattern": "Starting execute class {0} method: {1}"
+      },
+      "Execute_End_Test": {
+        "pattern": "Execute class {0} method: {1} finished"
+      },
+      "Collection_Is_Empty": {
+        "pattern": "Check collection type: {0}, is empty : {1}"
+      },
+      "Collection_Length": {
+        "pattern": "Check collection type: {0}, length : {1}"
+      },
+      "Location_Calculate_Distance": {
+        "pattern": "Calculate location distance: {0} meters"
+      },
+      "Location_Convert_GCJ02": {
+        "pattern": "Convert location point to GCJ02, Longitude: {0}, Latitude: {1}"
+      },
+      "Location_Convert_BD09": {
+        "pattern": "Convert location point to BD09, Longitude: {0}, Latitude: {1}"
+      },
+      "String_Encode": {
+        "pattern": "{0} encoding result: {1}"
+      },
+      "String_Decode": {
+        "pattern": "{0} decode verify result: {1}"
+      },
+      "System_Info": {
+        "pattern": "Operate system: {0}, version: {1}, username: {2}, home directory: {3}, work folder: {4}, identified key: {5}"
+      },
+      "Operate_System": {
+        "pattern": "Windows: {0}, Unix: {1}, Linux: {2}, MacOS: {3}, MacOSX: {4}, OS2: {5}, Solaris: {6}, SunOS: {7}, MPEiX: {8}, HPUX: {9}, AIX: {10}, OS390: {11}, FreeBSD: {12}, Irix: {13}, DigitalUnix: {14}, Netware: {15}, OSF1: {16}, OpenVMS: {17}"
+      },
+      "System_Java_Info": {
+        "pattern": "Java version: {0}, major version: {1}, Java home: {2}, tmp directory: {3}"
+      },
+      "System_Adaptor": {
+        "pattern": "Adaptor {0} {1} address: "
+      },
+      "System_Adaptor_IP_Info": {
+        "pattern": "IP address: {0}: site local: {1}，loop back: {2}, link local: {3}"
+      },
+      "Crypto_Key_Length": {
+        "pattern": "{0} key: {1}"
+      },
+      "Encrypt_Result": {
+        "pattern": "{0}/{1}/{2} encrypt result: {3}"
+      },
+      "Signature_Result": {
+        "pattern": "Random string: {0} using {1} signature result: {2}"
+      },
+      "Decrypt_Result": {
+        "pattern": "{0}/{1}/{2} decrypt result: {3}"
+      },
+      "Raw_Data_Bytes": {
+        "pattern": "Raw data bytes: {0}"
+      }
+    },
+    "zh-CN": {
+      "Execute_Begin_Test": {
+        "pattern": "开始执行测试类 {0} 的 {1} 方法"
+      },
+      "Execute_End_Test": {
+        "pattern": "执行测试类 {0} 的 {1} 方法结束"
+      },
+      "Collection_Is_Empty": {
+        "pattern": "检查集合类型：{0}，集合为空：{1}"
+      },
+      "Collection_Length": {
+        "pattern": "检查集合类型：{0}，集合长度：{1}"
+      },
+      "Location_Calculate_Distance": {
+        "pattern": "计算两地距离为：{0} 米"
+      },
+      "Location_Convert_GCJ02": {
+        "pattern": "转换坐标为GCJ02座标系，经度：{0}，纬度：{1}"
+      },
+      "Location_Convert_BD09": {
+        "pattern": "转换坐标为BD09座标系，经度：{0}，纬度：{1}"
+      },
+      "String_Encode": {
+        "pattern": "{0}编码结果：{1}"
+      },
+      "String_Decode": {
+        "pattern": "{0}解码验证结果：{1}"
+      },
+      "System_Info": {
+        "pattern": "操作系统：{0}，版本号：{1}，用户名：{2}，用户目录：{3}，工作目录：{4}，唯一识别代码：{5}"
+      },
+      "Operate_System": {
+        "pattern": "Windows: {0}, Unix: {1}, Linux: {2}, MacOS: {3}, MacOSX: {4}, OS2: {5}, Solaris: {6}, SunOS: {7}, MPEiX: {8}, HPUX: {9}, AIX: {10}, OS390: {11}, FreeBSD: {12}, Irix: {13}, DigitalUnix: {14}, Netware: {15}, OSF1: {16}, OpenVMS: {17}"
+      },
+      "System_Java_Info": {
+        "pattern": "Java版本：{0}，主版本号：{1}，Java路径：{2}，临时目录：{3}"
+      },
+      "System_Adaptor": {
+        "pattern": "适配器{0}的{1}地址："
+      },
+      "System_Adaptor_IP_Info": {
+        "pattern": "IP地址：{0}，保留地址：{1}，回环地址：{2}，链路本地地址：{3}"
+      },
+      "Crypto_Key_Length": {
+        "pattern": "{0}密钥：{1}"
+      },
+      "Encrypt_Result": {
+        "pattern": "{0}/{1}/{2}加密结果：{3}"
+      },
+      "Signature_Result": {
+        "pattern": "随机字符串：{0} 使用{1}签名结果：{2}"
+      },
+      "Decrypt_Result": {
+        "pattern": "{0}/{1}/{2}解密结果：{3}"
+      },
+      "Raw_Data_Bytes": {
+        "pattern": "原始数据字节：{0}"
+      }
+    }
+  }
+}

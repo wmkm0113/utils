@@ -167,7 +167,7 @@ public final class CipherKey {
 							: SecretKeyFactory.getInstance("DES", this.provider);
 					return keyFactory.generateSecret(desKeySpec);
 				} catch (Exception e) {
-					throw new CryptoException(0x00000015000BL, e);
+					throw new CryptoException(0x000000150009L, e);
 				}
 			case "RSA":
 				switch (cryptoMode) {
@@ -191,7 +191,7 @@ public final class CipherKey {
 					SecretKeyFactory keyFactory = SecretKeyFactory.getInstance("DESede");
 					return keyFactory.generateSecret(keySpec);
 				} catch (Exception e) {
-					throw new CryptoException(0x00000015000BL, e);
+					throw new CryptoException(0x000000150009L, e);
 				}
 			case "SM4":
 				try {
@@ -204,10 +204,10 @@ public final class CipherKey {
 					keyGenerator.init(this.keySize, secureRandom);
 					return keyGenerator.generateKey();
 				} catch (Exception e) {
-					throw new CryptoException(0x00000015000BL, e);
+					throw new CryptoException(0x000000150009L, e);
 				}
 			default:
-				throw new CryptoException(0x00000015000BL);
+				throw new CryptoException(0x00000015000DL, this.algorithm);
 		}
 	}
 }

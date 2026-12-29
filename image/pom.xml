@@ -5,12 +5,12 @@
     <parent>
         <groupId>org.nervousync</groupId>
         <artifactId>utils-parent</artifactId>
-        <version>1.4.0</version>
+        <version>1.5.0</version>
     </parent>
     <artifactId>utils-image</artifactId>
     <name>Nervousync Java Image Utilities</name>
     <properties>
-        <zxing.version>3.5.4</zxing.version>
+        <zxing.version>3.6.0</zxing.version>
     </properties>
     <dependencies>
         <dependency>

@@ -17,6 +17,7 @@
 
 package org.nervousync.archive.zip;
 
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -106,7 +107,9 @@ final class ZipArchiveMergeTest {
 			}
 		};
 		try (ArchiveFile archive = open(source, "r", options)) {
-			assertSame(failure, assertThrows(IOException.class, () -> archive.merge(destination)));
+			ArchiveException error = assertThrows(ArchiveException.class, () -> archive.merge(destination));
+			assertEquals(0x0000001A03A7L, error.getErrorCode());
+			assertSame(failure, error.getCause());
 			var retry = new ByteArrayOutputStream();
 			archive.merge(retry);
 			assertSingleZip(Files.write(this.directory.resolve("retry.zip"), retry.toByteArray()));
@@ -166,7 +169,9 @@ final class ZipArchiveMergeTest {
 			}
 		};
 		try (ArchiveFile archive = open(source, "r", options)) {
-			assertSame(failure, assertThrows(IOException.class, () -> archive.merge(destination)));
+			ArchiveException error = assertThrows(ArchiveException.class, () -> archive.merge(destination));
+			assertEquals(0x0000001A03A9L, error.getErrorCode());
+			assertSame(failure, error.getCause());
 		}
 		assertTrue(destination.size() > 0);
 	}

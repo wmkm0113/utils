@@ -178,7 +178,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 				Path reservation = Path.of(dataFile.filePath());
 				dataFile.close();
 				if (!Files.isRegularFile(reservation, LinkOption.NOFOLLOW_LINKS) || Files.size(reservation) != 0) {
-					throw new IOException("Expected an empty CREATE reservation: " + reservation);
+					throw new ArchiveException(0x0000001A0245L, reservation);
 				}
 				Files.delete(reservation);
 			}
@@ -216,7 +216,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 	public Optional<ResourceReader> openReader(final ArchiveEntry archiveEntry) throws IOException {
 		Objects.requireNonNull(archiveEntry, "archiveEntry");
 		if (this.closed) {
-			throw new IOException("TAR adaptor is closed");
+			throw new ArchiveException(0x0000001A02F6L);
 		}
 		this.ensureIndex();
 		ArchiveEntry indexedEntry = this.entries.get(archiveEntry.getEntryPath());
@@ -268,7 +268,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 		this.checkWriteMode();
 		Path folder = FileUtils.getFile(folderPath).toPath();
 		if (!Files.isDirectory(folder, LinkOption.NOFOLLOW_LINKS)) {
-			throw new IOException("Expected a TAR source directory: " + folder);
+			throw new ArchiveException(0x0000001A023BL, folder);
 		}
 
 		Path source = folder.toRealPath();
@@ -330,7 +330,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 					String name = writerName(prefix.resolve(source.relativize(item)).toString());
 					TarEntryResourceWriter existing = writers.get(name);
 					if (existing != null && !existing.isAborted()) {
-						throw new IOException("TAR entry already registered: " + name);
+						throw new ArchiveException(0x0000001A02FCL, name);
 					}
 
 					TarEntryResourceWriter writer = registerWriter(name);
@@ -385,7 +385,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 					failure.addSuppressed(cleanup);
 				}
 			}
-			throw failure;
+			throw ArchiveException.propagate(0x0000001A0396L, failure);
 		}
 	}
 
@@ -404,7 +404,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 	public void extract(final Path path, final ExtractOptions options) throws IOException {
 		Objects.requireNonNull(options, "options");
 		if (this.closed || this.openMode() != OpenMode.READ) {
-			throw new IOException("TAR is not open for reading");
+			throw new ArchiveException(0x0000001A030CL);
 		}
 
 		Path root = path.toAbsolutePath().normalize();
@@ -415,7 +415,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 			Files.createDirectories(root);
 		}
 		if (!Files.isDirectory(root, LinkOption.NOFOLLOW_LINKS)) {
-			throw new IOException("Missing or invalid extraction root: " + root);
+			throw new ArchiveException(0x0000001A02C1L, root);
 		}
 
 		List<ArchiveEntry> ordered = new ArrayList<>(this.entries.values());
@@ -444,7 +444,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 				}
 				if (target.equals(root) || Files.isSymbolicLink(target)
 						|| (Files.exists(target) && sources.contains(target.toRealPath()))) {
-					throw new IOException("Invalid TAR destination: " + target);
+					throw new ArchiveException(0x0000001A0278L, target);
 				}
 				Path linkSource = null;
 				boolean symbolic = entry.getEntryType() == EntryType.SYMBOLIC_LINK && options.isAllowSymbolicLinks();
@@ -453,10 +453,10 @@ public final class TarAdaptor extends ArchiveAdaptor {
 				} else if (entry.getEntryType() == EntryType.HARD_LINK && options.isAllowHardLinks()) {
 					linkSource = extractionTarget(root, entry.getLinkTarget());
 				} else if (entry.getEntryType() != EntryType.FILE && entry.getEntryType() != EntryType.DIRECTORY) {
-					throw new IOException("TAR entry type is disabled: " + entry.getEntryPath());
+					throw new ArchiveException(0x0000001A0305L, entry.getEntryPath());
 				}
 				if (!claimed.add(target)) {
-					throw new IOException("Ambiguous TAR destination: " + target);
+					throw new ArchiveException(0x0000001A0205L, target);
 				}
 
 				if (symbolic) {
@@ -470,7 +470,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 				}
 			} catch (IOException | InvalidPathException failure) {
 				if (options.getUnsafePolicy() != UnsafePolicy.SKIP) {
-					throw new IOException("Invalid TAR entry: " + entry.getEntryPath(), failure);
+					throw new ArchiveException(0x0000001A027AL, failure, entry.getEntryPath());
 				}
 			}
 		}
@@ -482,7 +482,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 			try {
 				if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)
 						&& !Files.isDirectory(target, LinkOption.NOFOLLOW_LINKS)) {
-					throw new IOException("Directory destination is not a directory: " + target);
+					throw new ArchiveException(0x0000001A0229L, target);
 				}
 				if (ArchiveFile.existsTarget(target, options.getOverrideMode(), item.getValue().getLastModified())) {
 					continue;
@@ -495,7 +495,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 				}
 			} catch (IOException failure) {
 				if (!options.isContinueOnError()) {
-					throw failure;
+					throw ArchiveException.propagate(0x0000001A0397L, failure);
 				}
 			}
 		}
@@ -512,7 +512,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 					ArchiveEntry entry = item.getValue();
 					long offset = this.dataOffsets.get(entry.getEntryPath());
 					if (offset < position) {
-						throw new IOException("Overlapping TAR index");
+						throw new ArchiveException(0x0000001A02D6L);
 					}
 
 					discardFully(input, offset - position, buffer);
@@ -525,7 +525,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 						}
 					} catch (IOException failure) {
 						if (!options.isContinueOnError()) {
-							throw failure;
+							throw ArchiveException.propagate(0x0000001A0397L, failure);
 						}
 					}
 
@@ -546,14 +546,14 @@ public final class TarAdaptor extends ArchiveAdaptor {
 					}
 				} catch (IOException failure) {
 					if (!options.isContinueOnError()) {
-						throw failure;
+						throw ArchiveException.propagate(0x0000001A0397L, failure);
 					}
 				}
 			}
 		}
 
 		if (!linksBySource.isEmpty() && options.getUnsafePolicy() != UnsafePolicy.SKIP) {
-			throw new IOException("Unresolved TAR hard link source: " + linksBySource.keySet().iterator().next());
+			throw new ArchiveException(0x0000001A0332L, linksBySource.keySet().iterator().next());
 		}
 
 		for (Map.Entry<Path, ArchiveEntry> link : symbolicLinks.entrySet()) {
@@ -568,7 +568,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 					Files.createDirectories(parent);
 				}
 				if (!Files.isDirectory(parent, LinkOption.NOFOLLOW_LINKS)) {
-					throw new IOException("Missing symbolic link directory: " + parent);
+					throw new ArchiveException(0x0000001A02C4L, parent);
 				}
 
 				Path relative = relativeTarPath(root, entry.getLinkTarget(), true);
@@ -577,21 +577,21 @@ public final class TarAdaptor extends ArchiveAdaptor {
 				if (options.isContinueOnError()) {
 					continue;
 				}
-				throw failure;
+				throw ArchiveException.propagate(0x0000001A0397L, failure);
 			}
 
 			if (source == null) {
 				if (options.getUnsafePolicy() == UnsafePolicy.SKIP) {
 					continue;
 				}
-				throw new IOException("Invalid TAR symbolic link target: " + entry.getLinkTarget());
+				throw new ArchiveException(0x0000001A0282L, entry.getLinkTarget());
 			}
 
 			try {
 				publishLink(root, source, destination, entry, options);
 			} catch (IOException failure) {
 				if (!options.isContinueOnError()) {
-					throw failure;
+					throw ArchiveException.propagate(0x0000001A0397L, failure);
 				}
 			}
 		}
@@ -601,12 +601,12 @@ public final class TarAdaptor extends ArchiveAdaptor {
 			try {
 				ArchiveFile.validateParentComponents(root, item.getKey());
 				if (!Files.isDirectory(item.getKey(), LinkOption.NOFOLLOW_LINKS)) {
-					throw new IOException("Directory changed: " + item.getKey());
+					throw new ArchiveException(0x0000001A0227L, item.getKey());
 				}
 				TarEntryResourceReader.applyMetadata(item.getKey(), item.getValue(), options);
 			} catch (IOException failure) {
 				if (!options.isContinueOnError()) {
-					throw failure;
+					throw ArchiveException.propagate(0x0000001A0397L, failure);
 				}
 			}
 		}
@@ -654,7 +654,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 	 */
 	private void ensureOutsideCommit() throws IOException {
 		if (this.committing) {
-			throw new IOException("TAR commit already in progress");
+			throw new ArchiveException(0x0000001A02FAL);
 		}
 	}
 
@@ -673,7 +673,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 			return;
 		}
 		if (this.closed || this.rolledBack || this.openMode == OpenMode.READ) {
-			throw new IOException("TAR archive is not open for commit");
+			throw new ArchiveException(0x0000001A02F8L);
 		}
 		if (this.openMode == OpenMode.EDIT && this.renames.isEmpty()
 				&& this.writers.values().stream().allMatch(TarEntryResourceWriter::isAborted)) {
@@ -681,7 +681,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 			return;
 		}
 		if (this.openMode != OpenMode.CREATE && this.renames.isEmpty()) {
-			throw new IOException("TAR writing requires CREATE mode");
+			throw new ArchiveException(0x0000001A031BL);
 		}
 		Path target = Path.of(this.getFilePath()).toAbsolutePath();
 		if (this.tempDirectory == null) {
@@ -706,18 +706,18 @@ public final class TarAdaptor extends ArchiveAdaptor {
 				long size = writer.getInputSize();
 				if (++entryCount > limit.getMaxEntries() || size > limit.getMaxEntryBytes()
 						|| size > limit.getMaxTotalBytes() - totalBytes) {
-					throw new IOException("TAR write limit exceeded: " + writer.path());
+					throw new ArchiveException(0x0000001A0319L, writer.path());
 				}
 				ArchiveEntry metadata = writer.sourceMetadata();
 				EntryType type = metadata == null ? EntryType.FILE : metadata.getEntryType();
 				String linkPath = writer.linkTarget();
 				if (linkPath != null && linkPath.length() > limit.getMaxNameCharacters()) {
-					throw new IOException("TAR link target exceeds name limit: " + writer.path());
+					throw new ArchiveException(0x0000001A030DL, writer.path());
 				}
 				long storedBudget = Math.min(limit.getMaxEntryBytes(), limit.getMaxTotalBytes() - storedTotal);
 				long storedSize = Files.size(payload);
 				if (storedSize > storedBudget) {
-					throw new IOException("Stored TAR entry exceeds archive limit: " + writer.path());
+					throw new ArchiveException(0x0000001A02EDL, writer.path());
 				}
 				output.writeEntry(type, writer.path(), linkPath, payload, storedSize, writer.lastModified(),
 						metadata == null ? null : metadata.getLastAccessTime(),
@@ -745,7 +745,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 	public synchronized void rollback() throws IOException {
 		this.ensureOutsideCommit();
 		if (this.committed) {
-			throw new IOException("TAR archive has already been committed");
+			throw new ArchiveException(0x0000001A02F7L);
 		}
 		this.rolledBack = true;
 		this.clearTempDirectory();
@@ -794,7 +794,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 			}
 			return List.copyOf(paths);
 		} catch (Exception e) {
-			throw (e instanceof IOException) ? (IOException) e : new ArchiveException(0x0000001A0007L, e);
+			throw ArchiveException.wrap(0x0000001A0007L, e);
 		}
 	}
 
@@ -849,23 +849,23 @@ public final class TarAdaptor extends ArchiveAdaptor {
 			while (cursor < size && body[cursor] >= '0' && body[cursor] <= '9') {
 				length = length * 10 + body[cursor++] - '0';
 				if (length > size - start) {
-					throw new IOException("PAX record exceeds header body");
+					throw new ArchiveException(0x0000001A02DCL);
 				}
 			}
 			if (cursor == start || cursor >= size || body[cursor++] != ' ') {
-				throw new IOException("Invalid PAX record length");
+				throw new ArchiveException(0x0000001A026FL);
 			}
 
 			int end = start + (int) length;
 			if (end <= cursor || body[end - 1] != '\n') {
-				throw new IOException("Invalid PAX record terminator");
+				throw new ArchiveException(0x0000001A0270L);
 			}
 			int equals = cursor;
 			while (equals < end - 1 && body[equals] != '=') {
 				equals++;
 			}
 			if (equals == cursor || equals == end - 1) {
-				throw new IOException("Invalid PAX key/value record");
+				throw new ArchiveException(0x0000001A026EL);
 			}
 
 			String key = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(body, cursor, equals - cursor)).toString();
@@ -897,7 +897,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 		Map<String, String> fields = parsePaxRecords(dataBytes, size);
 		if (fields.keySet().stream().anyMatch(TarAdaptor::matchKey)
 				|| "sparse".equals(fields.get("SCHILY.filetype")) || "BINARY".equals(fields.get("hdrcharset"))) {
-			throw new IOException("Unsupported PAX layout or character set");
+			throw new ArchiveException(0x0000001A0334L);
 		}
 		return fields;
 	}
@@ -915,12 +915,12 @@ public final class TarAdaptor extends ArchiveAdaptor {
 	 */
 	public static long parsePaxNumber(final String text) throws IOException {
 		if (text.isEmpty() || !text.chars().allMatch(value -> value >= '0' && value <= '9')) {
-			throw new IOException("Invalid PAX decimal number: " + text);
+			throw new ArchiveException(0x0000001A026DL, text);
 		}
 		try {
 			return Long.parseLong(text);
 		} catch (NumberFormatException exception) {
-			throw new IOException("PAX number exceeds long: " + text, exception);
+			throw new ArchiveException(0x0000001A02DBL, exception, text);
 		}
 	}
 
@@ -937,10 +937,10 @@ public final class TarAdaptor extends ArchiveAdaptor {
 			return;
 		}
 		if (this.closed) {
-			throw new IOException("TAR adaptor is closed");
+			throw new ArchiveException(0x0000001A02F6L);
 		}
 		if (this.indexFailure != null) {
-			throw new IOException("Cannot read TAR index", this.indexFailure);
+			throw new ArchiveException(0x0000001A0213L, this.indexFailure);
 		}
 		CompressionFraming framing = this.descriptor.getCompression().getFraming();
 		try (InputStream input = framing == CompressionFraming.RAW && !this.tarOptions.isSplitArchive()
@@ -950,7 +950,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 			this.buildIndex(input);
 		} catch (IOException failure) {
 			this.indexFailure = failure;
-			throw failure;
+			throw ArchiveException.propagate(0x0000001A03B0L, failure);
 		}
 		this.indexed = true;
 	}
@@ -994,27 +994,27 @@ public final class TarAdaptor extends ArchiveAdaptor {
 	public synchronized void renameEntry(final String source, final String target) throws IOException {
 		this.checkWriteMode();
 		if (this.openMode != OpenMode.EDIT || this.tarOptions.isSplitArchive()) {
-			throw new IOException("TAR rename requires a single-archive EDIT session");
+			throw new ArchiveException(0x0000001A0316L);
 		}
 		if (this.writers.values().stream().anyMatch(writer -> !writer.isAborted())) {
-			throw new IOException("Cannot mix TAR renames and staged writers");
+			throw new ArchiveException(0x0000001A0212L);
 		}
 		validateRenamePath(source);
 		validateRenamePath(target);
 		boolean tree = source.endsWith("/");
 		if (tree != target.endsWith("/") || (!source.equals(target) && tree
 				&& (source.startsWith(target) || target.startsWith(source)))) {
-			throw new IOException("Incompatible TAR rename paths");
+			throw new ArchiveException(0x0000001A0250L);
 		}
 		this.ensureIndex();
 		if (this.entries.size() != this.memberPaths.size()) {
-			throw new IOException("Ambiguous duplicate TAR member names");
+			throw new ArchiveException(0x0000001A0206L);
 		}
 		Map<String, String> plan = new LinkedHashMap<>();
 		for (Map.Entry<String, String> prior : this.renames.entrySet()) {
 			for (String reserved : List.of(prior.getKey(), prior.getValue())) {
 				if (overlaps(reserved, source) || overlaps(reserved, target)) {
-					throw new IOException("Path overlaps a staged TAR rename: " + reserved);
+					throw new ArchiveException(0x0000001A02DFL, reserved);
 				}
 			}
 		}
@@ -1028,28 +1028,28 @@ public final class TarAdaptor extends ArchiveAdaptor {
 			String current = tarPathKey(this.renames.getOrDefault(name, name));
 			if (selected) {
 				if (this.renames.containsKey(name)) {
-					throw new IOException("Already renamed: " + name);
+					throw new ArchiveException(0x0000001A0204L, name);
 				}
 				String next = tree ? targetRoot + name.substring(sourceRoot.length()) : target;
 				validateRenamePath(next);
 				if (next.length() > this.options.getArchiveLimit().getMaxNameCharacters()) {
-					throw new IOException("TAR destination exceeds the name limit: " + next);
+					throw new ArchiveException(0x0000001A02FBL, next);
 				}
 				plan.put(name, next);
 			} else if (current.equals(targetRoot) || current.startsWith(targetRoot + "/")
 					|| (!directory && target.startsWith(current + "/"))) {
-				throw new IOException("Occupied TAR destination: " + target);
+				throw new ArchiveException(0x0000001A02D2L, target);
 			}
 		}
 		if (plan.isEmpty()) {
-			throw new IOException("Missing TAR rename source: " + source);
+			throw new ArchiveException(0x0000001A02BBL, source);
 		}
 		if (source.equals(target)) {
 			return;
 		}
 		for (ArchiveEntry entry : this.entries.values()) {
 			if (entry.getEntryType() == EntryType.HARD_LINK && plan.containsKey(tarPathKey(entry.getLinkTarget()))) {
-				throw new IOException("TAR member has a hard-link reference: " + entry.getLinkTarget());
+				throw new ArchiveException(0x0000001A030FL, entry.getLinkTarget());
 			}
 		}
 		this.renames.putAll(plan);
@@ -1116,11 +1116,11 @@ public final class TarAdaptor extends ArchiveAdaptor {
 	private static void validateRenamePath(final String path) throws IOException {
 		if (path == null || path.isBlank() || path.startsWith("/") || path.contains("//")
 				|| path.indexOf('\\') >= 0 || path.indexOf(0) >= 0 || path.matches("^[A-Za-z]:.*")) {
-			throw new IOException("Invalid TAR rename path: " + path);
+			throw new ArchiveException(0x0000001A0280L, path);
 		}
 		for (String part : path.split("/")) {
 			if (part.equals(".") || part.equals("..")) {
-				throw new IOException("Invalid TAR rename path: " + path);
+				throw new ArchiveException(0x0000001A0280L, path);
 			}
 		}
 	}
@@ -1159,7 +1159,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 			while ((count = input.read(buffer)) != -1) {
 				for (int i = 0; i < count; i++) {
 					if (buffer[i] != 0) {
-						throw new IOException("Unexpected data after the last TAR member");
+						throw new ArchiveException(0x0000001A032DL);
 					}
 				}
 			}
@@ -1179,10 +1179,10 @@ public final class TarAdaptor extends ArchiveAdaptor {
 			throw new ArchiveException(0x0000001A0046L);
 		}
 		if (this.openMode == OpenMode.READ) {
-			throw new ArchiveException(0x0000001A0002L);
+			throw new ArchiveException(0x0000001A0102L);
 		}
 		if (this.committed) {
-			throw new IOException("TAR archive has already been committed");
+			throw new ArchiveException(0x0000001A02F7L);
 		}
 		if (this.rolledBack) {
 			throw new ArchiveException(0x0000001A0049L, "ROLLBACK_REQUESTED");
@@ -1205,16 +1205,16 @@ public final class TarAdaptor extends ArchiveAdaptor {
 		Path parent = Path.of(this.getFilePath()).toAbsolutePath().getParent();
 		if (entryPath == null || entryPath.isBlank() || entryPath.endsWith("/") || entryPath.endsWith("\\")
 				|| entryPath.length() > this.options.getArchiveLimit().getMaxNameCharacters()) {
-			throw new IOException("Invalid regular TAR entry name: " + entryPath);
+			throw new ArchiveException(0x0000001A029EL, entryPath);
 		}
 		try {
 			Path relative = relativeTarPath(parent, entryPath, false);
 			if (".".equals(relative.getFileName().toString())) {
-				throw new IOException("Expected a regular TAR entry name: " + entryPath);
+				throw new ArchiveException(0x0000001A023FL, entryPath);
 			}
 			return relative.normalize().toString().replace('\\', '/');
 		} catch (InvalidPathException invalid) {
-			throw new IOException("Invalid TAR entry name: " + entryPath, invalid);
+			throw new ArchiveException(0x0000001A0279L, invalid, entryPath);
 		}
 	}
 
@@ -1232,7 +1232,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 	@Nonnull
 	private TarEntryResourceWriter registerWriter(final String writerName) throws IOException {
 		if (!this.renames.isEmpty()) {
-			throw new IOException("Cannot mix TAR renames and staged writers");
+			throw new ArchiveException(0x0000001A0212L);
 		}
 		Path parent = Path.of(this.getFilePath()).toAbsolutePath().getParent();
 		TarEntryResourceWriter writer = this.writers.get(writerName);
@@ -1270,7 +1270,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 		Path relative = relativeTarPath(root, name, false);
 		Path target = root.resolve(relative).normalize();
 		if (!target.startsWith(root)) {
-			throw new IOException("TAR entry outside extraction root: " + name);
+			throw new ArchiveException(0x0000001A0300L, name);
 		}
 		if (!target.equals(root)) {
 			ArchiveFile.validateParentComponents(root, target);
@@ -1298,12 +1298,12 @@ public final class TarAdaptor extends ArchiveAdaptor {
 			throws IOException {
 		String portable = name.replace('\\', '/');
 		if (portable.isEmpty() || portable.startsWith("/") || portable.matches("^[A-Za-z]:.*")) {
-			throw new IOException("Not a relative TAR path: " + name);
+			throw new ArchiveException(0x0000001A02D1L, name);
 		}
 
 		Path relative = root.getFileSystem().getPath(portable);
 		if (relative.getRoot() != null) {
-			throw new IOException("Not a relative TAR path: " + name);
+			throw new ArchiveException(0x0000001A02D1L, name);
 		}
 
 		boolean windows = "\\".equals(root.getFileSystem().getSeparator());
@@ -1314,13 +1314,13 @@ public final class TarAdaptor extends ArchiveAdaptor {
 				if (allowParent) {
 					continue;
 				}
-				throw new IOException("Parent component in TAR path: " + name);
+				throw new ArchiveException(0x0000001A02DDL, name);
 			}
 
 			if (windows && !segment.equals(".")
 					&& (segment.endsWith(".") || segment.endsWith(" ")
 					|| segment.matches("(?i)(CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])(?:\\..*)?"))) {
-				throw new IOException("Invalid Windows path component: " + segment);
+				throw new ArchiveException(0x0000001A0283L, segment);
 			}
 		}
 		return relative;
@@ -1407,7 +1407,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 	                                      final ArchiveEntry entry, final ExtractOptions options) throws IOException {
 		ArchiveFile.validateParentComponents(root, source);
 		if (!Files.isRegularFile(source, LinkOption.NOFOLLOW_LINKS)) {
-			throw new IOException("Hard link source changed: " + source);
+			throw new ArchiveException(0x0000001A024CL, source);
 		}
 		return publishLink(root, source, destination, entry, options);
 	}
@@ -1469,7 +1469,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 				Files.deleteIfExists(temporary);
 			}
 		} catch (UnsupportedOperationException unsupported) {
-			throw new IOException("File system does not support " + entry.getEntryType() + ": " + destination, unsupported);
+			throw new ArchiveException(0x0000001A0248L, unsupported, entry.getEntryType(), destination);
 		}
 	}
 
@@ -1501,7 +1501,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 					} catch (IOException | RuntimeException ex) {
 						e.addSuppressed(ex);
 					}
-					throw e;
+					throw ArchiveException.propagate(0x0000001A03B1L, e);
 				}
 			}
 		} else {
@@ -1531,7 +1531,7 @@ public final class TarAdaptor extends ArchiveAdaptor {
 		ArchiveFile.validateParentComponents(root, destination);
 		if (Files.exists(destination, LinkOption.NOFOLLOW_LINKS)
 				&& !Files.isRegularFile(destination, LinkOption.NOFOLLOW_LINKS)) {
-			throw new IOException("Invalid link destination: " + destination);
+			throw new ArchiveException(0x0000001A029AL, destination);
 		}
 		return ArchiveFile.existsTarget(destination, options.getOverrideMode(), entry.getLastModified());
 	}
@@ -1554,14 +1554,14 @@ public final class TarAdaptor extends ArchiveAdaptor {
 				iterator.remove();
 			} catch (Exception e) {
 				if (failure == null) {
-					failure = (e instanceof IOException) ? (IOException) e : new IOException("Close resource writer error! ", e);
+					failure = ArchiveException.wrap(0x0000001A0219L, e);
 				} else {
 					failure.addSuppressed(e);
 				}
 			}
 		}
 		if (failure != null) {
-			throw failure;
+			throw ArchiveException.propagate(0x0000001A03B2L, failure);
 		}
 		if (this.tempDirectory != null) {
 			Files.deleteIfExists(this.tempDirectory.resolve("archive.tmp"));

@@ -609,7 +609,7 @@ public final class ZipOptions implements Serializable {
 				case ULTRA:
 					return compressionLevel(ZipGlobals.DEFLATE_LEVEL_ULTRA);
 				default:
-					throw new ZipException(0x0000001B004BL);
+					throw new ZipException(0x0000001B005DL);
 			}
 		}
 
@@ -625,7 +625,7 @@ public final class ZipOptions implements Serializable {
 		public Builder compressionLevel(final int compressionLevel) throws ZipException {
 			if (compressionLevel < ZipGlobals.DEFLATE_LEVEL_FASTEST
 					|| compressionLevel > ZipGlobals.DEFLATE_LEVEL_ULTRA) {
-				throw new ZipException(0x0000001B004BL);
+				throw new ZipException(0x0000001B005EL);
 			}
 			this.compressionLevel = compressionLevel;
 			return this;

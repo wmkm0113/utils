@@ -1,6 +1,6 @@
 {
   "groupId": "org.nervousync",
-  "bundle": "utils",
+  "bundle": "utils-mail",
   "alias": {
     "en": "en-US",
     "zh": "zh-CN"
@@ -13,26 +13,14 @@
       "Mail_Content": {
         "pattern": "Test Content"
       },
-      "Mail_Generate_Config_Info": {
-        "pattern": "Generated e-mail configure information: {0}"
-      },
       "Mail_Config_Exist": {
         "pattern": "E-mail configure information existed: {0}"
       },
       "Mail_Config_Validate": {
         "pattern": "E-mail configure information validate success: {0}"
       },
-      "Mail_Config_Convert": {
-        "pattern": "E-mail configure information convert type success: {0}"
-      },
-      "Mail_Parse_Config_Info": {
-        "pattern": "Parse and verified e-mail configure information: {0}"
-      },
       "Mail_Folder": {
         "pattern": "Mail folder name: {0}"
-      },
-      "Mail_Count": {
-        "pattern": "Mail count: {0}"
       },
       "Mail_Sent_Result": {
         "pattern": "Send test mail result: {0}"
@@ -72,29 +60,26 @@
       },
       "Mail_Folder_Count": {
         "pattern": "Folder: {0} mail count: {1}"
+      },
+      "Execute_Begin_Test": {
+        "pattern": "Starting execute class {0} method: {1}"
+      },
+      "Execute_End_Test": {
+        "pattern": "Execute class {0} method: {1} finished"
+      },
+      "Mail_Attachment_Path": {
+        "pattern": "Attachment path: {0}"
       }
     },
     "zh-CN": {
-      "Mail_Generate_Config_Info": {
-        "pattern": "生成的电子邮件配置信息：{0}"
-      },
       "Mail_Config_Exist": {
         "pattern": "电子邮件配置信息已存在：{0}"
       },
       "Mail_Config_Validate": {
         "pattern": "电子邮件配置信息验证通过：{0}"
       },
-      "Mail_Config_Convert": {
-        "pattern": "电子邮件配置信息类型转换成功：{0}"
-      },
-      "Mail_Parse_Config_Info": {
-        "pattern": "解析验证后的电子邮件配置信息：{0}"
-      },
       "Mail_Folder": {
         "pattern": "电子邮件目录：{0}"
-      },
-      "Mail_Count": {
-        "pattern": "电子邮件数：{0}"
       },
       "Mail_Sent_Result": {
         "pattern": "测试邮件发送成功：{0}"
@@ -134,6 +119,21 @@
       },
       "Mail_Folder_Count": {
         "pattern": "目录 {0} 邮件数：{1}"
+      },
+      "Execute_Begin_Test": {
+        "pattern": "开始执行测试类 {0} 的 {1} 方法"
+      },
+      "Execute_End_Test": {
+        "pattern": "执行测试类 {0} 的 {1} 方法结束"
+      },
+      "Mail_Subject": {
+        "pattern": "测试主题"
+      },
+      "Mail_Content": {
+        "pattern": "测试内容"
+      },
+      "Mail_Attachment_Path": {
+        "pattern": "附件路径：{0}"
       }
     }
   }

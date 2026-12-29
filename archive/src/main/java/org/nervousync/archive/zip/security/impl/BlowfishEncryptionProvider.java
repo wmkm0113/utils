@@ -72,7 +72,7 @@ public final class BlowfishEncryptionProvider implements EncryptionProvider {
 		if (supportedKeySize(keyBitLength)) {
 			return EncryptionProvider.deriveKeyBytes(material, keyBitLength / Byte.SIZE);
 		}
-		throw new CryptoException(0x0000001B0004L);
+		throw new CryptoException(0x000000150014L, "Blowfish");
 	}
 
 	@Override
@@ -114,10 +114,11 @@ public final class BlowfishEncryptionProvider implements EncryptionProvider {
 	 */
 	private static void validate(final byte[] key, final byte[] iv) throws CryptoException {
 		if (key == null
-				|| !supportedKeySize(key.length * Byte.SIZE)
-				|| iv == null
-				|| iv.length != BLOCK_SIZE) {
-			throw new CryptoException(0x0000001B0004L);
+				|| !supportedKeySize(key.length * Byte.SIZE)) {
+			throw new CryptoException(0x000000150014L, "Blowfish");
+		}
+		if (iv == null || iv.length != BLOCK_SIZE) {
+			throw new CryptoException(0x000000150015L);
 		}
 	}
 }

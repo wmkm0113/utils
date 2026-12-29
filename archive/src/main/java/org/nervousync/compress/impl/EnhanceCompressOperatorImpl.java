@@ -17,6 +17,7 @@
 
 package org.nervousync.compress.impl;
 
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.beans.files.TargetPath;
 import org.nervousync.compress.CompressOperator;
 import org.nervousync.exceptions.zip.ZipException;
@@ -38,7 +39,7 @@ public final class EnhanceCompressOperatorImpl implements CompressOperator {
 		try {
 			return ZipFile.openZipFile(targetPath.getFilePath()).entryInputStream(targetPath.getEntryPath());
 		} catch (ZipException e) {
-			throw new IOException(e);
+			throw ArchiveException.propagate(0x0000001A039BL, e);
 		}
 	}
 
@@ -47,7 +48,7 @@ public final class EnhanceCompressOperatorImpl implements CompressOperator {
 		try {
 			return ZipFile.openZipFile(targetPath.getFilePath()).readEntry(targetPath.getEntryPath());
 		} catch (ZipException e) {
-			throw new IOException(e);
+			throw ArchiveException.wrap(0x0000001A039CL, e);
 		}
 	}
 
@@ -56,7 +57,7 @@ public final class EnhanceCompressOperatorImpl implements CompressOperator {
 		try {
 			return ZipFile.openZipFile(targetPath.getFilePath()).readEntryLength(targetPath.getEntryPath());
 		} catch (ZipException e) {
-			throw new IOException(e);
+			throw ArchiveException.wrap(0x0000001A039DL, e);
 		}
 	}
 
@@ -65,7 +66,7 @@ public final class EnhanceCompressOperatorImpl implements CompressOperator {
 		try {
 			return ZipFile.openZipFile(targetPath.getFilePath()).isEntryExists(targetPath.getEntryPath());
 		} catch (ZipException e) {
-			throw new IOException(e);
+			throw ArchiveException.wrap(0x0000001A039EL, e);
 		}
 	}
 }

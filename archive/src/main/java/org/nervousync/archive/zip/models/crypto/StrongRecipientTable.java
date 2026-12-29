@@ -17,6 +17,7 @@
 
 package org.nervousync.archive.zip.models.crypto;
 
+import org.nervousync.archive.exceptions.ArchiveException;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
@@ -70,29 +71,29 @@ public final class StrongRecipientTable {
 	public static StrongRecipientTable read(final ByteBuffer body, final int maxRecipients) throws IOException {
 		body.order(ByteOrder.LITTLE_ENDIAN);
 		if (body.remaining() < 4) {
-			throw new IOException("Truncated recipient count");
+			throw new ArchiveException(0x0000001A0324L);
 		}
 		long count = Integer.toUnsignedLong(body.getInt());
 		if (count == 0) {
 			return null; // Password-only: there is no Reserved2 block.
 		}
 		if (count > maxRecipients || body.remaining() < 4) {
-			throw new IOException("Recipient count exceeds limit or header is truncated");
+			throw new ArchiveException(0x0000001A02E5L);
 		}
 		int hashAlgorithm = Short.toUnsignedInt(body.getShort());
 		int hashSize = Short.toUnsignedInt(body.getShort());
 		if (hashAlgorithm != 0x8004 || hashSize != 20
 				|| count > body.remaining() / (2L + hashSize + 12)) {
-			throw new IOException("Unsupported recipient hash or invalid recipient count");
+			throw new ArchiveException(0x0000001A0344L);
 		}
 		List<Recipient> recipients = new ArrayList<>();
 		for (long index = 0; index < count; index++) {
 			if (body.remaining() < 2) {
-				throw new IOException("Truncated recipient element length");
+				throw new ArchiveException(0x0000001A0325L);
 			}
 			int size = Short.toUnsignedInt(body.getShort());
 			if (size < hashSize + 12 || size > body.remaining()) {
-				throw new IOException("Invalid recipient element length");
+				throw new ArchiveException(0x0000001A029DL);
 			}
 			byte[] hash = new byte[hashSize];
 			byte[] blob = new byte[size - hashSize];
@@ -117,7 +118,7 @@ public final class StrongRecipientTable {
 	 */
 	public static List<byte[]> readCentral(final byte[] data, final int maxRecipients) throws IOException {
 		if (data == null || data.length < 8) {
-			throw new IOException("Truncated central certificate data");
+			throw new ArchiveException(0x0000001A0321L);
 		}
 		ByteBuffer buffer = ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN);
 		long count = Integer.toUnsignedLong(buffer.getInt());
@@ -125,7 +126,7 @@ public final class StrongRecipientTable {
 		int hashSize = Short.toUnsignedInt(buffer.getShort());
 		if (count == 0 || count > maxRecipients || algorithm != 0x8004 || hashSize != 20
 				|| count * hashSize != buffer.remaining()) {
-			throw new IOException("Invalid central certificate data");
+			throw new ArchiveException(0x0000001A0297L);
 		}
 		List<byte[]> hashes = new ArrayList<>();
 		for (long index = 0; index < count; index++) {
@@ -164,7 +165,7 @@ public final class StrongRecipientTable {
 			size += 2L + 20 + recipient.keyBlob.length;
 		}
 		if (maxBytes < 8 || size > maxBytes) {
-			throw new IOException("Certificate recipient table exceeds header limit");
+			throw new ArchiveException(0x0000001A0217L);
 		}
 		ByteBuffer result = ByteBuffer.allocate((int) size).order(ByteOrder.LITTLE_ENDIAN);
 		result.putInt(recipients.size()).putShort((short) 0x8004).putShort((short) 20);
@@ -187,7 +188,7 @@ public final class StrongRecipientTable {
 	public byte[] toCentralBytes() throws IOException {
 		long size = 8L + 20L * recipients.size();
 		if (size > 65535 - 8) { // Eight bytes are already used by the Strong extra-field fixed part.
-			throw new IOException("Strong certificate extra field exceeds 65535 bytes");
+			throw new ArchiveException(0x0000001A02F2L);
 		}
 		ByteBuffer result = ByteBuffer.allocate((int) size).order(ByteOrder.LITTLE_ENDIAN);
 		result.putInt(recipients.size()).putShort((short) 0x8004).putShort((short) 20);
@@ -211,7 +212,7 @@ public final class StrongRecipientTable {
 	public void verifyCentral(byte[] centralData, int maxRecipients) throws IOException {
 		List<byte[]> hashes = readCentral(centralData, maxRecipients);
 		if (hashes.size() != recipients.size()) {
-			throw new IOException("Central and decryption recipient counts differ");
+			throw new ArchiveException(0x0000001A0214L);
 		}
 		boolean[] matched = new boolean[recipients.size()];
 		for (byte[] hash : hashes) {
@@ -224,7 +225,7 @@ public final class StrongRecipientTable {
 				}
 			}
 			if (!found) {
-				throw new IOException("Central and decryption recipient hashes differ");
+				throw new ArchiveException(0x0000001A0215L);
 			}
 		}
 	}

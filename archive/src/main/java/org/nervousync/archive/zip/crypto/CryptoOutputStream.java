@@ -18,6 +18,7 @@
 package org.nervousync.archive.zip.crypto;
 
 import jakarta.annotation.Nonnull;
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.utils.commons.RawUtils;
 
 import java.io.FilterOutputStream;
@@ -94,7 +95,7 @@ public abstract class CryptoOutputStream<T extends CryptoEngine> extends FilterO
 			this.writeResult(this.engine.update(buffer, offset, length));
 		} catch (IOException | RuntimeException e) {
 			this.failed = true;
-			throw e;
+			throw ArchiveException.propagate(0x0000001A03A7L, e);
 		}
 	}
 
@@ -105,7 +106,7 @@ public abstract class CryptoOutputStream<T extends CryptoEngine> extends FilterO
 		this.ensureOpen();
 
 		if (this.failed) {
-			throw new IOException("Crypto output stream has failed");
+			throw new ArchiveException(0x0000001A021FL);
 		}
 		if (this.finished) {
 			return;
@@ -118,7 +119,7 @@ public abstract class CryptoOutputStream<T extends CryptoEngine> extends FilterO
 			this.finished = true;
 		} catch (IOException | RuntimeException e) {
 			this.failed = true;
-			throw e;
+			throw ArchiveException.propagate(0x0000001A03A8L, e);
 		}
 	}
 
@@ -151,7 +152,7 @@ public abstract class CryptoOutputStream<T extends CryptoEngine> extends FilterO
 					e.addSuppressed(closeError);
 				}
 			}
-			throw e;
+			throw ArchiveException.propagate(0x0000001A03B3L, e);
 		}
 	}
 
@@ -177,14 +178,14 @@ public abstract class CryptoOutputStream<T extends CryptoEngine> extends FilterO
 		this.ensureOpen();
 
 		if (this.failed) {
-			throw new IOException("Crypto output stream has failed");
+			throw new ArchiveException(0x0000001A021FL);
 		}
 
 		try {
 			this.out.flush();
 		} catch (IOException | RuntimeException e) {
 			this.failed = true;
-			throw e;
+			throw ArchiveException.propagate(0x0000001A03A9L, e);
 		}
 	}
 
@@ -201,7 +202,7 @@ public abstract class CryptoOutputStream<T extends CryptoEngine> extends FilterO
 				this.finish();
 			}
 		} catch (IOException | RuntimeException e) {
-			failure = e instanceof IOException ? (IOException) e : new IOException(e);
+			failure = ArchiveException.wrap(0x0000001A0394L, e);
 		}
 
 		this.closed = true;
@@ -220,7 +221,7 @@ public abstract class CryptoOutputStream<T extends CryptoEngine> extends FilterO
 		}
 
 		if (failure != null) {
-			throw failure;
+			throw ArchiveException.wrap(0x0000001A0394L, failure);
 		}
 	}
 
@@ -233,7 +234,7 @@ public abstract class CryptoOutputStream<T extends CryptoEngine> extends FilterO
 	 */
 	private void ensureOpen() throws IOException {
 		if (this.closed) {
-			throw new IOException("Crypto output stream is closed");
+			throw new ArchiveException(0x0000001A0220L);
 		}
 	}
 
@@ -247,10 +248,10 @@ public abstract class CryptoOutputStream<T extends CryptoEngine> extends FilterO
 	private void ensureWritable() throws IOException {
 		this.ensureOpen();
 		if (this.failed) {
-			throw new IOException("Crypto output stream has failed");
+			throw new ArchiveException(0x0000001A021FL);
 		}
 		if (this.finished) {
-			throw new IOException("Crypto output stream is finished");
+			throw new ArchiveException(0x0000001A0221L);
 		}
 	}
 
@@ -266,7 +267,7 @@ public abstract class CryptoOutputStream<T extends CryptoEngine> extends FilterO
 	 * <span class="zh-CN">合并后的异常</span>
 	 */
 	private static IOException merge(final IOException previous, final Exception cause) {
-		IOException next = cause instanceof IOException ? (IOException) cause : new IOException(cause);
+		IOException next = ArchiveException.wrap(0x0000001A0394L, cause);
 		if (previous == null) {
 			return next;
 		}

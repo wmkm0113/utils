@@ -64,6 +64,22 @@ public final class LocaleUtils {
 	}
 
 	/**
+	 * <h3 class="en-US">Format language code</h3>
+	 * <h3 class="zh-CN">格式化语言代码字符串</h3>
+	 *
+	 * @param languageCode <span class="en-US">Language code string</span>
+	 *                     <span class="zh-CN">语言代码字符串</span>
+	 * @return <span class="en-US">Formatted language code</span>
+	 * <span class="zh-CN">格式化后的语言代码</span>
+	 */
+	@Nonnull
+	public static String format(final String languageCode) throws IllegalArgumentException {
+		return Optional.ofNullable(parseLocale(languageCode))
+				.map(LocaleUtils::languageCode)
+				.orElseThrow(() -> new IllegalArgumentException("Invalid language code: " + languageCode));
+	}
+
+	/**
 	 * <h3 class="en-US">Convert locale instance to string.</h3>
 	 * <h3 class="zh-CN">将语言环境实例转换为字符串。</h3>
 	 *

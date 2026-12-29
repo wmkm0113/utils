@@ -23,6 +23,7 @@ import com.google.zxing.client.j2se.MatrixToImageConfig;
 import com.google.zxing.client.j2se.MatrixToImageWriter;
 import com.google.zxing.common.BitMatrix;
 import com.google.zxing.common.HybridBinarizer;
+import jakarta.annotation.Nonnull;
 import org.nervousync.beans.image.CodeOptions;
 import org.nervousync.commons.Globals;
 import org.nervousync.utils.commons.FileUtils;
@@ -142,8 +143,8 @@ public final class CodeUtils {
 	 * @return <span class="en-US">Generated BufferedImage instance object</span>
 	 * <span class="zh-CN">生成的BufferedImage实例对象</span>
 	 */
-	public static BufferedImage generate(final String contents, final CodeOptions codeOptions) {
-		if (contents.isEmpty()) {
+	public static BufferedImage generate(@Nonnull final String contents, final CodeOptions codeOptions) {
+		if (StringUtils.isEmpty(contents)) {
 			return null;
 		}
 

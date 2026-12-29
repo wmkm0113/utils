@@ -20,13 +20,9 @@
 <properties>
     <entry key="Mail_Subject">Test Subject</entry>
     <entry key="Mail_Content">Test Content</entry>
-    <entry key="Mail_Generate_Config_Info">Generated e-mail configure information: {0}</entry>
     <entry key="Mail_Config_Exist">E-mail configure information existed: {0}</entry>
     <entry key="Mail_Config_Validate">E-mail configure information validate success: {0}</entry>
-    <entry key="Mail_Config_Convert">E-mail configure information convert type success: {0}</entry>
-    <entry key="Mail_Parse_Config_Info">Parse and verified e-mail configure information: {0}</entry>
     <entry key="Mail_Folder">Mail folder name: {0}</entry>
-    <entry key="Mail_Count">Mail count: {0}</entry>
     <entry key="Mail_Sent_Result">Send test mail result: {0}</entry>
     <entry key="Mail_Info_UID">E-Mail UID: {0}</entry>
     <entry key="Mail_Info_Title">E-Mail subject: {0}</entry>
@@ -39,5 +35,8 @@
     <entry key="Mail_Flag_Delete">Set e-mail delete status result: {0}</entry>
     <entry key="Mail_Recovery">Recovery deleted e-mail UID: {0} result: {1}</entry>
     <entry key="Mail_Drop">Drop e-mail UID: {0} result: {1}</entry>
+    <entry key="Execute_Begin_Test">Starting execute class {0} method: {1}</entry>
+    <entry key="Execute_End_Test">Execute class {0} method: {1} finished</entry>
+    <entry key="Mail_Attachment_Path">Attachment path: {0}</entry>
     <entry key="Mail_Folder_Count">Folder: {0} mail count: {1}</entry>
 </properties>

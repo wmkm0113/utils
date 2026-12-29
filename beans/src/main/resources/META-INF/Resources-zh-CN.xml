@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+    <entry key="Convert_Object_Error">转换字符串为实例对象时出现错误</entry>
+    <entry key="Convert_List_Error">转换字符串为实例对象列表时出现错误</entry>
+</properties>

@@ -1,6 +1,6 @@
 {
   "groupId": "org.nervousync",
-  "bundle": "utils",
+  "bundle": "utils-beans",
   "alias": {
     "en": "en-US",
     "zh": "zh-CN"
@@ -15,6 +15,15 @@
       },
       "Bean_Result": {
         "pattern": "{0} result: {1}"
+      },
+      "Execute_Begin_Test": {
+        "pattern": "Starting execute class {0} method: {1}"
+      },
+      "Execute_End_Test": {
+        "pattern": "Execute class {0} method: {1} finished"
+      },
+      "Component_Debug": {
+        "pattern": "Class name: {0} component types: {1}"
       }
     },
     "zh-CN": {
@@ -26,6 +35,15 @@
       },
       "Bean_Result": {
         "pattern": "{0}结果：{1}"
+      },
+      "Execute_Begin_Test": {
+        "pattern": "开始执行测试类 {0} 的 {1} 方法"
+      },
+      "Execute_End_Test": {
+        "pattern": "执行测试类 {0} 的 {1} 方法结束"
+      },
+      "Component_Debug": {
+        "pattern": "类名：{0} 泛型类型：{1}"
       }
     }
   }

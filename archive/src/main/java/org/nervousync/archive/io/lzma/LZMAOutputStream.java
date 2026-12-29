@@ -18,6 +18,7 @@ package org.nervousync.archive.io.lzma;
 
 import jakarta.annotation.Nonnull;
 
+import org.nervousync.archive.exceptions.ArchiveException;
 import java.io.BufferedOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
@@ -282,7 +283,7 @@ public final class LZMAOutputStream extends OutputStream {
 	 */
 	private void ensureWritable() throws IOException {
 		if (this.closed || this.finished) {
-			throw new IOException("LZMA output closed/finished");
+			throw new ArchiveException(0x0000001A02A8L);
 		}
 		if (this.failure != null) {
 			throw this.failure;
@@ -338,8 +339,8 @@ public final class LZMAOutputStream extends OutputStream {
 				}
 			}
 		} catch (IOException error) {
-			this.failure = error;
-			throw error;
+			this.failure = ArchiveException.propagate(0x0000001A03A7L, error);
+			throw this.failure;
 		}
 	}
 
@@ -496,7 +497,7 @@ public final class LZMAOutputStream extends OutputStream {
 					this.position = 0;
 				}
 				if (this.consumed == Long.MAX_VALUE) {
-					throw new IOException("LZMA input position overflow");
+					throw new ArchiveException(0x0000001A02A5L);
 				}
 				this.consumed++;
 			}
@@ -517,7 +518,7 @@ public final class LZMAOutputStream extends OutputStream {
 	 */
 	public void finish() throws IOException {
 		if (this.closed) {
-			throw new IOException("LZMA output closed");
+			throw new ArchiveException(0x0000001A02A7L);
 		}
 		if (this.failure != null) {
 			throw this.failure;
@@ -534,8 +535,8 @@ public final class LZMAOutputStream extends OutputStream {
 			this.output.flush();
 			this.finished = true;
 		} catch (IOException error) {
-			this.failure = error;
-			throw error;
+			this.failure = ArchiveException.propagate(0x0000001A03A8L, error);
+			throw this.failure;
 		}
 	}
 	/**
@@ -552,7 +553,7 @@ public final class LZMAOutputStream extends OutputStream {
 	@Override
 	public void flush() throws IOException {
 		if (this.closed) {
-			throw new IOException("LZMA output closed");
+			throw new ArchiveException(0x0000001A02A7L);
 		}
 		if (this.failure != null) {
 			throw this.failure;
@@ -560,8 +561,8 @@ public final class LZMAOutputStream extends OutputStream {
 		try {
 			this.output.flush();
 		} catch (IOException error) {
-			this.failure = error;
-			throw error;
+			this.failure = ArchiveException.propagate(0x0000001A03A9L, error);
+			throw this.failure;
 		}
 	}
 	/**
@@ -601,7 +602,7 @@ public final class LZMAOutputStream extends OutputStream {
 			}
 		}
 		if (error != null) {
-			throw error;
+			throw ArchiveException.propagate(0x0000001A03AAL, error);
 		}
 	}
 

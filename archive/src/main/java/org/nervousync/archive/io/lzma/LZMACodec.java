@@ -16,6 +16,7 @@
  */
 package org.nervousync.archive.io.lzma;
 
+import org.nervousync.archive.exceptions.ArchiveException;
 import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
@@ -228,9 +229,9 @@ final class LZMACodec {
 		 */
 		Decoder(InputStream input) throws IOException {
 			this.input = input;
-			if (readByte(this.input) != 0) throw new IOException("Invalid LZMA range initialization");
+			if (readByte(this.input) != 0) throw new ArchiveException(0x0000001A0267L);
 			for (int index = 0; index < 4; index++) this.code = (this.code << 8) | readByte(this.input);
-			if (this.code == this.range) throw new IOException("Invalid LZMA range code");
+			if (this.code == this.range) throw new ArchiveException(0x0000001A0266L);
 		}
 
 		/**

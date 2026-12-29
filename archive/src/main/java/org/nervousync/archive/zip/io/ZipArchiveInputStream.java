@@ -18,6 +18,7 @@
 package org.nervousync.archive.zip.io;
 
 import jakarta.annotation.Nonnull;
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.archive.enumerations.zip.PasswordPurpose;
 import org.nervousync.archive.io.ArchiveInputStream;
 import org.nervousync.archive.options.ArchiveLimit;
@@ -41,6 +42,8 @@ import org.nervousync.archive.zip.models.header.StrongDecryptionHeader;
 import org.nervousync.archive.zip.security.EncryptionProvider;
 
 import java.io.*;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.security.MessageDigest;
 import java.util.Objects;
 import java.util.zip.CRC32;
@@ -181,44 +184,51 @@ public final class ZipArchiveInputStream extends ArchiveInputStream {
 
 	@Override
 	protected int readData(@Nonnull final byte[] bytes, int offset, int length) throws IOException {
-		if (this.currentHeader == null) return -1;
+		if (this.currentHeader == null) {
+			return -1;
+		}
+
 		try {
-			int n = this.inflater == null ? this.decodeStream.read(bytes, offset, length) : inflate(bytes, offset, length);
+			int n = this.inflater == null
+					? this.decodeStream.read(bytes, offset, length)
+					: this.inflate(bytes, offset, length);
+
 			if (n < 0) {
-				if (this.inflater == null) {
-					this.decodeStream.close();
-					this.decodeStream = null;
-					if (this.boundedStream.remaining() != 0) {
-						throw new IOException("Unread ZIP payload");
-					}
-					this.position = Math.addExact(this.position, this.currentHeader.getCompressedSize());
-					this.boundedStream = null;
+				if (this.currentHeader.hasDataDescriptor()) {
+					this.finishDescriptor();
 				} else {
-					finishDescriptor();
+					this.finishBoundedPayload();
+					this.position = Math.addExact(this.position, this.currentHeader.getCompressedSize());
 				}
+
 				this.currentHeader = null;
 				return -1;
 			}
+
 			ArchiveLimit limit = this.archiveOptions.getArchiveLimit();
+
 			if (n > limit.getMaxTotalBytes() - this.total || n > limit.getMaxEntryBytes() - this.written) {
-				throw new IOException("ZIP output exceeds limit");
+				throw new ArchiveException(0x0000001A036BL);
 			}
+
 			this.written += n;
 			this.total += n;
-			if (this.inflater != null) {
+
+			if (this.currentHeader.hasDataDescriptor()) {
 				this.crc.update(bytes, offset, n);
 			}
+
 			return n;
 		} catch (IOException | RuntimeException e) {
 			this.failed = true;
-			throw e;
+			throw ArchiveException.propagate(0x0000001A03A6L, e);
 		}
 	}
 
 	@Override
 	protected void ensureOpen() throws IOException {
 		if (this.closed || this.failed) {
-			throw new IOException("ZIP stream is closed or has failed");
+			throw new ArchiveException(0x0000001A0372L);
 		}
 	}
 
@@ -286,22 +296,22 @@ public final class ZipArchiveInputStream extends ArchiveInputStream {
 				return null;
 			}
 			if (value != ZipGlobals.LOCSIG) {
-				throw new IOException("Expected ZIP local header");
+				throw new ArchiveException(0x0000001A023AL);
 			}
 			this.sourceStream.unread(signature);
 			ArchiveLimit limit = this.archiveOptions.getArchiveLimit();
 			if (++this.count > limit.getMaxEntries()) {
-				throw new IOException("ZIP entry count exceeds limit");
+				throw new ArchiveException(0x0000001A0360L);
 			}
 			this.currentHeader = ZipAdaptor.readHeader(this.sourceStream, this.archiveOptions);
 			if (this.currentHeader.getEntryPath() == null
 					|| this.currentHeader.getEntryPath().length() > limit.getMaxNameCharacters()) {
-				throw new IOException("Invalid ZIP entry name length");
+				throw new ArchiveException(0x0000001A028EL);
 			}
 			long size = 30L + this.currentHeader.getNameLength() + this.currentHeader.getExtraFieldLength();
 			this.headerBytes = Math.addExact(this.headerBytes, size);
 			if (this.headerBytes > limit.getMaxHeaderBytes()) {
-				throw new IOException("ZIP header budget exceeded");
+				throw new ArchiveException(0x0000001A0368L);
 			}
 			this.currentHeader.setDiskNumberStart(0);
 			this.currentHeader.setOffsetLocalHeader(this.position);
@@ -310,21 +320,21 @@ public final class ZipArchiveInputStream extends ArchiveInputStream {
 			this.written = 0;
 			this.crc.reset();
 			if ((this.currentHeader.getGeneralPurpose() & 0x2000) != 0) {
-				throw new IOException("ZIP entry requires central-directory metadata");
+				throw new ArchiveException(0x0000001A0365L);
 			}
 			if (this.currentHeader.hasDataDescriptor()) {
-				if (this.currentHeader.getCompressionMethod() != ZipGlobals.COMP_DEFLATE) {
-					throw new IOException("Streaming ZIP entries with a data descriptor require DEFLATE compression");
-				}
 				this.zip64 = this.currentHeader.getExtraDataRecords().stream()
 						.anyMatch(extra -> extra.getHeaderId() == ZipGlobals.ZIP64_EXTRA_HEADER_ID);
-				this.lastInput = 0;
-				if (this.currentHeader.encryptionMethod() == ZipGlobals.ENC_METHOD_STRONG) {
-					openStrongDescriptor();
-				} else if (this.currentHeader.encrypted()) {
-					openDescriptorCipher();
+				switch (this.currentHeader.getCompressionMethod()) {
+					case ZipGlobals.COMP_DEFLATE:
+						this.openDeflateDescriptor();
+						break;
+					case ZipGlobals.COMP_STORE:
+						this.openStoreDescriptor();
+						break;
+					default:
+						throw new ArchiveException(0x0000001A0343L);
 				}
-				this.inflater = new Inflater(true);
 				this.currentHeader.setCompressedSize(Globals.DEFAULT_VALUE_LONG);
 				this.currentHeader.setUncompressedSize(Globals.DEFAULT_VALUE_LONG);
 				this.currentHeader.setCrc32(Globals.DEFAULT_VALUE_LONG);
@@ -334,7 +344,7 @@ public final class ZipArchiveInputStream extends ArchiveInputStream {
 				if (stored < 0 || plain < 0 || stored > limit.getMaxCompressedBytes()
 						|| plain > limit.getMaxEntryBytes() || plain > limit.getMaxTotalBytes() - this.total
 						|| (plain > 0 && (stored == 0 || (double) plain / stored > limit.getMaxCompressionRatio()))) {
-					throw new IOException("Invalid ZIP entry sizes");
+					throw new ArchiveException(0x0000001A0291L);
 				}
 				this.boundedStream = new BoundedInputStream(this.sourceStream, stored, false);
 				if (this.currentHeader.encryptionMethod() == ZipGlobals.ENC_METHOD_STRONG) {
@@ -352,13 +362,71 @@ public final class ZipArchiveInputStream extends ArchiveInputStream {
 			return this.reported;
 		} catch (IOException | RuntimeException e) {
 			this.failed = true;
-			throw e;
+			throw ArchiveException.propagate(0x0000001A03ABL, e);
 		}
 	}
 
 	/**
-	 * <h3 class="en-US">Read the local Strong Encryption metadata and account for its length</h3>
+	 * <h3 class="en-US">Initialize the DEFLATE decoder for a ZIP entry with a data descriptor</h3>
+	 * <h3 class="zh-CN">为使用数据描述符的 ZIP 条目初始化 DEFLATE 解码器</h3>
 	 *
+	 * @throws IOException <span class="en-US">If initialization of the decryption engine fails</span>
+	 *                     <span class="zh-CN">初始化解密引擎失败</span>
+	 */
+	private void openDeflateDescriptor() throws IOException {
+		this.lastInput = 0;
+
+		if (this.currentHeader.encryptionMethod() == ZipGlobals.ENC_METHOD_STRONG) {
+			this.openStrongDescriptor();
+		} else if (this.currentHeader.encrypted()) {
+			this.openDescriptorCipher();
+		}
+
+		this.inflater = new Inflater(true);
+	}
+
+	/**
+	 * <h3 class="en-US">Open a bounded stream for a STORE entry with a data descriptor.</h3>
+	 * <p class="en-US">
+	 *     The local header's uncompressed size sets the payload boundary.
+	 *     A zero value may indicate an unknown size, so it cannot reliably identify an empty entry.
+	 * </p>
+	 *
+	 * <h3 class="zh-CN">为带数据描述符的 STORE 条目打开限长输入流。</h3>
+	 * <p class="zh-CN">以本地文件头中的未压缩大小确定正文边界。大小为零也可能表示长度未知，因此无法据此可靠地识别空条目。</p>
+	 *
+	 * @throws IOException <span class="en-US">If the entry is encrypted, uses ZIP64, lacks a valid positive 32-bit size, has inconsistent sizes, or exceeds a size limit.</span>
+	 *                     <span class="zh-CN">条目已加密、使用 ZIP64、未提供有效的非零 32 位长度、大小字段不一致或超出大小限制时抛出。</span>
+	 */
+	private void openStoreDescriptor() throws IOException {
+		if (this.currentHeader.encrypted()) {
+			throw new ArchiveException(0x0000001A0237L);
+		}
+
+		long size = this.currentHeader.getUncompressedSize();
+		long stored = this.currentHeader.getCompressedSize();
+
+		ArchiveLimit limit = this.archiveOptions.getArchiveLimit();
+
+		if (this.zip64 || size <= 0L || size >= ZipGlobals.ZIP_64_LIMIT) {
+			throw new ArchiveException(0x0000001A02EBL);
+		}
+
+		if (stored != 0L && stored != size) {
+			throw new ArchiveException(0x0000001A0252L);
+		}
+
+		if (size > limit.getMaxEntryBytes() || size > limit.getMaxCompressedBytes()
+				|| size > limit.getMaxTotalBytes() - this.total) {
+			throw new ArchiveException(0x0000001A0362L);
+		}
+
+		this.boundedStream = new BoundedInputStream(this.sourceStream, size, false);
+		this.decodeStream = this.boundedStream;
+	}
+
+	/**
+	 * <h3 class="en-US">Read the local Strong Encryption metadata and account for its length</h3>
 	 * <h3 class="zh-CN">读取本地强加密元数据并计入头部长度</h3>
 	 *
 	 * @param source <span class="en-US">Source</span>
@@ -411,7 +479,7 @@ public final class ZipArchiveInputStream extends ArchiveInputStream {
 		char[] chars = null;
 		byte[] password = null;
 		try (PasswordCredentials credentials = this.archiveOptions.getPasswordProvider().credentials(request)
-				.orElseThrow(() -> new IOException("Missing ZIP entry password"))) {
+				.orElseThrow(() -> new ArchiveException(0x0000001A02BFL))) {
 			chars = credentials.copyPassword();
 			password = ZipCrypto.encodePassword(chars, credentials.isUtf8Encoding());
 			switch (this.currentHeader.encryptionMethod()) {
@@ -427,7 +495,7 @@ public final class ZipArchiveInputStream extends ArchiveInputStream {
 					this.encryptionOverhead = AesCryptoEngine.descriptorOverhead(strength);
 					break;
 				default:
-					throw new IOException("Unsupported ZIP descriptor encryption");
+					throw new ArchiveException(0x0000001A0341L);
 			}
 		} finally {
 			RawUtils.clear(chars);
@@ -462,14 +530,18 @@ public final class ZipArchiveInputStream extends ArchiveInputStream {
 	/**
 	 * <h3 class="en-US">Inflate the next chunk of the current DEFLATE entry.</h3>
 	 *
-	 * <p class="en-US">Refills the inflater from the source as needed. The last input block
-	 * is retained so that {@link #finishDescriptor()} can push back any bytes read past
-	 * the end of the compressed payload.</p>
+	 * <p class="en-US">
+	 *     Refills the inflater from the source as needed. The last input block
+	 *     is retained so that {@link #finishDeflatePayload()} can push back any bytes read past
+	 *     the end of the compressed payload.
+	 * </p>
 	 *
 	 * <h3 class="zh-CN">解压当前 DEFLATE 条目的下一段数据。</h3>
 	 *
-	 * <p class="zh-CN">解压器需要输入时，从源流补充压缩数据。保留最后读入的数据块，
-	 * 以便 {@link #finishDescriptor()} 将越过压缩正文末尾的预读字节推回源流。</p>
+	 * <p class="zh-CN">
+	 *     解压器需要输入时，从源流补充压缩数据。保留最后读入的数据块，
+	 *     以便 {@link #finishDeflatePayload()} 将越过压缩正文末尾的预读字节推回源流。
+	 * </p>
 	 *
 	 * @param bytes  <span class="en-US">Destination for the uncompressed bytes.</span>
 	 *               <span class="zh-CN">接收解压数据的缓冲区。</span>
@@ -477,14 +549,10 @@ public final class ZipArchiveInputStream extends ArchiveInputStream {
 	 *               <span class="zh-CN">解压数据在目标缓冲区中的起始写入位置。</span>
 	 * @param length <span class="en-US">Maximum number of uncompressed bytes to write.</span>
 	 *               <span class="zh-CN">本次最多写入的解压字节数。</span>
-	 * @return <span class="en-US">The number of bytes written, or {@code -1} at the end
-	 * of the DEFLATE payload.</span>
+	 * @return <span class="en-US">The number of bytes written, or {@code -1} at the end of the DEFLATE payload.</span>
 	 * <span class="zh-CN">本次写入的字节数；到达 DEFLATE 正文末尾时返回 {@code -1}。</span>
-	 * @throws IOException <span class="en-US">If reading fails, the compressed data is invalid
-	 *                     or truncated, the inflater cannot proceed, or the compressed-byte
-	 *                     limit is exceeded.</span>
-	 *                     <span class="zh-CN">读取失败、压缩数据无效或截断、解压器无法继续，
-	 *                     或已消耗的压缩字节数超过限额时抛出。</span>
+	 * @throws IOException <span class="en-US">If reading fails, the compressed data is invalid or truncated, the inflater cannot proceed, or the compressed-byte limit is exceeded.</span>
+	 *                     <span class="zh-CN">读取失败、压缩数据无效或截断、解压器无法继续，或已消耗的压缩字节数超过限额时抛出。</span>
 	 */
 	private int inflate(final byte[] bytes, final int offset, final int length) throws IOException {
 		while (true) {
@@ -492,10 +560,10 @@ public final class ZipArchiveInputStream extends ArchiveInputStream {
 			try {
 				n = this.inflater.inflate(bytes, offset, length);
 			} catch (DataFormatException e) {
-				throw new IOException("Invalid ZIP DEFLATE payload", e);
+				throw new ArchiveException(0x0000001A0288L, e);
 			}
 			if (this.inflater.getBytesRead() + this.encryptionOverhead > this.archiveOptions.getArchiveLimit().getMaxCompressedBytes()) {
-				throw new IOException("Compressed ZIP entry exceeds limit");
+				throw new ArchiveException(0x0000001A021BL);
 			}
 			if (n > 0) {
 				return n;
@@ -504,7 +572,7 @@ public final class ZipArchiveInputStream extends ArchiveInputStream {
 				return -1;
 			}
 			if (!this.inflater.needsInput() || this.inflater.needsDictionary()) {
-				throw new IOException("Invalid ZIP inflater state");
+				throw new ArchiveException(0x0000001A0292L);
 			}
 			if (this.aes != null) {
 				this.aes.authenticateCiphertext(this.compressed, this.lastInput);
@@ -552,101 +620,178 @@ public final class ZipArchiveInputStream extends ArchiveInputStream {
 	}
 
 	/**
-	 * <h3 class="en-US">Read and validate the data descriptor after a DEFLATE payload.</h3>
+	 * <h3 class="en-US">Finish a DEFLATE or STORE entry and validate its data descriptor.</h3>
+	 * <p class="en-US">
+	 *     After validation, update the header returned by {@link #getNextEntry()}
+	 *     with both sizes and the CRC and advance the logical position past the descriptor.
+	 * </p>
 	 *
-	 * <p class="en-US">Pushes back bytes left unused by the inflater and releases the inflater.
-	 * The local ZIP64 extra field and the actual compressed and uncompressed sizes determine
-	 * the width of the descriptor's size fields. The descriptor signature is optional.</p>
-	 * <p class="en-US">Checks both sizes and the final compression ratio, and verifies the CRC
-	 * when enabled. On success, fills in the sizes and CRC in the header previously returned
-	 * by {@link #getNextEntry()} and advances the logical position past the descriptor.</p>
+	 * <h3 class="zh-CN">完成 DEFLATE 或 STORE 条目的正文读取，并校验数据描述符。</h3>
+	 * <p class="zh-CN">
+	 *     校验通过后，将压缩大小、未压缩大小和 CRC 回填到 {@link #getNextEntry()} 返回的文件头中，并将逻辑位置推进到数据描述符之后。
+	 * </p>
 	 *
-	 * <h3 class="zh-CN">在 DEFLATE 正文结束后读取并校验数据描述符。</h3>
-	 *
-	 * <p class="zh-CN">将解压器未消耗的预读字节推回源流，并释放解压器。根据本地 ZIP64
-	 * 扩展字段及实际压缩、解压大小确定描述符中大小字段的宽度。描述符可以带签名或省略签名。</p>
-	 * <p class="zh-CN">核对压缩大小、解压大小和条目的最终压缩比，并在启用校验时核对 CRC。
-	 * 校验成功后，将大小和 CRC 回填到 {@link #getNextEntry()} 先前返回的文件头中，
-	 * 并将归档逻辑位置推进到描述符之后。</p>
-	 *
-	 * @throws IOException <span class="en-US">If pushback or reading fails, the descriptor
-	 *                     is truncated, a size or CRC check fails, or the final compression
-	 *                     ratio exceeds the configured limit.</span>
-	 *                     <span class="zh-CN">字节回推或读取失败、描述符截断、大小或 CRC 校验失败，
-	 *                     或最终压缩比超过配置限额时抛出。</span>
+	 * @throws IOException <span class="en-US">If the compression method is unsupported, the payload cannot be finalized, or the descriptor cannot be read or validated.</span>
+	 *                     <span class="zh-CN">不支持该压缩方法、正文收尾失败，或数据描述符读取或校验失败时抛出。</span>
 	 */
 	private void finishDescriptor() throws IOException {
+		final long stored;
+		switch (this.currentHeader.getCompressionMethod()) {
+			case ZipGlobals.COMP_DEFLATE:
+				try {
+					stored = this.finishDeflatePayload();
+				} finally {
+					this.releaseCipher();
+					this.inflater.end();
+					this.inflater = null;
+				}
+				break;
+			case ZipGlobals.COMP_STORE:
+				this.finishBoundedPayload();
+				stored = this.written;
+				break;
+			default:
+				throw new ArchiveException(0x0000001A0347L);
+		}
+		this.readAndVerifyDescriptor(stored);
+	}
+
+	/**
+	 * <h3 class="en-US">Handle DEFLATE read-ahead or padding and complete any decryption checks.</h3>
+	 * <h3 class="zh-CN">处理 DEFLATE 正文末尾的预读数据或填充，并完成必要的解密校验。</h3>
+	 *
+	 * @return <span class="en-US">Stored byte count including encryption overhead and excluding the descriptor.</span>
+	 *         <span class="zh-CN">实际存储字节数，包含加密开销，不含数据描述符。</span>
+	 * @throws IOException <span class="en-US">If reading or pushback fails, padding or authentication is invalid, or the stored size exceeds the configured limit.</span>
+	 *                     <span class="zh-CN">读取或回推失败、填充或认证校验失败，或存储大小超限时抛出。</span>
+	 */
+	private long finishDeflatePayload() throws IOException {
 		int tail = this.inflater.getRemaining();
 		if (this.paddedBlockSize > 0) {
-			// A block-aligned DEFLATE stream has a separate, full padding block.
 			if (tail == 0) {
 				this.dataStream.readFully(this.compressed, 0, this.paddedBlockSize);
 				RawUtils.clear(this.decryptedBlock);
 				this.decryptedBlock = this.strong.decryptDescriptorChunk(this.compressed, this.paddedBlockSize);
 				tail = this.paddedBlockSize;
 			}
+
 			for (int i = this.paddedBlockSize - tail; i < this.paddedBlockSize; i++) {
 				if (Byte.toUnsignedInt(this.decryptedBlock[i]) != tail) {
-					throw new IOException("Invalid Strong ZIP payload padding");
+					throw new ArchiveException(0x0000001A0273L);
 				}
 			}
+
 			this.encryptionOverhead = Math.addExact(this.encryptionOverhead, tail);
 		} else if (tail > 0) {
 			this.sourceStream.unread(this.compressed, this.lastInput - tail, tail);
 		}
+
 		long stored = Math.addExact(this.inflater.getBytesRead(), this.encryptionOverhead);
+
 		if (stored > this.archiveOptions.getArchiveLimit().getMaxCompressedBytes()) {
-			throw new IOException("Compressed ZIP entry exceeds limit");
+			throw new ArchiveException(0x0000001A021BL);
 		}
+
 		if (this.strong != null) {
 			this.strong.finishDescriptorCipher();
 		}
+
 		if (this.aes != null) {
 			this.aes.authenticateCiphertext(this.compressed, this.lastInput - tail);
 			this.aes.finish();
+
 			byte[] tag = new byte[ZipGlobals.AES_AUTH_LENGTH];
 			this.dataStream.readFully(tag);
+
 			if (!MessageDigest.isEqual(tag, this.aes.calculateAuthentication())) {
-				throw new IOException("Invalid ZIP AES authentication code");
+				throw new ArchiveException(0x0000001A0287L);
 			}
 		}
-		releaseCipher();
+
+		return stored;
+	}
+
+	/**
+	 * <h3 class="en-US">Close the entry stream and verify that the bounded payload was fully consumed.</h3>
+	 * <h3 class="zh-CN">关闭条目输入流，并确认限长流中的正文已全部读完。</h3>
+	 *
+	 * @throws IOException <span class="en-US">If closing fails or payload bytes remain unread.</span>
+	 *                     <span class="zh-CN">关闭失败或正文仍有未读字节时抛出。</span>
+	 */
+	private void finishBoundedPayload() throws IOException {
+		this.decodeStream.close();
+		this.decodeStream = null;
+
+		if (this.boundedStream.remaining() != 0L) {
+			throw new ArchiveException(0x0000001A0331L);
+		}
+
+		this.boundedStream = null;
+	}
+
+	/**
+	 * <h3 class="en-US">Read a data descriptor with or without a signature.</h3>
+	 * <p class="en-US">
+	 *     Check both sizes and the compression ratio. Verify the CRC when enabled
+	 *     and applicable to the entry's encryption format.
+	 * </p>
+	 *
+	 * <h3 class="zh-CN">读取带签名或无签名的数据描述符。</h3>
+	 * <p class="zh-CN">核对压缩大小、未压缩大小和压缩比。仅当启用校验且条目格式要求校验 CRC 时核对 CRC。</p>
+	 *
+	 * @param stored <span class="en-US">Actual stored byte count, excluding the descriptor.</span>
+	 *               <span class="zh-CN">条目实际存储字节数，不含数据描述符。</span>
+	 * @throws IOException <span class="en-US">If the descriptor is truncated, I/O fails, or a check fails.</span>
+	 *                     <span class="zh-CN">描述符截断、输入输出失败或校验失败时抛出。</span>
+	 */
+	private void readAndVerifyDescriptor(final long stored)
+			throws IOException {
 		this.zip64 = this.zip64 || stored >= ZipGlobals.ZIP_64_LIMIT || this.written >= ZipGlobals.ZIP_64_LIMIT;
-		this.inflater.end();
-		this.inflater = null;
+
 		long checksum = Integer.toUnsignedLong(Integer.reverseBytes(this.dataStream.readInt()));
+
 		boolean signed = false;
 		long compressedSize;
 		long plain;
+
 		if (checksum == ZipGlobals.EXTSIG) {
-			// An unsigned descriptor can have a CRC equal to the optional signature.
+			/* An unsigned descriptor's CRC may equal EXTSIG. Check both sizes before treating it as a signature.
+			 * 无签名描述符的 CRC 也可能等于 EXTSIG。先核对两个大小字段，再判断首字段是否为签名。 */
 			int bytes = this.zip64 ? 16 : 8;
 			byte[] lookahead = new byte[bytes];
+
 			this.dataStream.readFully(lookahead);
-			java.nio.ByteBuffer fields = java.nio.ByteBuffer.wrap(lookahead).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+
+			ByteBuffer fields = ByteBuffer.wrap(lookahead).order(ByteOrder.LITTLE_ENDIAN);
+
 			compressedSize = this.zip64 ? fields.getLong() : Integer.toUnsignedLong(fields.getInt());
 			plain = this.zip64 ? fields.getLong() : Integer.toUnsignedLong(fields.getInt());
-			if (checksum != crc.getValue() || compressedSize != stored || plain != this.written) {
+
+			if (checksum != this.crc.getValue() || compressedSize != stored || plain != this.written) {
 				this.sourceStream.unread(lookahead);
 				signed = true;
 				checksum = Integer.toUnsignedLong(Integer.reverseBytes(this.dataStream.readInt()));
-				compressedSize = descriptorSize();
-				plain = descriptorSize();
+				compressedSize = this.descriptorSize();
+				plain = this.descriptorSize();
 			}
 		} else {
-			compressedSize = descriptorSize();
-			plain = descriptorSize();
+			compressedSize = this.descriptorSize();
+			plain = this.descriptorSize();
 		}
+
 		if (compressedSize != stored || plain != this.written
-				|| (this.archiveOptions.isVerify() && ZipAdaptor.verifyCRC(this.currentHeader) && checksum != crc.getValue())) {
-			throw new IOException("Invalid ZIP data descriptor");
+				|| (this.archiveOptions.isVerify() && ZipAdaptor.verifyCRC(this.currentHeader) && checksum != this.crc.getValue())) {
+			throw new ArchiveException(0x0000001A028BL);
 		}
+
 		if ((double) this.written / Math.max(1L, stored) > this.archiveOptions.getArchiveLimit().getMaxCompressionRatio()) {
-			throw new IOException("ZIP compression ratio exceeds limit");
+			throw new ArchiveException(0x0000001A035DL);
 		}
+
 		this.reported.setCompressedSize(stored);
 		this.reported.setUncompressedSize(plain);
 		this.reported.setCrc32(checksum);
-		this.position = Math.addExact(this.position, Math.addExact(stored, (signed ? 8L : 4L) + (zip64 ? 16L : 8L)));
+
+		this.position = Math.addExact(this.position, Math.addExact(stored, (signed ? 8L : 4L) + (this.zip64 ? 16L : 8L)));
 	}
 }

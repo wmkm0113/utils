@@ -66,7 +66,7 @@ public final class RC4EncryptionProvider implements EncryptionProvider {
 		if (supportedKeySize(keyBitLength)) {
 			return EncryptionProvider.deriveKeyBytes(material, keyBitLength / Byte.SIZE);
 		}
-		throw new CryptoException(0x0000001B0004L);
+		throw new CryptoException(0x000000150014L, "RC4");
 	}
 
 	@Override
@@ -136,7 +136,7 @@ public final class RC4EncryptionProvider implements EncryptionProvider {
 	 */
 	private static void validate(final byte[] key) throws CryptoException {
 		if (key == null || !supportedKeySize(key.length * Byte.SIZE)) {
-			throw new CryptoException(0x0000001B0004L);
+			throw new CryptoException(0x000000150014L, "RC4");
 		}
 	}
 }

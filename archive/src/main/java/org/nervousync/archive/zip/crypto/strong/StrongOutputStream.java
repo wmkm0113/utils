@@ -17,6 +17,7 @@
 
 package org.nervousync.archive.zip.crypto.strong;
 
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.archive.enumerations.zip.StrongAccessMode;
 import org.nervousync.archive.options.ArchiveLimit;
 import org.nervousync.archive.security.StrongKey;
@@ -150,10 +151,10 @@ public final class StrongOutputStream extends CryptoOutputStream<StrongCryptoEng
 		Objects.requireNonNull(accessMode, "accessMode");
 		StrongKey.validate(algorithm, keyBitLength);
 		if (accessMode.usePassword() && (password == null || password.length == 0)) {
-			throw new IOException("ZIP password is required");
+			throw new ArchiveException(0x0000001A036CL);
 		}
 		if (accessMode.useCertificate() == certificates.isEmpty()) {
-			throw new IOException("Recipient list does not match access mode");
+			throw new ArchiveException(0x0000001A02E6L);
 		}
 
 		int flags = StrongKey.writeFlags(algorithm, accessMode);
@@ -191,7 +192,7 @@ public final class StrongOutputStream extends CryptoOutputStream<StrongCryptoEng
 			CryptoAdaptor adaptor = cipher.encryptor(sessionKey, iv);
 			encryptedValidation = adaptor.update(validation);
 			if (encryptedValidation.length != validation.length || erd.length > 65535) {
-				throw new IOException("Invalid Strong header data length");
+				throw new ArchiveException(0x0000001A0276L);
 			}
 			byte[] recipientBytes = recipients == null ? new byte[4]
 					: recipients.toDecryptionBytes((int) Math.min(Integer.MAX_VALUE, ArchiveLimit.DEFAULT_LIMIT.getMaxHeaderBytes()));
@@ -199,7 +200,7 @@ public final class StrongOutputStream extends CryptoOutputStream<StrongCryptoEng
 					Math.addExact(recipientBytes.length, encryptedValidation.length)));
 			int headerSize = Math.addExact(6 + iv.length, bodySize);
 			if (headerSize > ArchiveLimit.DEFAULT_LIMIT.getMaxHeaderBytes()) {
-				throw new IOException("Strong header exceeds configured limit");
+				throw new ArchiveException(0x0000001A02F4L);
 			}
 			byte[] header = ByteBuffer.allocate(headerSize).order(ByteOrder.LITTLE_ENDIAN)
 					.putShort((short) iv.length).put(iv).putInt(bodySize)

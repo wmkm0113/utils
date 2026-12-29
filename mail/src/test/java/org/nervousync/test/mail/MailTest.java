@@ -216,7 +216,7 @@ public final class MailTest extends BaseTest {
 												this.logger.info("Mail_Info_Title", receiveObject.getSubject());
 												this.logger.info("Mail_Info_Content", receiveObject.getContent());
 												receiveObject.getAttachFiles().forEach(filePath -> {
-													this.logger.info(filePath);
+													this.logger.info("Mail_Attachment_Path", filePath);
 													FileUtils.removeFile(filePath);
 												});
 											}));

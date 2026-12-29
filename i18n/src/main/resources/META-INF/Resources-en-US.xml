@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+    <entry key="enhance.i18n.provider.title">Enhance internationalization provider</entry>
+    <entry key="enhance.i18n.provider.description">Current provider using ICU4j implement i18n resource information, message resource files is JSON file</entry>
+</properties>

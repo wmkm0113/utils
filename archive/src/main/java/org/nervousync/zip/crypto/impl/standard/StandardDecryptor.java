@@ -71,11 +71,11 @@ public class StandardDecryptor implements Cryptor {
 	public static StandardDecryptor newInstance(final LocalFileHeader localFileHeader, final byte[] decryptorHeader)
 			throws ZipException {
 		if (localFileHeader == null) {
-			throw new ZipException(0x0000001B000FL);
+			throw new ZipException(0x0000001B000EL);
 		}
 
 		if (localFileHeader.getPassword() == null || localFileHeader.getPassword().length == 0) {
-			throw new ZipException(0x0000001B000DL);
+			throw new ZipException(0x0000001B0006L);
 		}
 
 		return new StandardDecryptor(localFileHeader, decryptorHeader);

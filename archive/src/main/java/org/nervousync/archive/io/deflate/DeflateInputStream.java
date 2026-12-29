@@ -18,6 +18,7 @@
 package org.nervousync.archive.io.deflate;
 
 import jakarta.annotation.Nonnull;
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.tree.huffman.HuffmanTree;
 
 import java.io.*;
@@ -226,7 +227,7 @@ public final class DeflateInputStream extends InputStream {
 	public int read(@Nonnull final byte[] bytes, final int offset, final int length) throws IOException {
 		Objects.checkFromIndexSize(offset, length, bytes.length);
 		if (this.closed) {
-			throw new IOException("Stream closed");
+			throw new ArchiveException(0x0000001A02EFL);
 		}
 		if (length == 0) {
 			return 0;
@@ -253,7 +254,7 @@ public final class DeflateInputStream extends InputStream {
 						this.bits = this.bitCount = 0;
 						this.stored = this.readBits(16);
 						if ((this.stored ^ this.readBits(16)) != 65535) {
-							throw invalid("Stored block length");
+							throw new ArchiveException(0x0000001A03CCL);
 						}
 						if (this.stored != 0) {
 							this.block = false;
@@ -265,7 +266,7 @@ public final class DeflateInputStream extends InputStream {
 					} else if (type == 2) {
 						this.readTrees();
 					} else {
-						throw invalid("Reserved block type");
+						throw new ArchiveException(0x0000001A03CDL);
 					}
 					this.block = true;
 				}
@@ -277,7 +278,7 @@ public final class DeflateInputStream extends InputStream {
 				if (symbol < 256) value = symbol;
 				else {
 					if (symbol > 285) {
-						throw invalid("Reserved length code");
+						throw new ArchiveException(0x0000001A03CEL);
 					}
 					int index = symbol - 257;
 					this.remaining = this.deflate64 && symbol == 285
@@ -285,11 +286,11 @@ public final class DeflateInputStream extends InputStream {
 							: LENGTH[index] + this.readBits(LENGTH_BITS[index]);
 					int code = this.decodeSymbol(this.distances);
 					if (code >= (this.deflate64 ? 32 : 30)) {
-						throw invalid("Reserved distance code");
+						throw new ArchiveException(0x0000001A03CFL);
 					}
 					this.distance = DISTANCE[code] + this.readBits(DISTANCE_BITS[code]);
 					if (this.distance > this.history) {
-						throw invalid("Distance exceeds available history");
+						throw new ArchiveException(0x0000001A03D0L);
 					}
 					continue;
 				}
@@ -322,7 +323,7 @@ public final class DeflateInputStream extends InputStream {
 				distanceCount = 1 + this.readBits(5),
 				codeCount = 4 + this.readBits(4);
 		if (literalCount > 286) {
-			throw invalid("Too many literal codes");
+			throw new ArchiveException(0x0000001A03D1L);
 		}
 		int[] lengths = new int[19];
 		for (int i = 0; i < codeCount; i++) {
@@ -336,7 +337,7 @@ public final class DeflateInputStream extends InputStream {
 			if (code < 16) lengths[index++] = code;
 			else {
 				if (code == 16 && index == 0) {
-					throw invalid("Missing previous code length");
+					throw new ArchiveException(0x0000001A03D2L);
 				}
 				int value = code == 16 ? lengths[index - 1] : 0;
 				int repeat;
@@ -348,13 +349,13 @@ public final class DeflateInputStream extends InputStream {
 					repeat = 11 + this.readBits(7);
 				}
 				if (repeat > lengths.length - index) {
-					throw invalid("Code length repeat overflow");
+					throw new ArchiveException(0x0000001A03D3L);
 				}
 				Arrays.fill(lengths, index, index + repeat, value);
 				index += repeat;
 			}
 		}
-		if (lengths[256] == 0) throw invalid("Missing end-of-block code");
+		if (lengths[256] == 0) throw new ArchiveException(0x0000001A03D4L);
 		this.literals = buildBook(Arrays.copyOf(lengths, literalCount), 15, true, false);
 		this.distances = buildBook(Arrays.copyOfRange(lengths, literalCount, lengths.length), 15, true, true);
 	}
@@ -403,20 +404,6 @@ public final class DeflateInputStream extends InputStream {
 	}
 
 	/**
-	 * <h3 class="en-US">Build an exception with a consistent malformed-data prefix.</h3>
-	 * <h3 class="zh-CN">创建带有统一格式错误前缀的异常。</h3>
-	 *
-	 * @param detail <span class="en-US">Reason for rejection</span>
-	 *               <span class="zh-CN">拒绝解码的原因</span>
-	 * @return <span class="en-US">Malformed-stream exception</span>
-	 * <span class="zh-CN">压缩流格式异常</span>
-	 */
-	@Nonnull
-	private static IOException invalid(final String detail) {
-		return new IOException("Invalid DEFLATE stream: " + detail);
-	}
-
-	/**
 	 * <h3 class="en-US">Validate format-specific code-length rules before delegating
 	 * canonical table construction to the shared HuffmanTree component.</h3>
 	 * <h3 class="zh-CN">先检查 Deflate 专属的码长规则，再交由共用的 HuffmanTree
@@ -442,7 +429,7 @@ public final class DeflateInputStream extends InputStream {
 
 		for (int length : lengths) {
 			if (length < 0 || length > maxLength) {
-				throw invalid("Invalid code length");
+				throw new ArchiveException(0x0000001A03D5L);
 			}
 			if (length > 0) {
 				counts[length]++;
@@ -454,24 +441,24 @@ public final class DeflateInputStream extends InputStream {
 			if (allowEmpty) {
 				return null;
 			}
-			throw invalid("Empty Huffman tree");
+			throw new ArchiveException(0x0000001A03D6L);
 		}
 
 		int left = 1;
 		for (int length = 1; length <= maxLength; length++) {
 			left = (left << 1) - counts[length];
 			if (left < 0) {
-				throw invalid("Oversubscribed Huffman tree");
+				throw new ArchiveException(0x0000001A03D7L);
 			}
 		}
 		if (left > 0 && !(allowSingle && max == 1)) {
-			throw invalid("Incomplete Huffman tree");
+			throw new ArchiveException(0x0000001A03D8L);
 		}
 
 		try {
 			return HuffmanTree.canonicalCodes(lengths);
 		} catch (IllegalArgumentException e) {
-			throw new IOException("Invalid DEFLATE Huffman tree", e);
+			throw new ArchiveException(0x0000001A025FL, e);
 		}
 	}
 
@@ -498,7 +485,7 @@ public final class DeflateInputStream extends InputStream {
 	 */
 	private int decodeSymbol(final HuffmanTree.Book book) throws IOException {
 		if (book == null) {
-			throw invalid("Missing distance tree");
+			throw new ArchiveException(0x0000001A03D9L);
 		}
 
 		int code = 0;
@@ -509,6 +496,6 @@ public final class DeflateInputStream extends InputStream {
 				return symbol;
 			}
 		}
-		throw invalid("Invalid Huffman code");
+		throw new ArchiveException(0x0000001A03DAL);
 	}
 }

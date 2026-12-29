@@ -18,6 +18,7 @@
 package org.nervousync.archive.tar.models.header;
 
 import jakarta.annotation.Nonnull;
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.archive.commons.TarGlobals;
 
 import java.io.IOException;
@@ -92,7 +93,7 @@ public final class HeaderBlock {
 	 */
 	public HeaderBlock(@Nonnull final byte[] headerBlock) throws IOException {
 		if (headerBlock.length != TarGlobals.LENGTH) {
-			throw new IOException("TAR header must contain exactly 512 bytes");
+			throw new ArchiveException(0x0000001A030AL);
 		}
 
 		this.name = copyRange(headerBlock, 0, 100);
@@ -114,7 +115,7 @@ public final class HeaderBlock {
 			}
 			long stored = octalToLong(headerBlock, 148, 8);
 			if (stored != unsigned && stored != signed) {
-				throw new IOException("TAR header checksum mismatch");
+				throw new ArchiveException(0x0000001A0309L);
 			}
 			int type = headerBlock[156] & 0xFF;
 			boolean control = type == 'M' || type == 'V';
@@ -125,21 +126,21 @@ public final class HeaderBlock {
 			} else if (zero(headerBlock, 257, 8)) {
 				format = control ? Format.GNU : Format.V7;
 			} else {
-				throw new IOException("Unsupported TAR magic/version");
+				throw new ArchiveException(0x0000001A0339L);
 			}
 
 			if (control && format != Format.GNU) {
-				throw new IOException("GNU volume header has incompatible layout");
+				throw new ArchiveException(0x0000001A024BL);
 			}
 
 			this.kind = Kind.of(type);
 			this.size = this.kind == Kind.VOLUME_LABEL && zero(headerBlock, 124, 12) ? 0 : number(headerBlock, 124, 12);
 			if (this.size < 0 || (kind == Kind.VOLUME_LABEL && this.size != 0)) {
-				throw new IOException("Invalid TAR size");
+				throw new ArchiveException(0x0000001A0281L);
 			}
 			this.entryOffset = this.kind == Kind.CONTINUATION ? number(headerBlock, 369, 12) : -1;
 			if (this.kind == Kind.CONTINUATION && this.entryOffset < 0) {
-				throw new IOException("Negative GNU continuation offset");
+				throw new ArchiveException(0x0000001A02C9L);
 			}
 			this.mode = control ? 0 : number(headerBlock, 100, 8);
 			this.lastModified = control && zero(headerBlock, 136, 12) ? 0 : number(headerBlock, 136, 12);
@@ -362,7 +363,7 @@ public final class HeaderBlock {
 		try {
 			return new BigInteger(bytes).longValueExact();
 		} catch (ArithmeticException exception) {
-			throw new IOException("TAR binary number exceeds long at " + offset, exception);
+			throw new ArchiveException(0x0000001A02F9L, exception, offset);
 		}
 	}
 
@@ -392,12 +393,12 @@ public final class HeaderBlock {
 			result = result * 8 + dataBytes[pos++] - '0';
 		}
 		if (pos == digits) {
-			throw new IOException("Missing TAR octal number at " + offset);
+			throw new ArchiveException(0x0000001A02BAL, offset);
 		}
 		while (pos < end) {
 			byte value = dataBytes[pos++];
 			if (value != 0 && value != ' ') {
-				throw new IOException("Invalid TAR octal number at " + offset);
+				throw new ArchiveException(0x0000001A027FL, offset);
 			}
 		}
 		return result;

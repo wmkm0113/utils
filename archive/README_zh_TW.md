@@ -1,6 +1,6 @@
 # utils-archive
 
-[English](README.md) | [简体中文](README_zh_CN.md) | [繁體中文](README_zh_TW.md)
+[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml)
 
 `utils-archive` 是 Nervousync Java Utilities 的封存模組，支援建立與讀取 ZIP、TAR 及其分卷封存檔。ZIP 也支援編輯既有封存檔、合併分卷、密碼與憑證加密，以及中央目錄保護。
 
@@ -35,11 +35,87 @@
 
 ## 功能範圍
 
+循序讀取 TAR 時，使用 `ArchiveFile.tarStream(source)` 開啟串流，呼叫 `getNextEntry()` 前進。已建立索引的封存檔可透過 `entryList()` 或 `entry(path)` 查詢。在可編輯的 ZIP 或單卷 TAR 中，可用 `renameEntry(source, target)` 暫存重新命名操作。目錄樹路徑以斜線結尾。受保護的 ZIP 中央目錄不支援重新命名。
+
+`commit(listener)` 回呼會回報目前項目已複製的儲存位元組數。回傳 `false` 可在發佈前取消。若要放棄待提交的變更，請在關閉前呼叫 `rollback()`。
+
+[ArchiveFile](src/main/java/org/nervousync/archive/ArchiveFile.java) · [CommitListener](src/main/java/org/nervousync/archive/core/CommitListener.java) · [TarRenameCommitTest](src/test/java/org/nervousync/archive/tar/TarRenameCommitTest.java) · [ZipEntryRenameTest](src/test/java/org/nervousync/archive/zip/ZipEntryRenameTest.java) · [ZipWorkflowAcceptanceTest](src/test/java/org/nervousync/archive/zip/ZipWorkflowAcceptanceTest.java)
+
+<details>
+<summary>完整範例 · ZIP 復原與重新命名</summary>
+
+加入下方相依套件，將此類別儲存為 `src/main/java/Demo.java`。範例使用暫存 ZIP，並透過 JDK 驗證結果。
+
+```java
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
+import java.util.zip.ZipOutputStream;
+import org.nervousync.archive.ArchiveFile;
+import org.nervousync.archive.data.LocalDataFile;
+import org.nervousync.archive.zip.ZipOptions;
+
+public class Demo {
+    public static void main(String[] args) throws Exception {
+        Path path = Files.createTempFile("reports-", ".zip");
+        try {
+            try (var out = new ZipOutputStream(Files.newOutputStream(path))) {
+                out.putNextEntry(new ZipEntry("draft.csv"));
+                out.write(42);
+                out.closeEntry();
+            }
+            byte[] original = Files.readAllBytes(path);
+            try (var zip = edit(path)) {
+                zip.renameEntry("draft.csv", "annual.csv");
+                zip.rollback();
+            }
+            if (!Arrays.equals(original, Files.readAllBytes(path))) {
+                throw new AssertionError("Rollback changed the archive");
+            }
+            System.out.println("PASS rollback");
+
+            try (var zip = edit(path)) {
+                zip.renameEntry("draft.csv", "annual.csv");
+            }
+            try (var zip = new ZipFile(path.toFile())) {
+                var entry = zip.getEntry("annual.csv");
+                if (entry == null || zip.getEntry("draft.csv") != null
+                        || zip.getInputStream(entry).read() != 42) {
+                    throw new AssertionError("Rename failed");
+                }
+                System.out.println("PASS draft.csv -> annual.csv");
+            }
+        } finally {
+            Files.deleteIfExists(path);
+        }
+    }
+
+    static ArchiveFile edit(Path path) throws Exception {
+        return ArchiveFile.zipFile(new LocalDataFile(path.toString(), "rw"),
+                                   ZipOptions.newBuilder().build());
+    }
+}
+```
+
+```sh
+mvn compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java "-Dexec.mainClass=Demo"
+```
+
+```text
+PASS rollback
+PASS draft.csv -> annual.csv
+```
+
+</details>
+
 | 操作 | ZIP | TAR |
 |------|-----|-----|
 | 建立封存檔、依路徑查詢項目、讀取一般檔案、完整解壓縮 | 支援 | 支援 |
 | 讀寫分卷封存檔 | 原生 ZIP 分卷及連續編號分卷 | STREAM、GNU 及 PAX 分卷 |
-| 編輯既有封存檔，取代或刪除項目 | 支援 | 不支援 |
+| 重新命名項目或目錄樹 | 支援，有限制 | 僅單卷 EDIT |
+| 取代或刪除項目 | 支援 | 不支援 |
 | 將分卷合併成新的單一封存檔 | 支援 | 未提供合併操作 |
 | 密碼、憑證及中央目錄保護 | 支援 | 不支援加密 |
 
@@ -92,10 +168,25 @@
 版本號應與專案實際使用的發行版本或本地建置保持一致。若目前分支版本尚未發佈，可在儲存庫根目錄執行：
 
 ```shell
-mvn -pl archive -am install -DskipTests
+mvn -pl "archive" -am install -DskipTests "-Dmaven.javadoc.skip=true"
 ```
 
-模組執行依賴包含 `utils-commons`、Jakarta Annotation API 和
+<details>
+<summary>Gradle (Kotlin DSL)</summary>
+
+```kotlin
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation("org.nervousync:utils-archive:1.4.0")
+}
+```
+
+</details>
+
+模組執行依賴包含 `utils-commons`、`utils-net`、Jakarta Annotation API 和
 Bouncy Castle。Commons Compress 在目前模組 POM 中為 **test**
 範圍，用於構造部分測試樣本，ZIP 生產實作不透過它完成讀寫。
 
@@ -303,7 +394,7 @@ static void writeAndExtractSplitTar(Path target, Path source, Path destination,
 ```java
 static void createBasicZip(Path target, Path sourceFile, Path sourceFolder) throws Exception {
 	writeArchive(target, ArchiveOptions.newBuilder().build(), ZipOptions.newBuilder().build(), archive -> {
-		archive.addFile("documents/readme.txt", sourceFile.toString(), "说明文件");
+		archive.addFile("documents/readme.txt", sourceFile.toString(), "說明檔");
 		archive.addDirectory("assets", sourceFolder.toString());
 	});
 }
@@ -316,7 +407,7 @@ static void createBasicZip(Path target, Path sourceFile, Path sourceFolder) thro
 ```java
 static void addWithWriter(Path target, Path source) throws Exception {
 	writeArchive(target, ArchiveOptions.newBuilder().build(), ZipOptions.newBuilder().build(), archive -> {
-		try (ResourceWriter writer = archive.openWriter("data/source.bin", "源文件").orElseThrow()) {
+		try (ResourceWriter writer = archive.openWriter("data/source.bin", "來源檔案").orElseThrow()) {
 			writer.write(source);
 			writer.finish();
 		}
@@ -341,7 +432,7 @@ static void writeStream(Path target, InputStream source) throws Exception {
 			.build();
 
 	writeArchive(target, ArchiveOptions.newBuilder().build(), ZipOptions.newBuilder().build(), archive -> {
-		try (ResourceWriter writer = archive.openWriter(entry.getEntryPath(), "流式数据").orElseThrow()) {
+		try (ResourceWriter writer = archive.openWriter(entry.getEntryPath(), "串流資料").orElseThrow()) {
 			try (OutputStream output = writer.openStream(entry)) {
 				source.transferTo(output);
 			}
@@ -383,7 +474,11 @@ static void writeTarGz(OutputStream destination, ArchiveEntry entry, InputStream
 }
 ```
 
-寫入多個檔案時，在同一個寫入器上逐次呼叫 `writeEntry`，最後呼叫 `finish()`。ZIP 寫入器會逐項暫存編碼後的內容，確定 CRC 和長度後再寫出本機檔案標頭。要產生一般 TAR，請將建構式的壓縮格式改為 `CompressionFraming.RAW`。
+請在同一個寫入器上為每個檔案呼叫一次 `writeEntry`，最後呼叫 `finish()`。若要產生一般 TAR，請在建構式中指定 `CompressionFraming.RAW`。
+
+`ZipArchiveOutputStream.writeEntry(...)` 會將每個項目編碼後存入暫存檔，確定 CRC 和長度後，才向目的串流寫出該項目的本機檔案標頭。請為每個同時運作的寫入器預留足以容納最大編碼項目的暫存空間。透過 HTTP 傳回 ZIP 時，第一個項目的大小會影響用戶端等待首批 ZIP 資料的時間。
+
+使用 `ZipCrypto + STORE` 時，寫入器會額外讀寫一次暫存檔，使用最終的 CRC 產生加密標頭的檢查位元組，並重新加密項目。寫入器會將通用旗標的 bit 3 設為 0，省略資料描述符。這樣一來，Zip4j 無須讀取中央目錄即可依序讀取該項目。
 
 `finish()` 成功返回後，目的串流中已有完整封存檔。輸入串流與目的串流均由呼叫端關閉。寫出失敗時，目的串流可能已收到部分位元組；重試時請使用新的目的串流。需要分卷時請使用以檔案為基礎的介面。
 
@@ -395,6 +490,22 @@ static void writeTarGz(OutputStream destination, ArchiveEntry entry, InputStream
 `archive.entryList()` 傳回獨立的 `List<String>`，依 ZIP 中央目錄順序或 TAR 成員順序列出索引路徑，包含明確建立的目錄並保留同名項目。呼叫端可以排序或修改這份副本。使用 `entry(path)` 可取得依名稱選取的項目中繼資料。
 
 ## 讀取與解壓縮
+
+### 依序讀取 ZIP 項目
+
+使用 `ArchiveFile.zipStream(source, options)` 依本機檔案標頭的順序讀取項目。每次讀取項目前，請先呼叫 `getNextEntry()`。關閉讀取器時，底層輸入串流 `source` 也會關閉。
+
+當通用旗標的 bit 3 為 1 時，項目內容後方會附上資料描述符（Data Descriptor）。下表僅適用於附有資料描述符的項目。
+
+| 壓縮方法 | 依序讀取的條件 |
+|---|---|
+| `DEFLATE` | 解碼器能辨識壓縮資料的結束位置，本機檔案標頭可省略長度。 |
+| `STORE` | 項目必須未加密，本機檔案標頭不得包含 ZIP64 額外欄位。標頭中的未壓縮長度必須為 1 至 `0xFFFFFFFE` 位元組，壓縮長度必須為 0 或等於未壓縮長度。 |
+| 其他方法 | `getNextEntry()` 會擲出 `IOException`。 |
+
+若 `STORE` 項目不符合上述條件，`getNextEntry()` 會擲出 `IOException`。若寫入端無法事先確定長度，可改用 `DEFLATE`，或在讀取端儲存完整封存檔，再透過 `ArchiveFile.zipFile(...)` 利用中央目錄讀取。
+
+對於附有資料描述符的項目，傳回的檔案標頭中，壓縮長度、未壓縮長度與 CRC 的初始值均為 `-1`。請持續讀取，直到 `read(...)` 傳回 `-1`，或呼叫 `getNextEntry()` 讓讀取器讀完目前項目的剩餘資料。描述符通過驗證後，讀取器會更新同一個檔案標頭物件中的這三個值。因此，切換項目時發生的例外可能來自上一個項目。
 
 ### 讀取項目到輸出串流
 
@@ -554,6 +665,8 @@ static ArchiveOptions separatePasswords(char[] entryPassword, char[] directoryPa
 欄位推斷模組會自動彈窗或迴圈重試；互動和重試應由業務組織。
 
 `PasswordProvider.fixed(password)` 預設使用舊式低位元組編碼；第二個參數傳入 `true` 可選擇 UTF-8，如上例所示。自訂 Provider 應在 `PasswordCredentials.of(password, utf8Encoding)` 中設定同一旗標。讀取時需符合壓縮檔產生時使用的編碼。檔案名字元集與密碼編碼相互獨立。
+
+與 [Zip4j 2.12.0](https://github.com/srikanth-lingala/zip4j/releases/tag/v2.12.0) 交換封存檔時，請依加密方法選擇密碼編碼。使用 ZipCrypto 時，編碼應與 Zip4j 的 `setUseUtf8CharsetForPasswords(...)` 設定一致。使用 WinZip AES 時，即使該旗標為 `false`，Zip4j 仍一律使用 UTF-8。透過 `utils-archive` 讀寫這類 AES 封存檔時，請明確指定 `PasswordProvider.fixed(password, true)`。讀取採用舊式低位元組編碼的既有 AES 封存檔時，仍使用 `PasswordProvider.fixed(password)`。
 
 ### ZipCrypto 與 WinZip AES
 
@@ -873,8 +986,11 @@ EDIT。用同一路徑寫入新項目可替換原項目，刪除透過
 static void editZip(Path target, Path replacement,
                     ArchiveOptions options, ZipOptions zipOptions) throws Exception {
 	writeArchive(target, options, zipOptions, archive -> {
-		archive.entry("obsolete.txt").ifPresent(archiveEntry -> archive.remove(archiveEntry));
-		archive.addFile("documents/current.txt", replacement.toString(), "替换内容");
+		var obsolete = archive.entry("obsolete.txt");
+		if (obsolete.isPresent()) {
+			archive.remove(obsolete.get());
+		}
+		archive.addFile("documents/current.txt", replacement.toString(), "取代內容");
 	});
 }
 ```
@@ -930,7 +1046,7 @@ static ArchiveEntry textEntry(String entryPath) throws Exception {
 			.lastModified(now)
 			.lastAccess(now)
 			.createTimestamp(now)
-			.unixMode(0x81A4) // 普通文件类型 0x8000 + 权限 0644 对应的 0x1A4
+			.unixMode(0x81A4) // 一般檔案類型 0x8000 加上權限 0644 對應的 0x1A4
 			.build();
 }
 ```
@@ -1139,6 +1255,8 @@ Record 與 Digital Signature 資料。
 
 ## 舊介面相容
 
+[從 utils-zip 移轉](../zip/README_zh_TW.md)
+
 模組保留 `org.nervousync.zip.ZipFile` 和
 `org.nervousync.zip.options.ZipOptions`
 ，提供舊式建立、新增、讀取、擷取、刪除、密碼設定、註解及分卷合併等方法。
@@ -1168,6 +1286,12 @@ mvn -pl archive -am test
 mvn -pl archive -am -Dtest=ZipFileTest -Dsurefire.failIfNoSpecifiedTests=false test
 ```
 
+執行 Zip4j 互通性測試，包含依序讀取 `ZipCrypto + STORE` 項目的測試案例。
+
+```shell
+mvn -pl archive -am "-Dtest=Zip4jInteropTest,Zip4jStoreStreamTest" "-Dsurefire.failIfNoSpecifiedTests=false" test
+```
+
 需要執行受開關控制的大 ZIP 測試案例時：
 
 ```shell
@@ -1193,7 +1317,7 @@ mvn -pl archive -am "-Dtest=Tar*Test,UstarHeaderWriterTest" -Dsurefire.failIfNoS
 
 目前使用時還需瞭解：
 
-1. ZIP 支援編輯既有封存檔及合併分卷。TAR 支援 READ 和 CREATE 模式。對 TAR 呼叫刪除操作不會生效，既有封存檔的待寫變更也無法提交。模組未提供 7z 封存檔工廠。
+1. ZIP 支援編輯既有封存檔及合併分卷。TAR 支援 `READ` 和 `CREATE`。單卷 TAR 還可在 `EDIT` 模式下透過 `renameEntry(...)` 重新命名檔案或目錄樹。一般寫入請使用 `CREATE`，同一個工作階段中不能混用重新命名與暫存寫入。TAR 不支援刪除項目，在可寫入的 TAR 工作階段中呼叫 `remove(...)` 會擲出 `ArchiveException`。模組未提供 7z 封存檔工廠。
 2. ZIP 項目和受保護中央目錄支援 STORE/DEFLATE/DEFLATE64/BZIP2/LZMA/XZ；`LZMA1` 對應方法 14，`LZMA2` 對應使用 XZ 封裝的方法 95。XZ 每個 Block 僅支援單個 LZMA2 篩選器；BCJ、Delta、篩選器鏈及 Zstandard 尚未實作。Deflate64 寫入目前採用未壓縮區塊或固定 Huffman 區塊。
 3. `WritableOptions`、部分舊式目錄選擇欄位和 `StreamOwner`
    已存在，但尚未完整接入新 `ArchiveFile` 工作流。

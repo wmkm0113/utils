@@ -111,10 +111,11 @@ public final class RC2EncryptionProvider implements EncryptionProvider {
 	 */
 	private static void validate(final byte[] key, final byte[] iv) {
 		if (key == null
-				|| invalidKeySize(key.length * Byte.SIZE)
-				|| iv == null
-				|| iv.length != BLOCK_SIZE) {
-			throw new CryptoException(0x0000001B0004L);
+				|| invalidKeySize(key.length * Byte.SIZE)) {
+			throw new CryptoException(0x000000150014L, "RC2");
+		}
+		if (iv == null || iv.length != BLOCK_SIZE) {
+			throw new CryptoException(0x000000150015L);
 		}
 	}
 }

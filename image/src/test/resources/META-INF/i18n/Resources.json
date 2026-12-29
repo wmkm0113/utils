@@ -1,0 +1,26 @@
+{
+  "groupId": "org.nervousync",
+  "bundle": "utils-image",
+  "alias": {
+    "en": "en-US",
+    "zh": "zh-CN"
+  },
+  "messages": {
+    "en-US": {
+      "Execute_Begin_Test": {
+        "pattern": "Starting execute class {0} method: {1}"
+      },
+      "Execute_End_Test": {
+        "pattern": "Execute class {0} method: {1} finished"
+      }
+    },
+    "zh-CN": {
+      "Execute_Begin_Test": {
+        "pattern": "开始执行测试类 {0} 的 {1} 方法"
+      },
+      "Execute_End_Test": {
+        "pattern": "执行测试类 {0} 的 {1} 方法结束"
+      }
+    }
+  }
+}

@@ -523,7 +523,7 @@ public final class ZipSplitInputStream extends ArchiveInputStream {
 	@Override
 	protected void ensureOpen() throws IOException {
 		if (this.closed) {
-			throw new IOException("Stream closed");
+			throw new ArchiveException(0x0000001A0051L);
 		}
 	}
 

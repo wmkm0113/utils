@@ -18,6 +18,7 @@ package org.nervousync.archive.io.lzma;
 
 import jakarta.annotation.Nonnull;
 
+import org.nervousync.archive.exceptions.ArchiveException;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.Objects;
@@ -170,8 +171,8 @@ public final class LZMA2OutputStream extends OutputStream {
 				}
 			}
 		} catch (IOException error) {
-			this.failure = error;
-			throw error;
+			this.failure = ArchiveException.propagate(0x0000001A03A7L, error);
+			throw this.failure;
 		}
 	}
 
@@ -192,7 +193,7 @@ public final class LZMA2OutputStream extends OutputStream {
 	@Override
 	public void flush() throws IOException {
 		if (this.closed) {
-			throw new IOException("LZMA2 output closed");
+			throw new ArchiveException(0x0000001A02AFL);
 		}
 		if (this.failure != null) {
 			throw this.failure;
@@ -203,8 +204,8 @@ public final class LZMA2OutputStream extends OutputStream {
 			}
 			this.output.flush();
 		} catch (IOException error) {
-			this.failure = error;
-			throw error;
+			this.failure = ArchiveException.propagate(0x0000001A03A9L, error);
+			throw this.failure;
 		}
 	}
 
@@ -224,7 +225,7 @@ public final class LZMA2OutputStream extends OutputStream {
 	 */
 	public void finish() throws IOException {
 		if (this.closed) {
-			throw new IOException("LZMA2 output closed");
+			throw new ArchiveException(0x0000001A02AFL);
 		}
 		if (this.failure != null) {
 			throw this.failure;
@@ -238,8 +239,8 @@ public final class LZMA2OutputStream extends OutputStream {
 			this.output.flush();
 			this.finished = true;
 		} catch (IOException error) {
-			this.failure = error;
-			throw error;
+			this.failure = ArchiveException.propagate(0x0000001A03A8L, error);
+			throw this.failure;
 		}
 	}
 
@@ -284,7 +285,7 @@ public final class LZMA2OutputStream extends OutputStream {
 			}
 		}
 		if (error != null) {
-			throw error;
+			throw ArchiveException.propagate(0x0000001A03AAL, error);
 		}
 	}
 
@@ -358,7 +359,7 @@ public final class LZMA2OutputStream extends OutputStream {
 	 */
 	private void ensureWritable() throws IOException {
 		if (this.closed || this.finished) {
-			throw new IOException("LZMA2 output closed/finished");
+			throw new ArchiveException(0x0000001A02B0L);
 		}
 		if (this.failure != null) {
 			throw this.failure;

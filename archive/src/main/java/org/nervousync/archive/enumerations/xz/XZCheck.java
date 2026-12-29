@@ -17,6 +17,7 @@
 
 package org.nervousync.archive.enumerations.xz;
 
+import org.nervousync.archive.exceptions.ArchiveException;
 import java.io.IOException;
 
 /**
@@ -112,6 +113,6 @@ public enum XZCheck {
 				return check;
 			}
 		}
-		throw new IOException("Unsupported XZ check code: " + code);
+		throw new ArchiveException(0x0000001A033EL, code);
 	}
 }

@@ -3,4 +3,6 @@
 <!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
 <properties>
     <entry key="Scan_Field_Result">Scanning class: {0} password field mapping: {1}</entry>
+    <entry key="Execute_Begin_Test">Starting execute class {0} method: {1}</entry>
+    <entry key="Execute_End_Test">Execute class {0} method: {1} finished</entry>
 </properties>

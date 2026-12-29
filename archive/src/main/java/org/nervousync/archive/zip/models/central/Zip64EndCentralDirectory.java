@@ -18,6 +18,7 @@
 package org.nervousync.archive.zip.models.central;
 
 import jakarta.annotation.Nonnull;
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.commons.zip.ZipGlobals;
 
 import java.io.IOException;
@@ -426,7 +427,7 @@ public final class Zip64EndCentralDirectory {
 					|| this.totalEntries < this.entriesOnThisDisk
 					|| this.centralDirectorySize < 0L
 					|| this.centralDirectoryOffset < 0L) {
-				throw new IOException("Invalid ZIP64 EOCD fields");
+				throw new ArchiveException(0x0000001A0293L);
 			}
 			byte[] extraBytes = this.extensibleDataSector == null ? new byte[0] : this.extensibleDataSector;
 			byte[] hash = new byte[0];
@@ -441,7 +442,7 @@ public final class Zip64EndCentralDirectory {
 				if (hash.length > ZipGlobals.ZIP_16_LIMIT
 						|| protection.getCompressedSize() < 0L
 						|| protection.getUncompressedSize() < 0L) {
-					throw new IOException("Invalid ZIP64 EOCD protection fields");
+					throw new ArchiveException(0x0000001A0294L);
 				}
 				protectionLength = 28 + hash.length;
 				minimumVersion = 62;
@@ -449,7 +450,7 @@ public final class Zip64EndCentralDirectory {
 
 			long recordSize = 44L + protectionLength + extraBytes.length;
 			if (recordSize > Integer.MAX_VALUE - 12L) {
-				throw new IOException("ZIP64 EOCD is too large for a byte array");
+				throw new ArchiveException(0x0000001A0373L);
 			}
 
 			ByteBuffer buffer = ByteBuffer.allocate((int) (12L + recordSize)).order(ByteOrder.LITTLE_ENDIAN);

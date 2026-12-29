@@ -35,27 +35,27 @@
                     <xsd:documentation>Receive server config</xsd:documentation>
                 </xsd:annotation>
             </xsd:element>
-            <xsd:element name="storage_path" type="xsd:string">
+            <xsd:element name="storage_path" type="xsd:string" minOccurs="0">
                 <xsd:annotation>
                     <xsd:documentation>Receive attaches file save path</xsd:documentation>
                 </xsd:annotation>
             </xsd:element>
-            <xsd:element name="key_store_path" type="xsd:string">
+            <xsd:element name="key_store_path" type="xsd:string" minOccurs="0">
                 <xsd:annotation>
                     <xsd:documentation>Key store path</xsd:documentation>
                 </xsd:annotation>
             </xsd:element>
-            <xsd:element name="key_store_password" type="xsd:string">
+            <xsd:element name="key_store_password" type="xsd:string" minOccurs="0">
                 <xsd:annotation>
                     <xsd:documentation>Key store password</xsd:documentation>
                 </xsd:annotation>
             </xsd:element>
-            <xsd:element name="alias_name" type="xsd:string">
+            <xsd:element name="alias_name" type="xsd:string" minOccurs="0">
                 <xsd:annotation>
                     <xsd:documentation>Item alias name</xsd:documentation>
                 </xsd:annotation>
             </xsd:element>
-            <xsd:element name="key_password" type="xsd:string">
+            <xsd:element name="key_password" type="xsd:string" minOccurs="0">
                 <xsd:annotation>
                     <xsd:documentation>Private key password</xsd:documentation>
                 </xsd:annotation>

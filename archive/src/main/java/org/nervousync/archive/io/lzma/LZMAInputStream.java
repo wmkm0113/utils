@@ -16,6 +16,7 @@
  */
 package org.nervousync.archive.io.lzma;
 
+import org.nervousync.archive.exceptions.ArchiveException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Objects;
@@ -149,7 +150,7 @@ public final class LZMAInputStream extends InputStream {
 		}
 		int packed = properties[0] & 255;
 		if (packed >= 225) {
-			throw new IOException("Invalid LZMA properties");
+			throw new ArchiveException(0x0000001A0265L);
 		}
 		long declared = 0;
 		for (int index = 0; index < 4; index++) {
@@ -157,7 +158,7 @@ public final class LZMAInputStream extends InputStream {
 		}
 		long dictionaryLimit = Math.max(4096L, declared);
 		if (dictionaryLimit > maxDictionary) {
-			throw new IOException("LZMA dictionary exceeds configured bound");
+			throw new ArchiveException(0x0000001A02A4L);
 		}
 		int allocation = (int) dictionaryLimit;
 		if (expectedSize >= 0) {
@@ -190,7 +191,7 @@ public final class LZMAInputStream extends InputStream {
 		LZMACodec.readByte(input);
 		int size = LZMACodec.readByte(input) | (LZMACodec.readByte(input) << 8);
 		if (size != 5) {
-			throw new IOException("Unsupported ZIP LZMA properties size: " + size);
+			throw new ArchiveException(0x0000001A033FL, size);
 		}
 		byte[] properties = new byte[5];
 		for (int index = 0; index < 5; index++) {
@@ -259,7 +260,7 @@ public final class LZMAInputStream extends InputStream {
 			size |= (long) LZMACodec.readByte(input) << (index * 8);
 		}
 		if (size < -1) {
-			throw new IOException("Unsupported LZMA-Alone size");
+			throw new ArchiveException(0x0000001A0333L);
 		}
 		return new LZMAInputStream(input, properties, size, true, DEFAULT_MAX_DICTIONARY, true);
 	}
@@ -298,7 +299,7 @@ public final class LZMAInputStream extends InputStream {
 	 */
 	private void ensureOpen() throws IOException {
 		if (this.closed) {
-			throw new IOException("LZMA stream closed");
+			throw new ArchiveException(0x0000001A02ABL);
 		}
 		if (this.failure != null) {
 			throw this.failure;
@@ -356,7 +357,7 @@ public final class LZMAInputStream extends InputStream {
 				if (this.expectedSize >= 0 && this.produced == this.expectedSize
 						&& (!this.endMarker || (this.optionalEndMarker && this.range.finished()))) {
 					if (this.decoder.hasPending() || !this.range.finished()) {
-						throw new IOException("Invalid size-delimited LZMA end");
+						throw new ArchiveException(0x0000001A029FL);
 					}
 					this.finished = true;
 					break;
@@ -364,21 +365,21 @@ public final class LZMAInputStream extends InputStream {
 				int value = this.decoder.readByte(this.range, this.endMarker);
 				if (value == -1) {
 					if (this.expectedSize >= 0 && this.produced != this.expectedSize) {
-						throw new IOException("Invalid LZMA EOS/size");
+						throw new ArchiveException(0x0000001A0263L);
 					}
 					this.finished = true;
 					break;
 				}
 				if (this.expectedSize >= 0 && this.produced >= this.expectedSize) {
-					throw new IOException("LZMA output exceeds declared size");
+					throw new ArchiveException(0x0000001A02A9L);
 				}
 				bytes[offset + count++] = (byte) value;
 				this.produced++;
 			}
 			return count == 0 ? -1 : count;
 		} catch (IOException error) {
-			this.failure = error;
-			throw error;
+			this.failure = ArchiveException.propagate(0x0000001A03A6L, error);
+			throw this.failure;
 		}
 	}
 

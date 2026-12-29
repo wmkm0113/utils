@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+    <entry key="nano.id.generator.name">简短识别码</entry>
+    <entry key="snowflake.id.generator.name">雪花算法生成识别码</entry>
+    <entry key="version1.cuid.id.generator.name">高性能、可预测且适用于分布式环境的唯一标识符 版本1</entry>
+    <entry key="version2.cuid.id.generator.name">高性能、可预测且适用于分布式环境的唯一标识符 版本2</entry>
+    <entry key="ulid.id.generator.name">通用唯一字典排序标识符</entry>
+    <entry key="version1.uuid.id.generator.name">通用唯一识别码 版本1</entry>
+    <entry key="version2.uuid.id.generator.name">通用唯一识别码 版本2</entry>
+    <entry key="version3.uuid.id.generator.name">通用唯一识别码 版本3</entry>
+    <entry key="version4.uuid.id.generator.name">通用唯一识别码 版本4</entry>
+    <entry key="version5.uuid.id.generator.name">通用唯一识别码 版本5</entry>
+    <entry key="version6.uuid.id.generator.name">通用唯一识别码 版本6</entry>
+    <entry key="version7.uuid.id.generator.name">通用唯一识别码 版本7</entry>
+    <entry key="spark.id.generator.name">快速、可排序、简短的唯一识别码</entry>
+</properties>

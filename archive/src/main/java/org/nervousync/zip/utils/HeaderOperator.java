@@ -75,7 +75,10 @@ public final class HeaderOperator {
 	 */
 	public static int writeExtendedLocalHeader(final LocalFileHeader localFileHeader, final OutputStream outputStream)
 			throws ZipException, DataInvalidException, IOException {
-		if (localFileHeader == null || outputStream == null) {
+		if (localFileHeader == null) {
+			throw new ZipException(0x0000001B000EL);
+		}
+		if (outputStream == null) {
 			throw new ZipException(0x0000001B002EL);
 		}
 
@@ -92,7 +95,7 @@ public final class HeaderOperator {
 		} else {
 			if (localFileHeader.getCompressedSize() >= ZipGlobals.ZIP_64_LIMIT
 					|| localFileHeader.getOriginalSize() >= ZipGlobals.ZIP_64_LIMIT) {
-				throw new ZipException(0x0000001B0048L);
+				throw new ZipException(0x0000001B005CL);
 			}
 
 			// Compressed size
@@ -103,7 +106,7 @@ public final class HeaderOperator {
 
 		int expectSize = localFileHeader.isWriteCompressSizeInZip64ExtraRecord() ? 24 : 16;
 		if (headerBytes.size() != expectSize) {
-			throw new ZipException(0x0000001B0048L);
+			throw new ZipException(0x0000001B005BL);
 		}
 
 		headerBytes.writeTo(outputStream);

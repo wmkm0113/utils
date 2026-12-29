@@ -17,6 +17,7 @@
 package org.nervousync.zip.io.input;
 
 import jakarta.annotation.Nonnull;
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.commons.Globals;
 import org.nervousync.commons.zip.ZipGlobals;
 import org.nervousync.exceptions.zip.ZipException;
@@ -199,7 +200,7 @@ public class PartInputStream extends InputStream {
 					try {
 						this.decryptor.process(b, off, count);
 					} catch (ZipException e) {
-						throw new IOException(e);
+						throw ArchiveException.wrap(0x0000001A03A1L, e);
 					}
 				}
 
@@ -212,7 +213,7 @@ public class PartInputStream extends InputStream {
 
 			return count;
 		} catch (ZipException e) {
-			throw new IOException(e);
+			throw ArchiveException.wrap(0x0000001A03A1L, e);
 		}
 	}
 

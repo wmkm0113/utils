@@ -175,11 +175,11 @@ public final class StrongInputStream extends CryptoInputStream<StrongCryptoEngin
 		StrongAccessMode accessMode = StrongAccessMode.from(encryptionInfo.getFlags());
 		if (accessMode.useCertificate()) {
 			if (decryptionHeader.getRecipients() == null) {
-				throw new IOException("Missing Strong recipient table");
+				throw new ArchiveException(0x0000001A02B7L);
 			}
 			decryptionHeader.getRecipients().verifyCentral(encryptionInfo.getCertificateData(), ZipGlobals.MAX_RECIPIENTS);
 		} else if (encryptionInfo.getCertificateData().length != 0 || decryptionHeader.getRecipients() != null) {
-			throw new IOException("Unexpected certificate recipients in password-only entry");
+			throw new ArchiveException(0x0000001A032CL);
 		}
 
 		EncryptionProvider cipher = EncryptionProvider.resolve(decryptionHeader.getAlgorithm());
@@ -256,11 +256,11 @@ public final class StrongInputStream extends CryptoInputStream<StrongCryptoEngin
 		EncryptionProvider erdCipher = EncryptionProvider.resolve(erdAlgorithm);
 		List<byte[]> candidates = new ArrayList<>();
 		byte[] erdIv = StrongKey.cipherIV(erdCipher, ivData);
-		IOException lastFailure = null;
+		ArchiveException lastFailure = null;
 		try {
 			if (accessMode.useCertificate() && certificateProvider != null) {
 				if (decryptionHeader.getRecipients() == null) {
-					throw new IOException("Missing Strong recipient table");
+					throw new ArchiveException(0x0000001A02B7L);
 				}
 
 				candidates.addAll(StrongKey.unwrapCandidates(archivePath, entryPath,
@@ -288,7 +288,7 @@ public final class StrongInputStream extends CryptoInputStream<StrongCryptoEngin
 					}
 				}
 			} else if (candidates.isEmpty()) {
-				throw new IOException("No usable credentials for this ZIP stream");
+				throw new ArchiveException(0x0000001A02CCL);
 			}
 			for (byte[] master : candidates) {
 				byte[] randomData = null, material = null, fileKey = null, validation = null;
@@ -299,12 +299,12 @@ public final class StrongInputStream extends CryptoInputStream<StrongCryptoEngin
 					CryptoAdaptor decryptor = cipher.decryptor(fileKey, ivData);
 					validation = decryptor.update(decryptionHeader.getEncryptedValidationData());
 					if (validation.length != decryptionHeader.getEncryptedValidationData().length) {
-						throw new IOException("Invalid validation block length");
+						throw new ArchiveException(0x0000001A02A2L);
 					}
 					verifyValidationData(validation);
 					return new StrongCryptoEngine(CryptoMode.DECRYPT, cipher, decryptor, fileKey, expectSize);
 				} catch (IOException | org.nervousync.exceptions.crypto.CryptoException failure) {
-					lastFailure = failure instanceof IOException ? (IOException) failure : new IOException(failure);
+					lastFailure = ArchiveException.wrap(0x0000001A0395L, failure);
 				} finally {
 					RawUtils.clear(randomData);
 					RawUtils.clear(material);
@@ -313,7 +313,7 @@ public final class StrongInputStream extends CryptoInputStream<StrongCryptoEngin
 				}
 			}
 			throw (lastFailure == null)
-					? new IOException("No supplied password or recipient private key could decrypt this ZIP stream")
+					? new ArchiveException(0x0000001A02CBL)
 					: lastFailure;
 		} finally {
 			candidates.forEach(RawUtils::clear);

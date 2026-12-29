@@ -274,7 +274,7 @@ public final class ZipFile implements Cloneable {
 	                                    final long splitLength, final String... addFiles) throws ZipException {
 		ZipFile.checkFilePath(filePath);
 		if (addFiles == null || addFiles.length == 0) {
-			throw new ZipException(0x0000001B001BL);
+			throw new ZipException(0x0000001B005FL);
 		}
 
 		ZipFile zipFile = ZipFile.createZipFile(filePath, zipOptions.getCharsetEncoding(), splitArchive, splitLength);
@@ -478,7 +478,7 @@ public final class ZipFile implements Cloneable {
 	 */
 	public int readEntryLength(final String entryPath) throws ZipException {
 		if (FileUtils.isExists(this.filePath) && this.splitArchive) {
-			throw new ZipException(0x0000001B0018L);
+			throw new ZipException(0x0000001B0060L);
 		}
 		return this.readEntryLength(this.retrieveGeneralFileHeader(entryPath));
 	}
@@ -515,7 +515,7 @@ public final class ZipFile implements Cloneable {
 	 */
 	public byte[] readEntry(final String entryPath, final long position, final int readLength) throws ZipException {
 		if (FileUtils.isExists(this.filePath) && this.splitArchive) {
-			throw new ZipException(0x0000001B0018L);
+			throw new ZipException(0x0000001B0060L);
 		}
 
 		return this.readEntry(this.retrieveGeneralFileHeader(entryPath), position, readLength);
@@ -534,7 +534,7 @@ public final class ZipFile implements Cloneable {
 	 */
 	public InputStream entryInputStream(final String entryPath) throws ZipException {
 		if (FileUtils.isExists(this.filePath) && this.splitArchive) {
-			throw new ZipException(0x0000001B0018L);
+			throw new ZipException(0x0000001B0060L);
 		}
 		return this.openInputStream(this.retrieveGeneralFileHeader(entryPath));
 	}
@@ -750,7 +750,7 @@ public final class ZipFile implements Cloneable {
 			this.removeFilesIfExists(this.listFolderGeneralFileHeaders(folderPath));
 			return;
 		}
-		throw new ZipException(0x0000001B0025L, folderPath);
+		throw new ZipException(0x0000001B0026L, folderPath);
 	}
 
 	/**
@@ -845,7 +845,7 @@ public final class ZipFile implements Cloneable {
 			return;
 		} else {
 			if (!FileUtils.isExists(this.filePath)) {
-				throw new ZipException(0x0000001B001BL);
+				throw new ZipException(0x0000001A0005L);
 			}
 
 			if (this.endCentralDirectoryRecord == null) {
@@ -912,7 +912,7 @@ public final class ZipFile implements Cloneable {
 		String charsetEncoding = StringUtils.isEmpty(charset) ? Globals.DEFAULT_SYSTEM_CHARSET : charset;
 
 		if (!FileUtils.isExists(this.filePath)) {
-			throw new ZipException(0x0000001B001BL);
+			throw new ZipException(0x0000001A0005L);
 		}
 
 		if (this.endCentralDirectoryRecord == null) {
@@ -1460,7 +1460,7 @@ public final class ZipFile implements Cloneable {
 		}
 
 		if (inputStream == null) {
-			throw new ZipException(0x0000001B0031L);
+			throw new ZipException(0x0000001B0022L);
 		}
 
 		try (ZipOutputStream outputStream = this.openOutputStream()) {
@@ -1504,7 +1504,7 @@ public final class ZipFile implements Cloneable {
 	 */
 	private void addFolderToZip(final String folderPath, final ZipOptions zipOptions) throws ZipException {
 		if (StringUtils.isEmpty(folderPath) || !FileUtils.isExists(folderPath)) {
-			throw new ZipException(0x0000001B0031L);
+			throw new ZipException(0x0000001B001EL);
 		}
 
 		if (!FileUtils.isDirectory(folderPath)) {
@@ -1613,7 +1613,7 @@ public final class ZipFile implements Cloneable {
 			if (e instanceof ZipException) {
 				throw (ZipException) e;
 			} else {
-				throw new ZipException(0x0000001B0015L, e);
+				throw new ZipException(0x0000001B0061L, e);
 			}
 		}
 	}
@@ -1647,7 +1647,7 @@ public final class ZipFile implements Cloneable {
 					FileUtils.makeDir(destPath);
 				}
 				if (!FileUtils.isDirectory(destPath)) {
-					throw new ZipException(0x0000001B0038L);
+					throw new ZipException(0x0000001B0038L, destPath);
 				}
 
 				this.extractFileToPath(generalFileHeader, destPath, ignoreFileAttr);
@@ -1675,7 +1675,7 @@ public final class ZipFile implements Cloneable {
 	 */
 	private void addFilesToZip(final List<String> fileList, final ZipOptions zipOptions) throws ZipException {
 		if (CollectionUtils.isEmpty(fileList)) {
-			throw new ZipException(0x0000001B0031L);
+			throw new ZipException(0x0000001B005FL);
 		}
 
 		if (this.endCentralDirectoryRecord == null) {
@@ -1976,7 +1976,7 @@ public final class ZipFile implements Cloneable {
 	private void copyFile(final StandardFile input, final OutputStream outputStream, final long start, final long end)
 			throws ZipException {
 		if (input == null) {
-			throw new ZipException(0x0000001B0031L);
+			throw new ZipException(0x0000001B0013L);
 		}
 
 		if (outputStream == null) {
@@ -2064,7 +2064,7 @@ public final class ZipFile implements Cloneable {
 				}
 			}
 		} catch (IOException e) {
-			throw new ZipException(0x0000001B004EL, e);
+			throw new ZipException(0x0000001B0043L, e);
 		}
 
 		try {
@@ -2100,19 +2100,19 @@ public final class ZipFile implements Cloneable {
 			try {
 				tempMacBytes = ((AESDecryptor) this.decryptor).calculateAuthenticationBytes();
 			} catch (CryptoException e) {
-				throw new ZipException(0x0000001B0019L);
+				throw new ZipException(0x0000001B0062L, e);
 			}
 			byte[] storedMac = ((AESDecryptor) this.decryptor).getStoredMac();
 			byte[] calculateMac = new byte[ZipGlobals.AES_AUTH_LENGTH];
 
 			if (storedMac == null) {
-				throw new ZipException(0x0000001B0019L);
+				throw new ZipException(0x0000001B0055L);
 			}
 
 			System.arraycopy(tempMacBytes, 0, calculateMac, 0, ZipGlobals.AES_AUTH_LENGTH);
 
 			if (!Arrays.equals(calculateMac, storedMac)) {
-				throw new ZipException(0x0000001B0019L);
+				throw new ZipException(0x0000001B0063L);
 			}
 		}
 	}
@@ -2230,7 +2230,7 @@ public final class ZipFile implements Cloneable {
 			LocalFileHeader localFileHeader = this.readLocalFileHeader(input, generalFileHeader);
 
 			if (localFileHeader.getCompressionMethod() != generalFileHeader.getCompressionMethod()) {
-				throw new ZipException(0x0000001B004AL);
+				throw new ZipException(0x0000001B0064L);
 			}
 
 			if (localFileHeader.isEncrypted()) {
@@ -2369,12 +2369,12 @@ public final class ZipFile implements Cloneable {
 		entryPath = StringUtils.replace(entryPath, ZipGlobals.DEFAULT_ZIP_PAGE_SEPARATOR, Globals.DEFAULT_PAGE_SEPARATOR);
 		Path relative = Path.of(entryPath).normalize();
 		if (relative.isAbsolute() || relative.getNameCount() == 0 || relative.startsWith("..")) {
-			throw new ZipException(0x0000001B0038L, entryName);
+			throw new ZipException(0x0000001B0065L, entryName);
 		}
 
 		Path target = rootPath.resolve(relative).normalize();
 		if (!target.startsWith(rootPath)) {
-			throw new ZipException(0x0000001B0038L, entryName);
+			throw new ZipException(0x0000001B0065L, entryName);
 		}
 		Path lastDirectory = directory ? target : target.getParent();
 		if (lastDirectory != null) {
@@ -2384,7 +2384,7 @@ public final class ZipFile implements Cloneable {
 				if (Files.exists(cursor, LinkOption.NOFOLLOW_LINKS)) {
 					if (Files.isSymbolicLink(cursor)
 							|| !Files.isDirectory(cursor, LinkOption.NOFOLLOW_LINKS)) {
-						throw new ZipException(0x0000001B0038L, entryName);
+						throw new ZipException(0x0000001B0065L, entryName);
 					}
 				} else {
 					Files.createDirectory(cursor);
@@ -2394,7 +2394,7 @@ public final class ZipFile implements Cloneable {
 
 		if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)
 				&& Files.isSymbolicLink(target)) {
-			throw new ZipException(0x0000001B0038L, entryName);
+			throw new ZipException(0x0000001B0065L, entryName);
 		}
 		return target;
 	}
@@ -2423,7 +2423,7 @@ public final class ZipFile implements Cloneable {
 			Path target = extractTarget(rootPath, fileName, false);
 			return new FileOutputStream(target.toFile());
 		} catch (IOException e) {
-			throw new ZipException(0x0000001B0038L, e);
+			throw new ZipException(0x0000001B0038L, e, folderPath);
 		}
 	}
 
@@ -2441,13 +2441,13 @@ public final class ZipFile implements Cloneable {
 	 */
 	private OutputStream openMergeOutputStream(final String outputPath) throws ZipException {
 		if (StringUtils.isEmpty(outputPath)) {
-			throw new ZipException(0x0000001B0038L);
+			throw new ZipException(0x0000001B001BL);
 		}
 
 		try {
 			return new FileOutputStream(FileUtils.getFile(outputPath));
 		} catch (FileNotFoundException e) {
-			throw new ZipException(0x0000001B0038L, e);
+			throw new ZipException(0x0000001B0066L, e, outputPath);
 		}
 	}
 
@@ -2467,7 +2467,7 @@ public final class ZipFile implements Cloneable {
 			String currentSplitFile = this.currentSplitFileName(index);
 
 			if (!FileUtils.isExists(currentSplitFile)) {
-				throw new ZipException(0x0000001B0058L);
+				throw new ZipException(0x0000001B0067L, currentSplitFile);
 			}
 
 			return new StandardFile(currentSplitFile);
@@ -2757,8 +2757,11 @@ public final class ZipFile implements Cloneable {
 	 */
 	private LocalFileHeader readLocalFileHeader(final StandardFile input, final GeneralFileHeader generalFileHeader)
 			throws ZipException {
-		if (generalFileHeader == null || input == null) {
-			throw new ZipException(0x0000001B0030L);
+		if (input == null) {
+			throw new ZipException(0x0000001B0013L);
+		}
+		if (generalFileHeader == null) {
+			throw new ZipException(0x0000001A0010L);
 		}
 		try {
 			long localHeaderOffset = this.headerOffset(generalFileHeader);
@@ -2766,7 +2769,7 @@ public final class ZipFile implements Cloneable {
 
 			byte[] tempBuffer = new byte[4];
 			if (input.read(tempBuffer) == Globals.DEFAULT_VALUE_INT) {
-				throw new ZipException(0x0000001B001DL);
+				throw new ZipException(0x0000001A001DL);
 			}
 
 			byte[] shortBuffer = new byte[2];
@@ -2783,7 +2786,7 @@ public final class ZipFile implements Cloneable {
 			byte[] readBuffer = new byte[30 + fileNameLength + extraFieldLength];
 
 			if (input.read(readBuffer) == Globals.DEFAULT_VALUE_INT) {
-				throw new ZipException(0x0000001B001DL);
+				throw new ZipException(0x0000001A001DL);
 			}
 
 			byte[] intBuffer = new byte[4];
@@ -2942,7 +2945,7 @@ public final class ZipFile implements Cloneable {
 			this.endCentralDirectoryRecord.setIndexOfThisDisk(currentSplitFileCount);
 			this.endCentralDirectoryRecord.setIndexOfThisDiskStartOfCentralDirectory(currentSplitFileCount);
 		} catch (IOException e) {
-			throw new ZipException(0x0000001B0046L, e);
+			throw new ZipException(0x0000001B0068L, e);
 		}
 	}
 
@@ -2976,7 +2979,7 @@ public final class ZipFile implements Cloneable {
 			int recordSize = writeFileHeader(generalFileHeader, outputStream, headerBytes);
 			byte[] dataBytes = headerBytes.toByteArray();
 			if (recordSize != dataBytes.length) {
-				throw new ZipException(0x0000001B0048L);
+				throw new ZipException(0x0000001B005BL);
 			}
 			this.writeZipHeaderBytes(outputStream, dataBytes);
 			sizeOfCentralDirectory += recordSize;
@@ -3280,8 +3283,10 @@ public final class ZipFile implements Cloneable {
 
 			long zip64EndRecordDisk = this.zip64EndCentralDirectoryLocator.getIndexOfZip64EndOfCentralDirectoryRecord();
 			long totalNumberOfDiscs = this.zip64EndCentralDirectoryLocator.getTotalNumberOfDiscs();
-			if (zip64EndRecordDisk < 0L || zip64EndRecordDisk > ZipGlobals.ZIP_64_LIMIT
-					|| totalNumberOfDiscs <= 0L || totalNumberOfDiscs > ZipGlobals.ZIP_64_LIMIT) {
+			if (totalNumberOfDiscs <= 0L || totalNumberOfDiscs > ZipGlobals.ZIP_64_LIMIT) {
+				throw new ZipException(0x0000001B0069L);
+			}
+			if (zip64EndRecordDisk < 0L || zip64EndRecordDisk > ZipGlobals.ZIP_64_LIMIT) {
 				throw new ZipException(0x0000001B0059L);
 			}
 
@@ -3521,7 +3526,7 @@ public final class ZipFile implements Cloneable {
 			}
 
 			if (position == Globals.DEFAULT_VALUE_LONG) {
-				throw new ZipException(0x0000001B0042L);
+				throw new ZipException(0x0000001B0041L);
 			}
 			position -= ZipGlobals.ENDHDR;
 
@@ -4034,7 +4039,7 @@ public final class ZipFile implements Cloneable {
 	 */
 	private static void readAndSaveZip64ExtendInfo(final FileHeader fileHeader) throws ZipException {
 		if (fileHeader == null) {
-			throw new ZipException(0x0000001B002EL);
+			throw new ZipException(0x0000001A0010L);
 		}
 
 		Zip64ExtendInfo zip64ExtendInfo = null;
@@ -4063,7 +4068,7 @@ public final class ZipFile implements Cloneable {
 					fileHeader.getOriginalSize(), fileHeader.getCompressedSize(), Globals.DEFAULT_VALUE_LONG,
 					Globals.DEFAULT_VALUE_INT);
 		} else {
-			throw new ZipException(0x0000001B002EL);
+			throw new ZipException(0x0000001B0030L);
 		}
 
 		if (zip64ExtendInfo != null) {
@@ -4153,7 +4158,7 @@ public final class ZipFile implements Cloneable {
 	private static int countNumberOfFileHeaderEntriesOnDisk(final List<GeneralFileHeader> fileHeaders, final int numOfDisk)
 			throws ZipException {
 		if (fileHeaders == null) {
-			throw new ZipException(0x0000001B002EL);
+			throw new ZipException(0x0000001B0024L);
 		}
 
 		int noEntries = 0;

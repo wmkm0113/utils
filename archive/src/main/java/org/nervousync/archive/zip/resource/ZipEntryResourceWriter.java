@@ -36,6 +36,7 @@ import org.nervousync.archive.security.password.PasswordRequest;
 import org.nervousync.archive.zip.ZipAdaptor;
 import org.nervousync.archive.zip.ZipOptions;
 import org.nervousync.archive.zip.crypto.ZipCrypto;
+import org.nervousync.archive.zip.crypto.standard.StandardCryptoEngine;
 import org.nervousync.archive.zip.io.BoundedInputStream;
 import org.nervousync.archive.zip.io.ZipEntryOutputStream;
 import org.nervousync.archive.zip.crypto.aes.AesOutputStream;
@@ -55,6 +56,7 @@ import org.nervousync.utils.commons.StringUtils;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.RandomAccessFile;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
@@ -63,6 +65,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.zip.CRC32;
 
 /**
  * <h2 class="en-US">ZIP entry resource writer implement class</h2>
@@ -108,6 +111,11 @@ public final class ZipEntryResourceWriter implements ResourceWriter {
 	 * <span class="zh-CN">Zip 条目输出流</span>
 	 */
 	private ZipEntryOutputStream outputStream = null;
+	/**
+	 * <span class="en-US">Encrypted store password</span>
+	 * <span class="zh-CN">加密的 Store 密码</span>
+	 */
+	private byte[] storePassword;
 	/**
 	 * <span class="en-US">Last modified timestamp</span>
 	 * <span class="zh-CN">最后修改时间戳</span>
@@ -224,7 +232,7 @@ public final class ZipEntryResourceWriter implements ResourceWriter {
 				} else {
 					new BoundedInputStream(input, size, false).transferTo(body);
 					if (input.read() != -1) {
-						throw new IOException("ZIP entry exceeds declared size: " + path);
+						throw new ArchiveException(0x0000001A0361L, path);
 					}
 				}
 			}
@@ -247,11 +255,11 @@ public final class ZipEntryResourceWriter implements ResourceWriter {
 				case DIRECTORY:
 					break;
 				default:
-					throw new IOException("Unsupported source entry type: " + entry.getEntryType());
+					throw new ArchiveException(0x0000001A0345L, entry.getEntryType());
 			}
 		} catch (IOException | RuntimeException e) {
 			this.abort();
-			throw e;
+			throw ArchiveException.propagate(0x0000001A03A7L, e);
 		}
 	}
 
@@ -259,7 +267,7 @@ public final class ZipEntryResourceWriter implements ResourceWriter {
 	public OutputStream openStream(@Nonnull final ArchiveEntry entry) throws IOException {
 		Objects.requireNonNull(entry, "entry");
 		if (this.closed || this.abort || this.outputStream != null || this.sourceEntry != null) {
-			throw new IOException("Entry metadata must be supplied before opening its stream");
+			throw new ArchiveException(0x0000001A0238L);
 		}
 		final int expectedType = this.entryTypeCode(entry);
 		final int mode = entry.getUnixMode();
@@ -267,7 +275,7 @@ public final class ZipEntryResourceWriter implements ResourceWriter {
 		if (mode >= 0) {
 			final int modeType = mode & 0xF000;
 			if (modeType != 0 && modeType != expectedType) {
-				throw new IOException("Unix mode and entry type disagree");
+				throw new ArchiveException(0x0000001A032FL);
 			}
 		}
 
@@ -316,9 +324,11 @@ public final class ZipEntryResourceWriter implements ResourceWriter {
 									new AesOutputStream(outputStream, this.zipOptions.getAesKeyStrength(), passwordBytes);
 							break;
 						case ZipGlobals.ENC_METHOD_STANDARD:
-							outputStream =
-									new StandardOutputStream(outputStream, passwordBytes,
-											(((int) lastModified) & 0x0000FFFF) << 16);
+							outputStream = new StandardOutputStream(outputStream, passwordBytes,
+									(((int) lastModified) & 0x0000FFFF) << 16);
+							if (this.zipOptions.getAlgorithm() == CompressionAlgorithm.STORE) {
+								this.storePassword = passwordBytes.clone();
+							}
 							break;
 						case ZipGlobals.ENC_METHOD_STRONG:
 							StrongOutputStream strongOutputStream =
@@ -363,12 +373,13 @@ public final class ZipEntryResourceWriter implements ResourceWriter {
 			return this.outputStream;
 		} catch (IOException | RuntimeException e) {
 			this.abort = true;
+			this.clearStorePassword();
 			try {
 				outputStream.close();
 			} catch (IOException | RuntimeException ex) {
 				e.addSuppressed(ex);
 			}
-			throw e;
+			throw ArchiveException.propagate(0x0000001A039BL, e);
 		}
 	}
 
@@ -380,6 +391,8 @@ public final class ZipEntryResourceWriter implements ResourceWriter {
 		if (this.outputStream != null) {
 			this.outputStream.abort();
 		}
+
+		this.clearStorePassword();
 		this.abort = true;
 	}
 
@@ -401,12 +414,66 @@ public final class ZipEntryResourceWriter implements ResourceWriter {
 		try {
 			if (this.outputStream != null) {
 				this.outputStream.close();
+
+				if (this.storePassword != null && !this.abort && !this.outputStream.isAborted()) {
+					this.finalizeStoredEncryption();
+				}
 			}
 		} catch (IOException | RuntimeException e) {
 			this.abort = true;
-			throw e;
+			throw ArchiveException.propagate(0x0000001A03AAL, e);
 		} finally {
+			this.clearStorePassword();
 			this.closed = true;
+		}
+	}
+
+	private void clearStorePassword() {
+		RawUtils.clear(this.storePassword);
+		this.storePassword = null;
+	}
+
+	/**
+	 * <h3 class="en-US">Replace the staged ZipCrypto stream with a CRC-checked STORE stream.</h3>
+	 * <p class="en-US">Changing the check byte changes the keys for every subsequent byte.
+	 * Rewrite only the private, encrypted staging file before publishing its local header.</p>
+	 * <h3 class="zh-CN">用最终 CRC 重新加密已暂存的 STORE 条目。</h3>
+	 * <p class="zh-CN">校验字节会改变后续密钥状态，因此需要在发布本地文件头之前重写整段密文。</p>
+	 */
+	private void finalizeStoredEncryption() throws IOException {
+		long size = this.outputStream.getUncompressedSize();
+		long crc = this.outputStream.getCrc();
+		byte[] header = new byte[ZipGlobals.STD_DEC_HDR_SIZE];
+		try (RandomAccessFile file = new RandomAccessFile(this.temporaryFile.toFile(), "rw")) {
+			if (file.length() != Math.addExact(size, header.length)) {
+				throw new ArchiveException(0x0000001A02A1L);
+			}
+			file.readFully(header);
+			try (StandardCryptoEngine decoder =
+					     new StandardCryptoEngine(this.storePassword, header, (this.lastModified >>> 8) & 0xFF);
+			     StandardCryptoEngine encoder = new StandardCryptoEngine(this.storePassword, (int) crc)) {
+				file.seek(0L);
+				file.write(encoder.getHeaderBytes());
+				CRC32 check = new CRC32();
+				byte[] buffer = new byte[64 * 1024];
+				while (size > 0L) {
+					int count = (int) Math.min(size, buffer.length);
+					long offset = file.getFilePointer();
+					file.readFully(buffer, 0, count);
+					byte[] plain = decoder.update(buffer, 0, count);
+					try {
+						check.update(plain);
+						file.seek(offset);
+						file.write(encoder.update(plain, 0, count));
+					} finally {
+						RawUtils.clear(plain);
+					}
+					size -= count;
+				}
+				if (check.getValue() != crc) {
+					throw new ArchiveException(0x0000001A02A0L);
+				}
+			}
 		}
 	}
 
@@ -423,7 +490,7 @@ public final class ZipEntryResourceWriter implements ResourceWriter {
 		this.close();
 
 		if (this.abort || this.outputStream == null || this.outputStream.isAborted()) {
-			throw new IOException("ZIP entry was not completed: " + this.entryPath);
+			throw new ArchiveException(0x0000001A0367L, this.entryPath);
 		}
 		if (this.completedHeader != null) {
 			return this.completedHeader;
@@ -433,13 +500,13 @@ public final class ZipEntryResourceWriter implements ResourceWriter {
 		long storedSize = Files.size(this.temporaryFile);
 
 		if (this.isDirectoryEntry() && originalSize != 0L) {
-			throw new IOException("Directory entries cannot contain data: " + this.entryPath);
+			throw new ArchiveException(0x0000001A022AL, this.entryPath);
 		}
 
 		boolean largeSizes = originalSize >= ZipGlobals.ZIP_64_LIMIT || storedSize >= ZipGlobals.ZIP_64_LIMIT;
 
 		if (largeSizes && this.zipOptions.getZip64Mode() == Zip64Mode.NEVER) {
-			throw new IOException("ZIP64 is required for entry: " + this.entryPath);
+			throw new ArchiveException(0x0000001A0374L, this.entryPath);
 		}
 
 		boolean zip64 = largeSizes || this.zipOptions.getZip64Mode() == Zip64Mode.ALWAYS;
@@ -465,7 +532,7 @@ public final class ZipEntryResourceWriter implements ResourceWriter {
 				method = ZipGlobals.COMP_XZ;
 				break;
 			default:
-				throw new IOException("Unsupported ZIP compression: " + this.zipOptions.getAlgorithm());
+				throw new ArchiveException(0x0000001A0340L, this.zipOptions.getAlgorithm());
 		}
 
 		LocalFileHeader header = new LocalFileHeader();
@@ -482,7 +549,10 @@ public final class ZipEntryResourceWriter implements ResourceWriter {
 			case ZipGlobals.ENC_NO_ENCRYPTION:
 				break;
 			case ZipGlobals.ENC_METHOD_STANDARD:
-				flags |= 0x0001 | 0x0008;
+				flags |= 0x0001;
+				if (method != ZipGlobals.COMP_STORE) {
+					flags |= 0x0008;
+				}
 				break;
 			case ZipGlobals.ENC_METHOD_AES:
 				flags |= 0x0001;
@@ -606,16 +676,16 @@ public final class ZipEntryResourceWriter implements ResourceWriter {
 	 */
 	private int entryTypeCode(@Nonnull final ArchiveEntry entry) throws IOException {
 		if (!this.entryPath.equals(entry.getEntryPath())) {
-			throw new IOException("Metadata path differs from writer path: " + entry.getEntryPath());
+			throw new ArchiveException(0x0000001A02B3L, entry.getEntryPath());
 		}
 
 		final EntryType type = entry.getEntryType();
 		if (type != EntryType.FILE && type != EntryType.DIRECTORY && type != EntryType.SYMBOLIC_LINK) {
-			throw new IOException("Unsupported ZIP entry metadata type: " + type);
+			throw new ArchiveException(0x0000001A0342L, type);
 		}
 
 		if ((type == EntryType.DIRECTORY) != this.isDirectoryEntry()) {
-			throw new IOException("Only directory entry names must end with '/'");
+			throw new ArchiveException(0x0000001A02D5L);
 		}
 
 		return ArchiveEntry.entryTypeCode(type);

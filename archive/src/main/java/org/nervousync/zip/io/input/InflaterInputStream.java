@@ -17,6 +17,7 @@
 package org.nervousync.zip.io.input;
 
 import jakarta.annotation.Nonnull;
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.commons.Globals;
 import org.nervousync.commons.zip.ZipGlobals;
 import org.nervousync.exceptions.zip.ZipException;
@@ -154,17 +155,17 @@ public class InflaterInputStream extends PartInputStream {
 				}
 
 				if (this.inflater.needsDictionary()) {
-					throw new IOException("Inflater requires a preset dictionary");
+					throw new ArchiveException(0x0000001A0254L);
 				}
 
 				if (this.inflater.needsInput()) {
 					this.fill();
 					continue;
 				}
-				throw new IOException("Inflater made no progress");
+				throw new ArchiveException(0x0000001A0253L);
 			}
 		} catch (DataFormatException | ZipException e) {
-			throw new IOException("Invalid data format", e);
+			throw new ArchiveException(0x0000001A0299L, e);
 		}
 	}
 

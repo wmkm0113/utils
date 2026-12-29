@@ -158,46 +158,46 @@ public final class ZipCrypto {
 	                                                                final long maxHeaderBytes) throws IOException {
 		int ivLength = Short.toUnsignedInt(Short.reverseBytes(inputStream.readShort()));
 		if (ivLength == 0) {
-			throw new IOException("IVSize=0 requires entry CRC/size context; this overload does not reconstruct it");
+			throw new ArchiveException(0x0000001A024EL);
 		}
 		if (maxHeaderBytes < 6L + ivLength) {
-			throw new IOException("Strong header exceeds configured limit");
+			throw new ArchiveException(0x0000001A02F4L);
 		}
 		byte[] iv = new byte[ivLength];
 		inputStream.readFully(iv);
 		long size = Integer.toUnsignedLong(Integer.reverseBytes(inputStream.readInt()));
 		long serializedSize = 6L + ivLength + size;
 		if (size < 16 || size > Integer.MAX_VALUE || serializedSize > maxHeaderBytes) {
-			throw new IOException("Invalid Strong header size");
+			throw new ArchiveException(0x0000001A0277L);
 		}
 		byte[] bytes = new byte[(int) size];
 		inputStream.readFully(bytes);
 		ByteBuffer body = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN);
 		if (body.getShort() != 3) {
-			throw new IOException("Invalid Strong decryption format");
+			throw new ArchiveException(0x0000001A0274L);
 		}
 		int algorithm = Short.toUnsignedInt(body.getShort());
 		int bits = Short.toUnsignedInt(body.getShort());
 		int flags = Short.toUnsignedInt(body.getShort());
 		if (!EncryptionProvider.validateFlags(flags)) {
-			throw new IOException("Invalid Strong flags");
+			throw new ArchiveException(0x0000001A0275L);
 		}
 		int erdSize = Short.toUnsignedInt(body.getShort());
 		if (erdSize > body.remaining() - 6) {
-			throw new IOException("Invalid ErdSize");
+			throw new ArchiveException(0x0000001A0261L);
 		}
 		byte[] erd = new byte[erdSize];
 		body.get(erd);
 		StrongRecipientTable recipients = StrongRecipientTable.read(body, ZipGlobals.MAX_RECIPIENTS);
 		if (((flags & 2) == 0) == (recipients != null)) {
-			throw new IOException("Strong recipient mode mismatch");
+			throw new ArchiveException(0x0000001A02F5L);
 		}
 		if (body.remaining() < 2) {
-			throw new IOException("Missing validation length");
+			throw new ArchiveException(0x0000001A02C6L);
 		}
 		int validationSize = Short.toUnsignedInt(body.getShort());
 		if (validationSize <= 4 || validationSize != body.remaining()) {
-			throw new IOException("Invalid validation size");
+			throw new ArchiveException(0x0000001A02A3L);
 		}
 		byte[] validation = new byte[validationSize];
 		body.get(validation);

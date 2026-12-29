@@ -325,6 +325,12 @@ public final class Globals {
 	 */
 	public static final String JAR_URL_SEPARATOR = "!/";
 
+	/**
+	 * <span class="en-US">Path to the META-INF directory within a JAR file</span>
+	 * <span class="zh-CN">JAR 包内 META-INF 目录路径</span>
+	 */
+	public static final String META_INF_PATH = "META-INF/";
+
 	public static final String CONTENT_TYPE_OID_SIGNED_DATA = "1.2.840.113549.1.7.2";
 	public static final String CONTENT_TYPE_OID_ENVELOPED_DATA = "1.2.840.113549.1.7.3";
 

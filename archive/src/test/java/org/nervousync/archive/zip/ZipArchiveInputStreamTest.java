@@ -10,6 +10,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.FilterInputStream;
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.Random;
 import java.util.zip.CRC32;
 import java.util.zip.ZipEntry;
@@ -21,14 +22,89 @@ class ZipArchiveInputStreamTest {
 	private static final byte[] FIRST = {1, 2, 3};
 	private static final byte[] SECOND = {4, 5};
 
+	// Zip4j 2.11.6: STORE with an embedded descriptor signature, then DEFLATE.
+	private static final String STORE_THEN_DEFLATE =
+			"UEsDBAoACAgAALutj10AAAAAAAAAAAYAAAAJAAAAZmlyc3QuYmluAVBLBwgDUEsHCMavB1oGAAAABgAA"
+					+ "AFBLAwQUAAgICAC7rY9dAAAAAAAAAAACAAAACgAAAHNlY29uZC5iaW5jYQUAUEsHCHQj31UEAAAAAgAA"
+					+ "AFBLAQIzAAoACAgAALutj13GrwdaBgAAAAYAAAAJAAAAAAAAAAAAAAAAAAAAAABmaXJzdC5iaW5QSwEC"
+					+ "MwAUAAgICAC7rY9ddCPfVQQAAAACAAAACgAAAAAAAAAAAAAAAAA9AAAAc2Vjb25kLmJpblBLBQYAAAAA"
+					+ "AgACAG8AAAB5AAAAAAA=";
+
+	@Test
+	void drainsStoredDescriptorBeforeReadingDeflate() throws IOException {
+		byte[] archive = Base64.getDecoder().decode(STORE_THEN_DEFLATE);
+		try (var zip = ArchiveFile.zipStream(new ByteArrayInputStream(archive))) {
+			var first = zip.getNextEntry();
+			assertEquals(-1L, first.getUncompressedSize());
+			assertEquals(1, zip.read());
+			var second = zip.getNextEntry();
+			assertEquals(6L, first.getCompressedSize());
+			assertEquals(6L, first.getUncompressedSize());
+			assertEquals(crc32(new byte[]{1, 80, 75, 7, 8, 3}), first.getCrc32());
+			assertEquals(61L, second.getOffsetLocalHeader());
+			assertEquals("second.bin", second.getEntryPath());
+			assertArrayEquals(SECOND, zip.readAllBytes());
+			assertNull(zip.getNextEntry());
+		}
+	}
+
+	@Test
+	void acceptsStoredDescriptorWithoutSignature() throws IOException {
+		byte[] archive = Base64.getDecoder().decode(STORE_THEN_DEFLATE);
+		// Remove only the signature at the end of the first payload in this local-record stream.
+		System.arraycopy(archive, 49, archive, 45, archive.length - 49);
+		try (var zip = ArchiveFile.zipStream(new ByteArrayInputStream(archive, 0, 117))) {
+			zip.getNextEntry();
+			assertArrayEquals(new byte[]{1, 80, 75, 7, 8, 3}, zip.readAllBytes());
+			assertEquals(57L, zip.getNextEntry().getOffsetLocalHeader());
+			assertArrayEquals(SECOND, zip.readAllBytes());
+		}
+	}
+
+	@Test
+	void rejectsInvalidStoredDescriptorAndStops() throws IOException {
+		for (int field : new int[]{49, 53, 57}) {
+			byte[] archive = Base64.getDecoder().decode(STORE_THEN_DEFLATE);
+			archive[field] ^= 1;
+			try (var zip = ArchiveFile.zipStream(new ByteArrayInputStream(archive))) {
+				var first = zip.getNextEntry();
+				assertThrows(IOException.class, zip::readAllBytes);
+				assertEquals(-1L, first.getCompressedSize());
+				assertThrows(IOException.class, zip::getNextEntry);
+			}
+		}
+	}
+
+	@Test
+	void rejectsMissingStoredBoundaryAndTruncatedDescriptor() throws IOException {
+		byte[] archive = Base64.getDecoder().decode(STORE_THEN_DEFLATE);
+		try (var zip = ArchiveFile.zipStream(new ByteArrayInputStream(archive, 0, 60))) {
+			zip.getNextEntry();
+			assertThrows(IOException.class, zip::readAllBytes);
+		}
+		archive[22] = 0;
+		try (var zip = ArchiveFile.zipStream(new ByteArrayInputStream(archive))) {
+			assertThrows(IOException.class, zip::getNextEntry);
+		}
+	}
+
 	@Test
 	void advancesFromPartiallyReadDeflateEntryToStoredEntry() throws IOException {
 		var source = new FilterInputStream(new ByteArrayInputStream(archive(FIRST, false))) {
 			boolean closed;
 
-			@Override public boolean markSupported() { return false; }
-			@Override public void reset() { throw new AssertionError("Unexpected reset"); }
-			@Override public void close() throws IOException {
+			@Override
+			public boolean markSupported() {
+				return false;
+			}
+
+			@Override
+			public void reset() {
+				throw new AssertionError("Unexpected reset");
+			}
+
+			@Override
+			public void close() throws IOException {
 				closed = true;
 				super.close();
 			}

@@ -555,14 +555,16 @@ public final class FileUtils {
 	 *             <span class="zh-CN">文件实例对象</span>
 	 * @return <span class="en-US">file content or zero length array if not exists</span>
 	 * <span class="zh-CN">文件内容或零长度数组（如果不存在）</span>
-	 * @throws FileNotFoundException <span class="en-US">if the URL cannot be resolved to a file in the file system</span>
-	 *                               <span class="zh-CN">如果URL无法解析为文件系统中的文件</span>
+	 * @throws IOException <span class="en-US">if the URL cannot be resolved to a file in the file system</span>
+	 *                     <span class="zh-CN">如果URL无法解析为文件系统中的文件</span>
 	 */
-	public static byte[] readFileBytes(final File file) throws FileNotFoundException {
+	public static byte[] readFileBytes(final File file) throws IOException {
 		if (file == null || !file.exists()) {
 			throw new FileNotFoundException("File not found");
 		}
-		return IOUtils.readBytes(new FileInputStream(file));
+		try (InputStream inputStream = new FileInputStream(file)) {
+			return IOUtils.readBytes(inputStream);
+		}
 	}
 
 	/**
@@ -573,10 +575,10 @@ public final class FileUtils {
 	 *                         <span class="zh-CN">位置字符串</span>
 	 * @return <span class="en-US">file content or zero length array if not exists</span>
 	 * <span class="zh-CN">文件内容或零长度数组（如果不存在）</span>
-	 * @throws FileNotFoundException <span class="en-US">if the URL cannot be resolved to a file in the file system</span>
-	 *                               <span class="zh-CN">如果URL无法解析为文件系统中的文件</span>
+	 * @throws IOException <span class="en-US">if the URL cannot be resolved to a file in the file system</span>
+	 *                     <span class="zh-CN">如果URL无法解析为文件系统中的文件</span>
 	 */
-	public static byte[] readFileBytes(final String resourceLocation) throws FileNotFoundException {
+	public static byte[] readFileBytes(final String resourceLocation) throws IOException {
 		TargetPath targetPath = TargetPath.parse(resourceLocation);
 		if (targetPath == null) {
 			return readFileBytes(FileUtils.getFile(resourceLocation));
@@ -1695,19 +1697,19 @@ public final class FileUtils {
 	 * <h3 class="en-US">Write content to the target file path</h3>
 	 * <h3 class="zh-CN">写入文件内容到目标文件路径</h3>
 	 *
-	 * @param content    <span class="en-US">file content string</span>
-	 *                   <span class="zh-CN">文件内容字符串</span>
-	 * @param filePath   <span class="en-US">target file path</span>
-	 *                   <span class="zh-CN">目标文件路径</span>
-	 * @param encoding   <span class="en-US">Charset encoding</span>
-	 *                   <span class="zh-CN">字符集编码</span>
+	 * @param content  <span class="en-US">file content string</span>
+	 *                 <span class="zh-CN">文件内容字符串</span>
+	 * @param filePath <span class="en-US">target file path</span>
+	 *                 <span class="zh-CN">目标文件路径</span>
+	 * @param encoding <span class="en-US">Charset encoding</span>
+	 *                 <span class="zh-CN">字符集编码</span>
 	 * @return <span class="en-US"><code>Boolean.TRUE</code> for success and <code>Boolean.FALSE</code> for error</span>
 	 * <span class="zh-CN">成功返回<code>Boolean.TRUE</code>，失败返回<code>Boolean.FALSE</code></span>
 	 */
 	public static boolean saveFile(final String filePath, final String content, final String encoding) {
 		try (OutputStream outputStream = new FileOutputStream(filePath);
 		     OutputStreamWriter outputStreamWriter = new OutputStreamWriter(outputStream, encoding);
-			 PrintWriter printWriter = new PrintWriter(outputStreamWriter)) {
+		     PrintWriter printWriter = new PrintWriter(outputStreamWriter)) {
 			printWriter.print(content);
 			outputStreamWriter.flush();
 			return Boolean.TRUE;
@@ -1812,12 +1814,12 @@ public final class FileUtils {
 	 * <h3 class="en-US">Move a file from the base path to the target path</h3>
 	 * <h3 class="zh-CN">从原文件地址移动到目标文件地址</h3>
 	 *
-	 * @param originalPath  <span class="en-US">Original path</span>
-	 *                      <span class="zh-CN">原文件地址</span>
-	 * @param targetPath    <span class="en-US">Target path</span>
-	 *                      <span class="zh-CN">目标文件地址</span>
-	 * @param override      <span class="en-US">Override target if exists</span>
-	 *                      <span class="zh-CN">覆盖目标文件</span>
+	 * @param originalPath <span class="en-US">Original path</span>
+	 *                     <span class="zh-CN">原文件地址</span>
+	 * @param targetPath   <span class="en-US">Target path</span>
+	 *                     <span class="zh-CN">目标文件地址</span>
+	 * @param override     <span class="en-US">Override target if exists</span>
+	 *                     <span class="zh-CN">覆盖目标文件</span>
 	 * @return <span class="en-US"><code>Boolean.TRUE</code> for success and <code>Boolean.FALSE</code> for error</span>
 	 * <span class="zh-CN">成功返回<code>Boolean.TRUE</code>，失败返回<code>Boolean.FALSE</code></span>
 	 */
@@ -1848,10 +1850,10 @@ public final class FileUtils {
 	 * <h3 class="en-US">Move directory from the original folder to the target folder</h3>
 	 * <h3 class="zh-CN">从原文件夹地址移动到目标文件夹地址</h3>
 	 *
-	 * @param originalPath    <span class="en-US">Original folder path</span>
-	 *                        <span class="zh-CN">原文件夹地址</span>
-	 * @param targetPath      <span class="en-US">Target path</span>
-	 *                        <span class="zh-CN">目标文件地址</span>
+	 * @param originalPath <span class="en-US">Original folder path</span>
+	 *                     <span class="zh-CN">原文件夹地址</span>
+	 * @param targetPath   <span class="en-US">Target path</span>
+	 *                     <span class="zh-CN">目标文件地址</span>
 	 * @return <span class="en-US"><code>Boolean.TRUE</code> for success and <code>Boolean.FALSE</code> for error</span>
 	 * <span class="zh-CN">成功返回<code>Boolean.TRUE</code>，失败返回<code>Boolean.FALSE</code></span>
 	 */
@@ -1863,12 +1865,12 @@ public final class FileUtils {
 	 * <h3 class="en-US">Move directory from the original folder to the target folder</h3>
 	 * <h3 class="zh-CN">从原文件夹地址移动到目标文件夹地址</h3>
 	 *
-	 * @param originalPath    <span class="en-US">Original folder path</span>
-	 *                        <span class="zh-CN">原文件夹地址</span>
-	 * @param targetPath      <span class="en-US">Target path</span>
-	 *                        <span class="zh-CN">目标文件地址</span>
-	 * @param override        <span class="en-US">Override target if exists</span>
-	 *                        <span class="zh-CN">覆盖目标文件</span>
+	 * @param originalPath <span class="en-US">Original folder path</span>
+	 *                     <span class="zh-CN">原文件夹地址</span>
+	 * @param targetPath   <span class="en-US">Target path</span>
+	 *                     <span class="zh-CN">目标文件地址</span>
+	 * @param override     <span class="en-US">Override target if exists</span>
+	 *                     <span class="zh-CN">覆盖目标文件</span>
 	 * @return <span class="en-US"><code>Boolean.TRUE</code> for success and <code>Boolean.FALSE</code> for error</span>
 	 * <span class="zh-CN">成功返回<code>Boolean.TRUE</code>，失败返回<code>Boolean.FALSE</code></span>
 	 */
@@ -2048,12 +2050,12 @@ public final class FileUtils {
 	 * <h3 class="en-US">Copy file from the base path to the target path</h3>
 	 * <h3 class="zh-CN">从原文件地址复制到目标文件地址</h3>
 	 *
-	 * @param originalPath    <span class="en-US">Original path</span>
-	 *                        <span class="zh-CN">原文件地址</span>
-	 * @param targetPath      <span class="en-US">Target path</span>
-	 *                        <span class="zh-CN">目标文件地址</span>
-	 * @param override        <span class="en-US">Override target if exists</span>
-	 *                        <span class="zh-CN">覆盖目标文件</span>
+	 * @param originalPath <span class="en-US">Original path</span>
+	 *                     <span class="zh-CN">原文件地址</span>
+	 * @param targetPath   <span class="en-US">Target path</span>
+	 *                     <span class="zh-CN">目标文件地址</span>
+	 * @param override     <span class="en-US">Override target if exists</span>
+	 *                     <span class="zh-CN">覆盖目标文件</span>
 	 * @return <span class="en-US"><code>Boolean.TRUE</code> for success and <code>Boolean.FALSE</code> for error</span>
 	 * <span class="zh-CN">成功返回<code>Boolean.TRUE</code>，失败返回<code>Boolean.FALSE</code></span>
 	 */

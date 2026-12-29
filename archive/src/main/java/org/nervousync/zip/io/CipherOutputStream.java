@@ -17,6 +17,7 @@
 package org.nervousync.zip.io;
 
 import jakarta.annotation.Nonnull;
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.commons.Globals;
 import org.nervousync.commons.zip.ZipGlobals;
 import org.nervousync.enumerations.zip.CompressionType;
@@ -336,7 +337,7 @@ public class CipherOutputStream extends OutputStream {
 		try {
 			this.totalWriteBytes += HeaderOperator.writeExtendedLocalHeader(this.localFileHeader, this.outputStream);
 		} catch (DataInvalidException e) {
-			throw new IOException(e);
+			throw ArchiveException.wrap(0x0000001A039FL, e);
 		}
 
 		this.crc.reset();
@@ -392,7 +393,7 @@ public class CipherOutputStream extends OutputStream {
 			try {
 				this.encryptor.process(b, off, len);
 			} catch (ZipException e) {
-				throw new IOException(e);
+				throw ArchiveException.wrap(0x0000001A03A0L, e);
 			}
 		}
 
@@ -798,7 +799,7 @@ public class CipherOutputStream extends OutputStream {
 
 			int expectSize = 30 + localFileHeader.getFileNameLength() + extraFieldLength;
 			if (headerBytes.size() != expectSize) {
-				throw new ZipException(0x0000001B0048L);
+				throw new ZipException(0x0000001B005BL);
 			}
 
 			headerBytes.writeTo(outputStream);
@@ -833,7 +834,7 @@ public class CipherOutputStream extends OutputStream {
 		boolean required = originalSize >= ZipGlobals.ZIP_64_LIMIT || maximumCompressedSize >= ZipGlobals.ZIP_64_LIMIT;
 
 		if (required && Zip64Mode.NEVER.equals(this.zipOptions.getZip64Mode())) {
-			throw new ZipException(0x0000001B0058L);
+			throw new ZipException(0x0000001B005CL);
 		}
 		return required;
 	}

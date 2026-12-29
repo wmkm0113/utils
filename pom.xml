@@ -21,7 +21,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>org.nervousync</groupId>
     <artifactId>utils-parent</artifactId>
-    <version>1.4.0</version>
+    <version>1.5.0</version>
     <packaging>pom</packaging>
     <name>Nervousync Java Utility Collections</name>
     <url>https://nervousync.org/projects/utils/index.shtml</url>
@@ -73,6 +73,8 @@
         <module>log4j</module>
         <module>image</module>
         <module>archive</module>
+        <module>markdown</module>
+        <module>i18n-maven-plugin</module>
     </modules>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -89,10 +91,11 @@
         <jakarta.annotation.version>2.1.1</jakarta.annotation.version>
         <jakarta.activation.version>2.1.4</jakarta.activation.version>
         <jakarta.json.bind.version>3.0.3</jakarta.json.bind.version>
-        <jackson.version>2.23.0</jackson.version>
+        <jackson.version>2.23.1</jackson.version>
         <junit.jupiter.version>5.14.4</junit.jupiter.version>
         <bcprov.version>1.87</bcprov.version>
         <asm.version>9.11.1</asm.version>
+        <commons-lang3.version>3.22.0</commons-lang3.version>
     </properties>
     <dependencyManagement>
         <dependencies>
@@ -153,6 +156,11 @@
             <dependency>
                 <groupId>org.nervousync</groupId>
                 <artifactId>utils-mail</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.nervousync</groupId>
+                <artifactId>utils-markdown</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
@@ -221,6 +229,25 @@
     </dependencyManagement>
     <build>
         <plugins>
+            <plugin>
+                <groupId>org.nervousync</groupId>
+                <artifactId>i18n-maven-plugin</artifactId>
+                <version>1.0.0</version>
+                <configuration>
+                    <mappings>
+                        <en>en-US</en>
+                        <zh>zh-CN</zh>
+                    </mappings>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>generate-config</id>
+                        <goals>
+                            <goal>enhance</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>${maven.compiler.version}</version>

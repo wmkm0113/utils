@@ -17,6 +17,7 @@
 package org.nervousync.zip.io;
 
 import jakarta.annotation.Nonnull;
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.commons.Globals;
 import org.nervousync.commons.zip.ZipGlobals;
 import org.nervousync.exceptions.utils.DataInvalidException;
@@ -208,7 +209,7 @@ public class SplitOutputStream extends OutputStream {
 
 			if (headerData && remaining > available) {
 				if (remaining > this.splitLength) {
-					throw new IOException("ZIP header exceeds configured split length");
+					throw new ArchiveException(0x0000001A0369L);
 				}
 				this.startNextSplitFile();
 				continue;
@@ -333,12 +334,11 @@ public class SplitOutputStream extends OutputStream {
 		this.dataOutput.close();
 
 		if (FileUtils.isExists(splitFile)) {
-			throw new IOException("split file: " + splitFile
-					+ " already exists in the current directory, cannot rename this file");
+			throw new ArchiveException(0x0000001A0376L, splitFile);
 		}
 
 		if (!FileUtils.moveFile(this.currentFullPath, splitFile)) {
-			throw new IOException("Cannot create split file!");
+			throw new ArchiveException(0x0000001A0211L);
 		}
 
 		this.dataOutput = new StandardFile(this.currentFullPath, Boolean.TRUE);
@@ -400,7 +400,7 @@ public class SplitOutputStream extends OutputStream {
 			}
 			return Boolean.FALSE;
 		} catch (DataInvalidException e) {
-			throw new IOException(e);
+			throw ArchiveException.wrap(0x0000001A03A2L, e);
 		}
 	}
 }

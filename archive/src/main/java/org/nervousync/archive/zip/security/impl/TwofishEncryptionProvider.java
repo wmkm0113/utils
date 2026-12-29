@@ -72,7 +72,7 @@ public final class TwofishEncryptionProvider implements EncryptionProvider {
 		if (supportedKeySize(keyBitLength)) {
 			return EncryptionProvider.deriveKeyBytes(material, keyBitLength / Byte.SIZE);
 		}
-		throw new CryptoException(0x0000001B0004L);
+		throw new CryptoException(0x000000150014L, "Twofish");
 	}
 
 	@Override
@@ -115,9 +115,11 @@ public final class TwofishEncryptionProvider implements EncryptionProvider {
 	 *                         <span class="zh-CN">密码参数无效或密码运算失败时抛出</span>
 	 */
 	private static void validate(final byte[] key, final byte[] iv) throws CryptoException {
-		if (key == null || !supportedKeySize(key.length * Byte.SIZE)
-				|| iv == null || iv.length != BLOCK_SIZE) {
-			throw new CryptoException(0x0000001B0004L);
+		if (key == null || !supportedKeySize(key.length * Byte.SIZE)) {
+			throw new CryptoException(0x000000150014L, "Twofish");
+		}
+		if (iv == null || iv.length != BLOCK_SIZE) {
+			throw new CryptoException(0x000000150015L);
 		}
 	}
 }

@@ -1,15 +1,15 @@
 {
   "groupId": "org.nervousync",
-  "bundle": "utils",
+  "bundle": "utils-archive",
   "alias": {
     "en": "en-US",
     "zh": "zh-CN"
   },
   "errors": {
-    "0x0000001A0001": "Entry_Path_Is_Empty",
-    "0x0000001A0002": "Archive_In_ReadOnly_Mode",
-    "0x0000001A0003": "Archive_Not_In_Edit_Mode",
-    "0x0000001A0004": "Archive_File_Exists",
+    "0x0000001A0101": "Entry_Path_Is_Empty",
+    "0x0000001A0102": "Archive_In_ReadOnly_Mode",
+    "0x0000001A0103": "Archive_Not_In_Edit_Mode",
+    "0x0000001A0104": "Archive_File_Exists",
     "0x0000001A0005": "Archive_File_Not_Found",
     "0x0000001A0006": "Archive_Split_Index_Exists",
     "0x0000001A0007": "Archive_Split_Index_Invalid",
@@ -84,94 +84,453 @@
     "0x0000001A004C": "Only_Support_Rsa_Key",
     "0x0000001A004D": "Only_Support_X509_Certificate",
     "0x0000001A004E": "Invalid_Java_Key",
-    "0x000000FF0001": "Parameter_Invalid_Error",
-    "0x000000FF0002": "Not_Support_Encoding_Error",
-    "0x0000001B0001": "Not_Supported_Encryption_Mode_Zip_Error",
-    "0x0000001B0002": "Not_Initialized_AES_Engine_Zip_Error",
-    "0x0000001B0003": "Input_Buffer_Too_Short_Zip_Error",
-    "0x0000001B0004": "Invalid_Key_Length_AES_Zip_Error",
-    "0x0000001B0005": "Invalid_Key_Strength_AES_Zip_Error",
-    "0x0000001B0006": "Invalid_Password_Zip_Error",
-    "0x0000001B0007": "Invalid_Derived_Password_Verifier_Zip_Error",
-    "0x0000001B0008": "Invalid_Derived_Key_Zip_Error",
-    "0x0000001B0009": "Invalid_Salt_Length_Zip_Error",
-    "0x0000001B000A": "Init_Crypto_Zip_Error",
-    "0x0000001B000B": "Decrypt_Crypto_Zip_Error",
-    "0x0000001B000C": "Encrypt_Crypto_Zip_Error",
-    "0x0000001B000D": "Wrong_Password_Zip_Error",
-    "0x0000001B000E": "Null_Local_File_Header_Zip_Error",
-    "0x0000001B000F": "Null_General_File_Header_Zip_Error",
-    "0x0000001B0010": "Invalid_AES_Extra_Data_Zip_Error",
-    "0x0000001B0011": "Output_Buffer_Too_Short_Zip_Error",
-    "0x0000001B0012": "Finished_Encryptor_AES_Zip_Error",
-    "0x0000001B0013": "Null_Input_File_Zip_Error",
-    "0x0000001B0014": "Invalid_Encryptor_AES_Zip_Error",
-    "0x0000001B0015": "Failed_Add_File_Zip_Error",
-    "0x0000001B0016": "Null_File_Name_Zip_Error",
-    "0x0000001B0017": "Write_Local_File_Header_Zip_Error",
-    "0x0000001B0018": "Not_Allow_Update_Files_Zip_Error",
-    "0x0000001B0019": "CRC_Failed_Zip_Error",
-    "0x0000001B001A": "Read_Access_Failed_Zip_Error",
-    "0x0000001B001B": "Null_Path_Zip_Error",
-    "0x0000001B001C": "Exists_Path_Zip_Error",
-    "0x0000001B001D": "Invalid_Offset_Local_Header_Zip_Error",
-    "0x0000001B001E": "Null_Input_Path_Zip_Error",
-    "0x0000001B0020": "Determining_File_Name_Zip_Error",
-    "0x0000001B0021": "Null_Options_Zip_Error",
-    "0x0000001B0022": "Null_Input_Stream_Zip_Error",
-    "0x0000001B0023": "Null_Destination_Path_Zip_Error",
-    "0x0000001B0024": "Invalid_Central_Directory_Zip_Error",
-    "0x0000001B0025": "Null_Entry_Path_Zip_Error",
-    "0x0000001B0026": "Entry_Path_Not_Directory_Zip_Error",
-    "0x0000001B0027": "Null_Remove_Entry_Path_Zip_Error",
-    "0x0000001B0028": "Invalid_File_Zip_Error",
-    "0x0000001B0029": "Null_End_Central_Directory_Zip_Error",
-    "0x0000001B002A": "Invalid_Comment_Length_Zip_Error",
-    "0x0000001B002B": "Write_Comment_Zip_Error",
-    "0x0000001B002C": "Not_Split_File_Zip_Error",
-    "0x0000001B002D": "Merge_Split_File_Zip_Error",
-    "0x0000001B002E": "Null_Output_Stream_Zip_Error",
-    "0x0000001B0030": "Unknown_File_Header_Zip_Error",
-    "0x0000001B0031": "Null_Target_File_Zip_Error",
-    "0x0000001B0032": "Process_File_Attribute_ReadOnly_Zip_Error",
-    "0x0000001B0033": "Process_File_Attribute_Last_Modify_Zip_Error",
-    "0x0000001B0034": "Invalid_Last_Modify_Zip_Error",
-    "0x0000001B0035": "Invalid_Binary_Data_Zip_Error",
-    "0x0000001B0036": "Not_Folder_Zip_Error",
-    "0x0000001B0037": "Cannot_Read_Folder_Zip_Error",
-    "0x0000001B0038": "Invalid_Output_Folder_Zip_Error",
-    "0x0000001B0039": "Read_Extra_Data_Zip_Error",
-    "0x0000001B003A": "Read_Zip64_Extend_Data_Zip_Error",
-    "0x0000001B003B": "Process_AES_Extra_Data_Zip_Error",
-    "0x0000001B003C": "Read_Zip64_ECDR_Zip_Error",
-    "0x0000001B003D": "Invalid_Signature_Zip64_ECDR_Zip_Error",
-    "0x0000001B003E": "Read_Central_Directory_Zip_Error",
-    "0x0000001B0040": "Entry_Central_Directory_Not_Found_Zip_Error",
-    "0x0000001B0041": "Read_Zip64_ECDRL_Zip_Error",
-    "0x0000001B0042": "Read_ECDR_Zip_Error",
-    "0x0000001B0043": "Extract_File_Zip_Error",
-    "0x0000001B0044": "Remove_Entry_Zip_Error",
-    "0x0000001B0045": "Write_Zip64_ECDRL_Zip_Error",
-    "0x0000001B0046": "Write_ECDR_Zip_Error",
-    "0x0000001B0047": "Write_Header_Zip_Error",
-    "0x0000001B0048": "Write_Zip64_Header_Zip_Error",
-    "0x0000001B0049": "Read_Entry_Zip_Error",
-    "0x0000001B004A": "Unknown_Compress_Type_Zip_Error",
-    "0x0000001B004B": "Invalid_Compress_Level_Zip_Error",
-    "0x0000001B004C": "Need_Password_Zip_Error",
-    "0x0000001B004D": "Copy_Data_Zip_Error",
-    "0x0000001B004E": "Invalid_CRC_Check_Zip_Error",
-    "0x0000001B0050": "Invalid_Decryptor_Zip_Error",
-    "0x0000001B0051": "Invalid_Local_Header_Signature_Zip_Error",
-    "0x0000001B0052": "Not_Found_Header_Zip_Error",
-    "0x0000001B0053": "Convert_Object_To_Array_Error",
-    "0x0000001B0054": "Convert_Array_To_Object_Error",
-    "0x0000001B0055": "Read_AES_Bytes_Zip_Error",
-    "0x0000001B0056": "Invalid_Buffer_Size_Zip_Error",
-    "0x0000001B0057": "Min_Split_Size_Zip_Error",
-    "0x0000001B0058": "Open_Split_File_Zip_Error",
+    "0x0000001A004F": "Unsupported_Operate",
+    "0x0000001A0050": "Drain_Input_Stream_Closed",
+    "0x0000001A0051": "Input_Stream_Closed",
     "0x0000001B0059": "Disk_Number_Start_Error",
-    "0x0000001B005A": "Entry_Count_Out_Of_Range"
+    "0x0000001B005A": "Entry_Count_Out_Of_Range",
+    "0x0000001B005B": "Zip_Header_Length_Invalid",
+    "0x0000001B005C": "Zip64_Required",
+    "0x0000001B005D": "Zip_Level_Unknown",
+    "0x0000001B005E": "Zip_Level_Out_Of_Range",
+    "0x0000001B005F": "Zip_Empty_File_List",
+    "0x0000001B0060": "Zip_Split_Read_Unsupported",
+    "0x0000001B0061": "Zip_Finalization_Error",
+    "0x0000001B0062": "Zip_MAC_Calculation_Error",
+    "0x0000001B0063": "Zip_MAC_Mismatch",
+    "0x0000001B0064": "Zip_Compression_Mismatch",
+    "0x0000001B0065": "Zip_Unsafe_Entry_Path",
+    "0x0000001B0066": "Zip_Merge_Output_Error",
+    "0x0000001B0067": "Zip_Split_Part_Missing",
+    "0x0000001B0068": "Zip_Split_Position_Error",
+    "0x0000001B0069": "Zip_Disk_Count_Invalid",
+    "0x0000001A0200": "Archive_IO_Tar_Single_Stream_Volumes",
+    "0x0000001A0201": "Archive_IO_Zip_Single_Stream_Volumes",
+    "0x0000001A0202": "Archive_IO_AES_Engine_Closed",
+    "0x0000001A0203": "Archive_IO_AES_Engine_Unfinished",
+    "0x0000001A0204": "Archive_IO_Rename_Already_Staged",
+    "0x0000001A0205": "Archive_IO_Tar_Destination_Ambiguous",
+    "0x0000001A0206": "Archive_IO_Tar_Duplicate_Names",
+    "0x0000001A0207": "Archive_IO_Commit_In_Progress",
+    "0x0000001A0208": "Archive_IO_Already_Committed",
+    "0x0000001A0209": "Archive_IO_BZip2_Block_CRC_Mismatch",
+    "0x0000001A020A": "Archive_IO_BZip2_Block_Too_Large",
+    "0x0000001A020B": "Archive_IO_BZip2_Input_Failed",
+    "0x0000001A020C": "Archive_IO_BZip2_Input_Closed",
+    "0x0000001A020D": "Archive_IO_BZip2_Output_Failed",
+    "0x0000001A020E": "Archive_IO_BZip2_Output_Closed",
+    "0x0000001A020F": "Archive_IO_BZip2_Output_Finished",
+    "0x0000001A0210": "Archive_IO_BZip2_Stream_CRC_Mismatch",
+    "0x0000001A0211": "Archive_IO_Split_Create_Failed",
+    "0x0000001A0212": "Archive_IO_Tar_Rename_Write_Conflict",
+    "0x0000001A0213": "Archive_IO_Tar_Index_Read_Failed",
+    "0x0000001A0214": "Archive_IO_Recipient_Count_Mismatch",
+    "0x0000001A0215": "Archive_IO_Recipient_Hash_Mismatch",
+    "0x0000001A0216": "Archive_IO_Certificate_Encipherment_Denied",
+    "0x0000001A0217": "Archive_IO_Certificate_Table_Too_Large",
+    "0x0000001A0218": "Archive_IO_Tar_Compression_Conflict",
+    "0x0000001A0219": "Archive_IO_Writer_Close_Failed",
+    "0x0000001A021A": "Archive_IO_Tar_Split_First_Required",
+    "0x0000001A021B": "Archive_IO_Zip_Compressed_Entry_Limit",
+    "0x0000001A021C": "Archive_IO_Zip_Entry_Conflict",
+    "0x0000001A021D": "Archive_IO_Crypto_Engine_Finished",
+    "0x0000001A021E": "Archive_IO_Crypto_Engine_Closed",
+    "0x0000001A021F": "Archive_IO_Crypto_Output_Failed",
+    "0x0000001A0220": "Archive_IO_Crypto_Output_Closed",
+    "0x0000001A0221": "Archive_IO_Crypto_Output_Finished",
+    "0x0000001A0222": "Archive_IO_Reader_Closed",
+    "0x0000001A0223": "Archive_IO_Reset_Unsupported",
+    "0x0000001A0224": "Archive_IO_Zip_Hard_Link_Cycle",
+    "0x0000001A0225": "Archive_IO_Destination_Not_File",
+    "0x0000001A0226": "Archive_IO_Destination_File_Required",
+    "0x0000001A0227": "Archive_IO_Directory_Changed",
+    "0x0000001A0228": "Archive_IO_Directory_Hard_Link_Target",
+    "0x0000001A0229": "Archive_IO_Destination_Not_Directory",
+    "0x0000001A022A": "Archive_IO_Directory_Contains_Data",
+    "0x0000001A022B": "Archive_IO_NTFS_Time_Duplicate",
+    "0x0000001A022C": "Archive_IO_Extended_Time_Duplicate",
+    "0x0000001A022D": "Archive_IO_Recipient_Key_Duplicate",
+    "0x0000001A022E": "Archive_IO_Target_Recipient_Duplicate",
+    "0x0000001A022F": "Archive_IO_EOCD_Offset_Overflow",
+    "0x0000001A0230": "Archive_IO_EOCD_Count_Overflow",
+    "0x0000001A0231": "Archive_IO_GNU_Name_NUL",
+    "0x0000001A0232": "Archive_IO_PAX_Value_NUL",
+    "0x0000001A0233": "Archive_IO_BZip2_Alphabet_Empty",
+    "0x0000001A0234": "Archive_IO_GNU_Name_Empty",
+    "0x0000001A0235": "Archive_IO_PAX_Value_Empty",
+    "0x0000001A0236": "Archive_IO_Tar_Path_NUL",
+    "0x0000001A0237": "Archive_IO_Zip_Encrypted_Store_Descriptor",
+    "0x0000001A0238": "Archive_IO_Entry_Metadata_Required",
+    "0x0000001A0239": "Archive_IO_Rename_Unsupported",
+    "0x0000001A023A": "Archive_IO_Zip_Local_Header_Expected",
+    "0x0000001A023B": "Archive_IO_Tar_Source_Directory_Expected",
+    "0x0000001A023C": "Archive_IO_Zip_File_Path_Expected",
+    "0x0000001A023D": "Archive_IO_Directory_Slash_Required",
+    "0x0000001A023E": "Archive_IO_Relative_Path_Expected",
+    "0x0000001A023F": "Archive_IO_Tar_File_Name_Expected",
+    "0x0000001A0240": "Archive_IO_Tar_File_Size_Expected",
+    "0x0000001A0241": "Archive_IO_Tar_File_Expected",
+    "0x0000001A0242": "Archive_IO_Tar_Hard_Link_Target_Expected",
+    "0x0000001A0243": "Archive_IO_Zip_File_Size_Expected",
+    "0x0000001A0244": "Archive_IO_Writable_Session_Required",
+    "0x0000001A0245": "Archive_IO_Create_Reservation_Not_Empty",
+    "0x0000001A0246": "Archive_IO_Zip_Indexed_File_Expected",
+    "0x0000001A0248": "Archive_IO_File_System_Unsupported",
+    "0x0000001A0249": "Archive_IO_GNU_Continuation_Misplaced",
+    "0x0000001A024A": "Archive_IO_GNU_Name_Limit",
+    "0x0000001A024B": "Archive_IO_GNU_Volume_Layout",
+    "0x0000001A024C": "Archive_IO_Hard_Link_Source_Changed",
+    "0x0000001A024D": "Archive_IO_Hard_Link_Source_Not_File",
+    "0x0000001A024E": "Archive_IO_IV_Context_Required",
+    "0x0000001A024F": "Archive_IO_Strong_Descriptor_Inactive",
+    "0x0000001A0250": "Archive_IO_Tar_Rename_Incompatible",
+    "0x0000001A0251": "Archive_IO_GNU_PAX_Continuation_Incomplete",
+    "0x0000001A0252": "Archive_IO_Store_Size_Mismatch",
+    "0x0000001A0253": "Archive_IO_Inflater_Stalled",
+    "0x0000001A0254": "Archive_IO_Inflater_Dictionary_Required",
+    "0x0000001A0255": "Archive_IO_BZip2_Huffman_Code",
+    "0x0000001A0256": "Archive_IO_BZip2_Huffman_Groups",
+    "0x0000001A0257": "Archive_IO_BZip2_Huffman_Table",
+    "0x0000001A0258": "Archive_IO_BZip2_Block_Data",
+    "0x0000001A0259": "Archive_IO_BZip2_Block_Marker",
+    "0x0000001A025A": "Archive_IO_BZip2_Block_Size",
+    "0x0000001A025B": "Archive_IO_BZip2_Code_Length",
+    "0x0000001A025C": "Archive_IO_BZip2_Original_Pointer",
+    "0x0000001A025D": "Archive_IO_BZip2_Stream_Header",
+    "0x0000001A025E": "Archive_IO_BZip2_Table_Selector",
+    "0x0000001A025F": "Archive_IO_Deflate_Huffman_Tree",
+    "0x0000001A0261": "Archive_IO_Erd_Size",
+    "0x0000001A0262": "Archive_IO_HMAC_Length",
+    "0x0000001A0263": "Archive_IO_LZMA_End_Size",
+    "0x0000001A0264": "Archive_IO_LZMA_Match_Distance",
+    "0x0000001A0265": "Archive_IO_LZMA_Properties",
+    "0x0000001A0266": "Archive_IO_LZMA_Range_Code",
+    "0x0000001A0267": "Archive_IO_LZMA_Range_Init",
+    "0x0000001A0268": "Archive_IO_LZMA2_Chunk_Boundary",
+    "0x0000001A0269": "Archive_IO_LZMA2_Control_Byte",
+    "0x0000001A026A": "Archive_IO_LZMA2_Properties",
+    "0x0000001A026B": "Archive_IO_NTFS_Time_Attribute",
+    "0x0000001A026C": "Archive_IO_PAX_Value",
+    "0x0000001A026D": "Archive_IO_PAX_Decimal",
+    "0x0000001A026E": "Archive_IO_PAX_Record",
+    "0x0000001A026F": "Archive_IO_PAX_Record_Length",
+    "0x0000001A0270": "Archive_IO_PAX_Terminator",
+    "0x0000001A0271": "Archive_IO_SimpleBlob_Header",
+    "0x0000001A0272": "Archive_IO_SimpleBlob_Length",
+    "0x0000001A0273": "Archive_IO_Strong_Padding",
+    "0x0000001A0274": "Archive_IO_Strong_Format",
+    "0x0000001A0275": "Archive_IO_Strong_Flags",
+    "0x0000001A0276": "Archive_IO_Strong_Header_Data_Length",
+    "0x0000001A0277": "Archive_IO_Strong_Header_Size",
+    "0x0000001A0278": "Archive_IO_Tar_Destination",
+    "0x0000001A0279": "Archive_IO_Tar_Entry_Name",
+    "0x0000001A027A": "Archive_IO_Tar_Entry",
+    "0x0000001A027C": "Archive_IO_Tar_Extension_Offset",
+    "0x0000001A027D": "Archive_IO_Tar_Extension_Size",
+    "0x0000001A027E": "Archive_IO_Tar_Hard_Link",
+    "0x0000001A027F": "Archive_IO_Tar_Octal",
+    "0x0000001A0280": "Archive_IO_Tar_Rename_Path",
+    "0x0000001A0281": "Archive_IO_Tar_Size",
+    "0x0000001A0282": "Archive_IO_Tar_Symbolic_Link_Target",
+    "0x0000001A0283": "Archive_IO_Windows_Path_Component",
+    "0x0000001A0284": "Archive_IO_XZ_Header_Magic",
+    "0x0000001A0285": "Archive_IO_XZ_Index_Unpadded_Size",
+    "0x0000001A0286": "Archive_IO_XZ_Dictionary_Property",
+    "0x0000001A0287": "Archive_IO_Zip_AES_Authentication",
+    "0x0000001A0288": "Archive_IO_Zip_Deflate_Payload",
+    "0x0000001A0289": "Archive_IO_Zip_Central_Name_Length",
+    "0x0000001A028A": "Archive_IO_Zip_Central_Fields",
+    "0x0000001A028B": "Archive_IO_Zip_Data_Descriptor",
+    "0x0000001A028C": "Archive_IO_Zip_Directory_Path",
+    "0x0000001A028D": "Archive_IO_Zip_Entry_Metadata",
+    "0x0000001A028E": "Archive_IO_Zip_Name_Length",
+    "0x0000001A028F": "Archive_IO_Zip_Name_Length_Value",
+    "0x0000001A0291": "Archive_IO_Zip_Entry_Sizes",
+    "0x0000001A0292": "Archive_IO_Zip_Inflater_State",
+    "0x0000001A0293": "Archive_IO_Zip64_EOCD_Fields",
+    "0x0000001A0294": "Archive_IO_Zip64_EOCD_Protection",
+    "0x0000001A0295": "Archive_IO_Zip64_Local_Extra",
+    "0x0000001A0296": "Archive_IO_Source_Entry",
+    "0x0000001A0297": "Archive_IO_Central_Certificate",
+    "0x0000001A0298": "Archive_IO_Certificate_Count",
+    "0x0000001A0299": "Archive_IO_Data_Format",
+    "0x0000001A029A": "Archive_IO_Link_Destination",
+    "0x0000001A029B": "Archive_IO_Local_Sizes",
+    "0x0000001A029C": "Archive_IO_Zip_Destination",
+    "0x0000001A029D": "Archive_IO_Recipient_Element_Length",
+    "0x0000001A029E": "Archive_IO_Tar_Regular_Name",
+    "0x0000001A029F": "Archive_IO_LZMA_Delimited_End",
+    "0x0000001A02A0": "Archive_IO_ZipCrypto_Store_CRC",
+    "0x0000001A02A1": "Archive_IO_ZipCrypto_Store_Size",
+    "0x0000001A02A2": "Archive_IO_Validation_Block_Length",
+    "0x0000001A02A3": "Archive_IO_Validation_Size",
+    "0x0000001A02A4": "Archive_IO_LZMA_Dictionary_Limit",
+    "0x0000001A02A5": "Archive_IO_LZMA_Input_Overflow",
+    "0x0000001A02A6": "Archive_IO_LZMA_Cross_Chunk",
+    "0x0000001A02A7": "Archive_IO_LZMA_Output_Closed",
+    "0x0000001A02A8": "Archive_IO_LZMA_Output_Ended",
+    "0x0000001A02A9": "Archive_IO_LZMA_Output_Limit",
+    "0x0000001A02AA": "Archive_IO_LZMA_Output_Overflow",
+    "0x0000001A02AB": "Archive_IO_LZMA_Stream_Closed",
+    "0x0000001A02AC": "Archive_IO_LZMA2_Dictionary_Limit",
+    "0x0000001A02AD": "Archive_IO_LZMA2_Reset_Missing",
+    "0x0000001A02AE": "Archive_IO_LZMA2_Input_Closed",
+    "0x0000001A02AF": "Archive_IO_LZMA2_Output_Closed",
+    "0x0000001A02B0": "Archive_IO_LZMA2_Output_Ended",
+    "0x0000001A02B1": "Archive_IO_LZMA2_Properties_Missing",
+    "0x0000001A02B2": "Archive_IO_LZMA2_Range_Too_Short",
+    "0x0000001A02B3": "Archive_IO_Writer_Path_Mismatch",
+    "0x0000001A02B4": "Archive_IO_Continuation_Missing",
+    "0x0000001A02B5": "Archive_IO_BZip2_Run_Length_Missing",
+    "0x0000001A02B6": "Archive_IO_BZip2_Selector_Missing",
+    "0x0000001A02B7": "Archive_IO_Strong_Recipients_Missing",
+    "0x0000001A02B8": "Archive_IO_Tar_Link_Missing",
+    "0x0000001A02B9": "Archive_IO_Tar_Header_Missing",
+    "0x0000001A02BA": "Archive_IO_Tar_Octal_Missing",
+    "0x0000001A02BB": "Archive_IO_Tar_Rename_Source_Missing",
+    "0x0000001A02BC": "Archive_IO_Tar_Volume_Config_Missing",
+    "0x0000001A02BD": "Archive_IO_XZ_Header_Missing",
+    "0x0000001A02BE": "Archive_IO_Zip_Directory_Missing",
+    "0x0000001A02BF": "Archive_IO_Zip_Entry_Password_Missing",
+    "0x0000001A02C0": "Archive_IO_Zip_Time_Missing",
+    "0x0000001A02C1": "Archive_IO_Extraction_Root",
+    "0x0000001A02C2": "Archive_IO_Tar_End_Block_Missing",
+    "0x0000001A02C3": "Archive_IO_Source_Recipients_Missing",
+    "0x0000001A02C4": "Archive_IO_Symbolic_Link_Directory_Missing",
+    "0x0000001A02C5": "Archive_IO_Target_Directory_Missing",
+    "0x0000001A02C6": "Archive_IO_Validation_Length_Missing",
+    "0x0000001A02C7": "Archive_IO_PAX_Mixed_Global",
+    "0x0000001A02C8": "Archive_IO_Tar_Mode_Mismatch",
+    "0x0000001A02C9": "Archive_IO_GNU_Offset_Negative",
+    "0x0000001A02CA": "Archive_IO_XZ_VLI_Negative",
+    "0x0000001A02CB": "Archive_IO_Zip_Decryption_Credentials",
+    "0x0000001A02CC": "Archive_IO_Zip_Credentials_Missing",
+    "0x0000001A02CD": "Archive_IO_XZ_VLI_Noncanonical",
+    "0x0000001A02CE": "Archive_IO_XZ_Block_Header_Padding",
+    "0x0000001A02CF": "Archive_IO_XZ_Block_Padding",
+    "0x0000001A02D0": "Archive_IO_XZ_Index_Padding",
+    "0x0000001A02D1": "Archive_IO_Tar_Path_Not_Relative",
+    "0x0000001A02D2": "Archive_IO_Tar_Destination_Occupied",
+    "0x0000001A02D3": "Archive_IO_GNU_Sparse_Unsupported",
+    "0x0000001A02D4": "Archive_IO_XZ_Filter_Count",
+    "0x0000001A02D5": "Archive_IO_Directory_Name_Suffix",
+    "0x0000001A02D6": "Archive_IO_Tar_Index_Overlap",
+    "0x0000001A02D7": "Archive_IO_Zip_Directory_Overlap",
+    "0x0000001A02D8": "Archive_IO_PAX_Body_Limit",
+    "0x0000001A02D9": "Archive_IO_PAX_Metadata_Limit",
+    "0x0000001A02DB": "Archive_IO_PAX_Number_Overflow",
+    "0x0000001A02DC": "Archive_IO_PAX_Record_Overflow",
+    "0x0000001A02DD": "Archive_IO_Tar_Parent_Component",
+    "0x0000001A02DE": "Archive_IO_Ustar_Path_Limit",
+    "0x0000001A02DF": "Archive_IO_Tar_Rename_Overlap",
+    "0x0000001A02E0": "Archive_IO_Directory_Rename_Overlap",
+    "0x0000001A02E1": "Archive_IO_Zip_Pending_Edit_Overlap",
+    "0x0000001A02E2": "Archive_IO_Zip_Central_Protected",
+    "0x0000001A02E3": "Archive_IO_RSA_Certificate_Required",
+    "0x0000001A02E4": "Archive_IO_RSA_Key_Too_Short",
+    "0x0000001A02E5": "Archive_IO_Recipient_Table_Limit",
+    "0x0000001A02E6": "Archive_IO_Recipient_Access_Mode",
+    "0x0000001A02E7": "Archive_IO_Tar_Extraction_Metadata",
+    "0x0000001A02E8": "Archive_IO_Tar_Rename_Extension_Limit",
+    "0x0000001A02E9": "Archive_IO_Zip_Protected_Rename",
+    "0x0000001A02EA": "Archive_IO_Reencryption_Policy",
+    "0x0000001A02EB": "Archive_IO_Store_Size_Required",
+    "0x0000001A02EC": "Archive_IO_Tar_Staged_Size_Changed",
+    "0x0000001A02ED": "Archive_IO_Tar_Stored_Size_Limit",
+    "0x0000001A02EF": "Archive_IO_Stream_Closed",
+    "0x0000001A02F0": "Archive_IO_Stream_Ended",
+    "0x0000001A02F1": "Archive_IO_Staged_File_Missing",
+    "0x0000001A02F2": "Archive_IO_Strong_Certificate_Limit",
+    "0x0000001A02F3": "Archive_IO_Strong_Encryption_Limit",
+    "0x0000001A02F4": "Archive_IO_Strong_Header_Limit",
+    "0x0000001A02F5": "Archive_IO_Strong_Recipient_Mode",
+    "0x0000001A02F6": "Archive_IO_Tar_Adaptor_Closed",
+    "0x0000001A02F7": "Archive_IO_Tar_Already_Committed",
+    "0x0000001A02F8": "Archive_IO_Tar_Commit_Not_Open",
+    "0x0000001A02F9": "Archive_IO_Tar_Binary_Overflow",
+    "0x0000001A02FA": "Archive_IO_Tar_Commit_In_Progress",
+    "0x0000001A02FB": "Archive_IO_Tar_Destination_Name_Limit",
+    "0x0000001A02FC": "Archive_IO_Tar_Entry_Registered",
+    "0x0000001A02FD": "Archive_IO_Tar_Entry_No_Stream",
+    "0x0000001A02FE": "Archive_IO_Tar_Entry_Unfinished",
+    "0x0000001A02FF": "Archive_IO_Tar_Entry_Limit",
+    "0x0000001A0300": "Archive_IO_Tar_Entry_Outside_Root",
+    "0x0000001A0301": "Archive_IO_Tar_Stream_Index_Mismatch",
+    "0x0000001A0302": "Archive_IO_Tar_Reopen_Denied",
+    "0x0000001A0303": "Archive_IO_Tar_Stream_Unavailable",
+    "0x0000001A0304": "Archive_IO_Tar_Stream_Already_Open",
+    "0x0000001A0305": "Archive_IO_Tar_Entry_Disabled",
+    "0x0000001A0306": "Archive_IO_Tar_Extension_Body_Limit",
+    "0x0000001A0307": "Archive_IO_Tar_Extension_Budget",
+    "0x0000001A0308": "Archive_IO_Tar_Extension_Limit",
+    "0x0000001A0309": "Archive_IO_Tar_Header_Checksum",
+    "0x0000001A030A": "Archive_IO_Tar_Header_Length",
+    "0x0000001A030B": "Archive_IO_Tar_Input_Limit",
+    "0x0000001A030C": "Archive_IO_Tar_Not_Readable",
+    "0x0000001A030D": "Archive_IO_Tar_Link_Name_Limit",
+    "0x0000001A030E": "Archive_IO_Tar_Offset_Overflow",
+    "0x0000001A030F": "Archive_IO_Tar_Hard_Link_Referenced",
+    "0x0000001A0310": "Archive_IO_Tar_Time_Range",
+    "0x0000001A0311": "Archive_IO_Tar_Output_Failed",
+    "0x0000001A0312": "Archive_IO_Tar_Output_Not_Open",
+    "0x0000001A0313": "Archive_IO_Tar_Output_Not_Writable",
+    "0x0000001A0314": "Archive_IO_Tar_Publish_Unfinished",
+    "0x0000001A0315": "Archive_IO_Tar_Reader_Unavailable",
+    "0x0000001A0316": "Archive_IO_Tar_Rename_Session",
+    "0x0000001A0317": "Archive_IO_Tar_Stream_Failed",
+    "0x0000001A0318": "Archive_IO_Tar_Volume_Size",
+    "0x0000001A0319": "Archive_IO_Tar_Write_Limit",
+    "0x0000001A031B": "Archive_IO_Tar_Create_Required",
+    "0x0000001A031C": "Archive_IO_Merge_Recipients_Required",
+    "0x0000001A031D": "Archive_IO_Filetime_Range",
+    "0x0000001A031E": "Archive_IO_NTFS_Header_Truncated",
+    "0x0000001A031F": "Archive_IO_NTFS_Data_Truncated",
+    "0x0000001A0320": "Archive_IO_NTFS_Time_Truncated",
+    "0x0000001A0321": "Archive_IO_Central_Certificate_Truncated",
+    "0x0000001A0322": "Archive_IO_Extended_Time_Flags_Truncated",
+    "0x0000001A0323": "Archive_IO_Extended_Time_Truncated",
+    "0x0000001A0324": "Archive_IO_Recipient_Count_Truncated",
+    "0x0000001A0325": "Archive_IO_Recipient_Length_Truncated",
+    "0x0000001A0326": "Archive_IO_Zip_Link_Stage_Failed",
+    "0x0000001A0327": "Archive_IO_PAX_Continuation_Unexpected",
+    "0x0000001A0328": "Archive_IO_Tar_Unexpected_Payload",
+    "0x0000001A0329": "Archive_IO_Zip_Placeholder",
+    "0x0000001A032A": "Archive_IO_Zip_Workspace",
+    "0x0000001A032B": "Archive_IO_Zip64_EOCD_Length",
+    "0x0000001A032C": "Archive_IO_Unexpected_Certificate_Recipients",
+    "0x0000001A032D": "Archive_IO_Tar_Trailing_Data",
+    "0x0000001A032E": "Archive_IO_Extended_Time_Trailing",
+    "0x0000001A032F": "Archive_IO_Unix_Mode_Mismatch",
+    "0x0000001A0330": "Archive_IO_Extended_Time_Flags",
+    "0x0000001A0331": "Archive_IO_Zip_Unread_Payload",
+    "0x0000001A0332": "Archive_IO_Tar_Hard_Link_Unresolved",
+    "0x0000001A0333": "Archive_IO_LZMA_Alone_Size",
+    "0x0000001A0334": "Archive_IO_PAX_Layout_Unsupported",
+    "0x0000001A0335": "Archive_IO_Tar_Framing_Unsupported",
+    "0x0000001A0337": "Archive_IO_Tar_Header_Unsupported",
+    "0x0000001A0338": "Archive_IO_Tar_Link_Metadata",
+    "0x0000001A0339": "Archive_IO_Tar_Magic_Version",
+    "0x0000001A033A": "Archive_IO_Tar_Member_Compression",
+    "0x0000001A033B": "Archive_IO_Tar_Member_Type",
+    "0x0000001A033C": "Archive_IO_XZ_Block_Filters",
+    "0x0000001A033D": "Archive_IO_XZ_Stream_Flags",
+    "0x0000001A033E": "Archive_IO_XZ_Check_Code",
+    "0x0000001A033F": "Archive_IO_Zip_LZMA_Properties_Size",
+    "0x0000001A0340": "Archive_IO_Zip_Compression",
+    "0x0000001A0341": "Archive_IO_Zip_Descriptor_Encryption",
+    "0x0000001A0342": "Archive_IO_Zip_Metadata_Type",
+    "0x0000001A0343": "Archive_IO_Descriptor_Compression",
+    "0x0000001A0344": "Archive_IO_Recipient_Hash",
+    "0x0000001A0345": "Archive_IO_Source_Entry_Type",
+    "0x0000001A0346": "Archive_IO_Source_File_Type",
+    "0x0000001A0347": "Archive_IO_Zip_Stream_Descriptor_Compression",
+    "0x0000001A0348": "Archive_IO_Ustar_Field_Limit",
+    "0x0000001A0349": "Archive_IO_Write_Options_Required",
+    "0x0000001A034A": "Archive_IO_GNU_Continuation",
+    "0x0000001A034B": "Archive_IO_PAX_Continuation",
+    "0x0000001A034C": "Archive_IO_XZ_Block_Check",
+    "0x0000001A034D": "Archive_IO_XZ_Block_Size",
+    "0x0000001A034E": "Archive_IO_XZ_Compressed_Zero",
+    "0x0000001A034F": "Archive_IO_XZ_Footer",
+    "0x0000001A0350": "Archive_IO_XZ_Index_CRC",
+    "0x0000001A0351": "Archive_IO_XZ_Index_Blocks",
+    "0x0000001A0352": "Archive_IO_XZ_Index_Count",
+    "0x0000001A0353": "Archive_IO_XZ_Stream_Padding",
+    "0x0000001A0354": "Archive_IO_XZ_VLI_Overflow",
+    "0x0000001A0355": "Archive_IO_XZ_Dictionary_Limit",
+    "0x0000001A0356": "Archive_IO_XZ_Input_Closed",
+    "0x0000001A0357": "Archive_IO_XZ_Output_Closed",
+    "0x0000001A0358": "Archive_IO_XZ_Output_Ended",
+    "0x0000001A0359": "Archive_IO_XZ_Output_Limit",
+    "0x0000001A035A": "Archive_IO_XZ_Structure_CRC",
+    "0x0000001A035B": "Archive_IO_Zip_Comment_Limit",
+    "0x0000001A035C": "Archive_IO_Zip_Central_Extra_Limit",
+    "0x0000001A035D": "Archive_IO_Zip_Ratio_Limit",
+    "0x0000001A035E": "Archive_IO_Zip_Directory_Pending_Rename",
+    "0x0000001A035F": "Archive_IO_Zip_Pending_Rename",
+    "0x0000001A0360": "Archive_IO_Zip_Entry_Count",
+    "0x0000001A0361": "Archive_IO_Zip_Entry_Declared_Size",
+    "0x0000001A0362": "Archive_IO_Zip_Entry_Limit",
+    "0x0000001A0363": "Archive_IO_Zip_Pending_Edits",
+    "0x0000001A0364": "Archive_IO_Zip_Hard_Link_Referenced",
+    "0x0000001A0365": "Archive_IO_Zip_Central_Metadata",
+    "0x0000001A0366": "Archive_IO_Zip_Sizes_Unfinished",
+    "0x0000001A0367": "Archive_IO_Zip_Entry_Unfinished",
+    "0x0000001A0368": "Archive_IO_Zip_Header_Budget",
+    "0x0000001A0369": "Archive_IO_Zip_Header_Split_Limit",
+    "0x0000001A036A": "Archive_IO_Zip_Local_Extra_Limit",
+    "0x0000001A036B": "Archive_IO_Zip_Output_Limit",
+    "0x0000001A036C": "Archive_IO_Zip_Password_Required",
+    "0x0000001A036D": "Archive_IO_Zip_Rename_Pending_Entry",
+    "0x0000001A036E": "Archive_IO_Zip_Rename_Pending_Writer",
+    "0x0000001A036F": "Archive_IO_Zip_Rename_Indexed_Entry",
+    "0x0000001A0370": "Archive_IO_Zip_Rename_Name_Limit",
+    "0x0000001A0371": "Archive_IO_Zip_Rename_Removed_Directory",
+    "0x0000001A0372": "Archive_IO_Zip_Stream_Unavailable",
+    "0x0000001A0373": "Archive_IO_Zip64_EOCD_Array_Limit",
+    "0x0000001A0374": "Archive_IO_Zip64_Entry_Required",
+    "0x0000001A0375": "Archive_IO_Zip64_Mode_Never",
+    "0x0000001A0376": "Archive_IO_Split_Rename_Conflict",
+    "0x0000001A0377": "Archive_IO_Tar_Declared_Size",
+    "0x0000001A0390": "Archive_IO_Add_File",
+    "0x0000001A0391": "Archive_IO_Verify_Recipients",
+    "0x0000001A0392": "Archive_IO_Wrap_Key",
+    "0x0000001A0393": "Archive_IO_Unwrap_Key",
+    "0x0000001A0394": "Archive_IO_Crypto_Close",
+    "0x0000001A0395": "Archive_IO_Strong_Init",
+    "0x0000001A0396": "Archive_IO_Add_Directory",
+    "0x0000001A0397": "Archive_IO_Extract",
+    "0x0000001A0398": "Archive_IO_Close",
+    "0x0000001A0399": "Archive_IO_Read_Link",
+    "0x0000001A039A": "Archive_IO_Close_Writers",
+    "0x0000001A039B": "Archive_IO_Entry_Open",
+    "0x0000001A039C": "Archive_IO_Entry_Bytes",
+    "0x0000001A039D": "Archive_IO_Entry_Length",
+    "0x0000001A039E": "Archive_IO_Entry_Exists",
+    "0x0000001A039F": "Archive_IO_Cipher_Entry_Close",
+    "0x0000001A03A0": "Archive_IO_Cipher_Entry_Write",
+    "0x0000001A03A1": "Archive_IO_Part_Read",
+    "0x0000001A03A2": "Archive_IO_Split_Header",
+    "0x0000001A03A3": "Archive_IO_Commit",
+    "0x0000001A03A4": "Archive_IO_Split_List",
+    "0x0000001A03A5": "Archive_IO_Publish",
+    "0x0000001A03A6": "Archive_IO_Read",
+    "0x0000001A03A7": "Archive_IO_Write",
+    "0x0000001A03A8": "Archive_IO_Finish",
+    "0x0000001A03A9": "Archive_IO_Flush",
+    "0x0000001A03AA": "Archive_IO_Stream_Close",
+    "0x0000001A03AB": "Archive_IO_Entry_Next",
+    "0x0000001A03AC": "Archive_IO_Entry_Write",
+    "0x0000001A03AD": "Archive_IO_Tar_Framing",
+    "0x0000001A03AE": "Archive_IO_Open",
+    "0x0000001A03AF": "Archive_IO_Tar_Begin",
+    "0x0000001A03B0": "Archive_IO_Tar_Index",
+    "0x0000001A03B1": "Archive_IO_Tar_Link",
+    "0x0000001A03B2": "Archive_IO_Tar_Temp",
+    "0x0000001A03B3": "Archive_IO_Crypto_Header",
+    "0x0000001A03B4": "Archive_IO_Zip_Split_Next",
+    "0x0000001A03B5": "Archive_IO_Entry_Finish",
+    "0x0000001A03B6": "Archive_IO_Merge",
+    "0x0000001A03B7": "Archive_IO_Zip_Decode",
+    "0x0000001A03B8": "Archive_IO_Zip_Link",
+    "0x0000001A03B9": "Archive_IO_Zip_Hard_Links",
+    "0x0000001A03BA": "Archive_IO_Zip_Link_Publish",
+    "0x0000001A03BB": "Archive_IO_Directory_Visit",
+    "0x0000001A03CC": "Archive_IO_Deflate_Stored_Length",
+    "0x0000001A03CD": "Archive_IO_Deflate_Block_Type",
+    "0x0000001A03CE": "Archive_IO_Deflate_Length_Code",
+    "0x0000001A03CF": "Archive_IO_Deflate_Distance_Code",
+    "0x0000001A03D0": "Archive_IO_Deflate_History",
+    "0x0000001A03D1": "Archive_IO_Deflate_Literal_Count",
+    "0x0000001A03D2": "Archive_IO_Deflate_Previous_Length",
+    "0x0000001A03D3": "Archive_IO_Deflate_Repeat_Overflow",
+    "0x0000001A03D4": "Archive_IO_Deflate_End_Code",
+    "0x0000001A03D5": "Archive_IO_Deflate_Code_Length",
+    "0x0000001A03D6": "Archive_IO_Deflate_Empty_Tree",
+    "0x0000001A03D7": "Archive_IO_Deflate_Oversubscribed_Tree",
+    "0x0000001A03D8": "Archive_IO_Deflate_Incomplete_Tree",
+    "0x0000001A03D9": "Archive_IO_Deflate_Distance_Tree",
+    "0x0000001A03DA": "Archive_IO_Deflate_Huffman_Code"
   },
   "messages": {
     "en-US": {
@@ -409,263 +768,1343 @@
       "Invalid_Java_Key": {
         "pattern": "Invalid cryptographic key material, length, or encoding."
       },
-      "Not_Supported_Encryption_Mode_Zip_Error": {
-        "pattern": "Unsupported encryption mode"
-      },
-      "Not_Initialized_AES_Engine_Zip_Error": {
-        "pattern": "AES engine was not initialized"
-      },
-      "Input_Buffer_Too_Short_Zip_Error": {
-        "pattern": "Input buffer is too small"
-      },
-      "Invalid_Key_Length_AES_Zip_Error": {
-        "pattern": "Invalid key size (Not 128/192/256)"
-      },
-      "Invalid_Key_Strength_AES_Zip_Error": {
-        "pattern": "Invalid key strength"
-      },
-      "Invalid_Password_Zip_Error": {
-        "pattern": "Password is null or length is zero"
-      },
-      "Invalid_Derived_Password_Verifier_Zip_Error": {
-        "pattern": "Invalid derived password verifier"
-      },
-      "Invalid_Derived_Key_Zip_Error": {
-        "pattern": "Invalid derived key"
-      },
-      "Invalid_Salt_Length_Zip_Error": {
-        "pattern": "Invalid salt data length"
-      },
-      "Init_Crypto_Zip_Error": {
-        "pattern": "Initialize cipher error"
-      },
-      "Decrypt_Crypto_Zip_Error": {
-        "pattern": "Decrypt data error"
-      },
-      "Encrypt_Crypto_Zip_Error": {
-        "pattern": "Encrypt data error"
-      },
-      "Wrong_Password_Zip_Error": {
-        "pattern": "Wrong password"
-      },
-      "Null_Local_File_Header_Zip_Error": {
-        "pattern": "Local file header is null"
-      },
-      "Null_General_File_Header_Zip_Error": {
-        "pattern": "General file header is null"
-      },
-      "Invalid_AES_Extra_Data_Zip_Error": {
-        "pattern": "Invalid AES extra data"
-      },
-      "Output_Buffer_Too_Short_Zip_Error": {
-        "pattern": "Output buffer size is too small"
-      },
-      "Finished_Encryptor_AES_Zip_Error": {
-        "pattern": "AES encryptor was in finished state"
-      },
-      "Null_Input_File_Zip_Error": {
-        "pattern": "Input file is null or not exists"
-      },
-      "Invalid_Encryptor_AES_Zip_Error": {
-        "pattern": "Invalid encryptor, maybe AES encryptor?"
-      },
-      "Failed_Add_File_Zip_Error": {
-        "pattern": "Add files to zip file error"
-      },
-      "Null_File_Name_Zip_Error": {
-        "pattern": "File name is null, cannot create target file header"
-      },
-      "Write_Local_File_Header_Zip_Error": {
-        "pattern": "Write local file header data error"
-      },
-      "Not_Allow_Update_Files_Zip_Error": {
-        "pattern": "Current file is split archive, ZIP format not support update file to split archive"
-      },
-      "CRC_Failed_Zip_Error": {
-        "pattern": "CRC check failed"
-      },
-      "Read_Access_Failed_Zip_Error": {
-        "pattern": "Can not read file"
-      },
-      "Null_Path_Zip_Error": {
-        "pattern": "File path is null"
-      },
-      "Exists_Path_Zip_Error": {
-        "pattern": "Zip file existed, please use addFile method to add files to current zip file"
-      },
-      "Invalid_Offset_Local_Header_Zip_Error": {
-        "pattern": "Invalid offset of local file header"
-      },
-      "Null_Input_Path_Zip_Error": {
-        "pattern": "Input path or filename is null or not existed"
-      },
-      "Determining_File_Name_Zip_Error": {
-        "pattern": "Determining file name error"
-      },
-      "Null_Options_Zip_Error": {
-        "pattern": "ZipOptions argument is null"
-      },
-      "Null_Input_Stream_Zip_Error": {
-        "pattern": "Input stream instance is null"
-      },
-      "Null_Destination_Path_Zip_Error": {
-        "pattern": "Destination path is null!"
-      },
-      "Invalid_Central_Directory_Zip_Error": {
-        "pattern": "Invalid central directory in zip entity"
-      },
-      "Invalid_Last_Modify_Zip_Error": {
-        "pattern": "Invalid last modify time value"
-      },
-      "Invalid_Binary_Data_Zip_Error": {
-        "pattern": "Invalid binary data"
-      },
-      "Not_Folder_Zip_Error": {
-        "pattern": "Current file path is not a folder, path: {0}"
-      },
-      "Cannot_Read_Folder_Zip_Error": {
-        "pattern": "Read folder data error! Folder path: {0}"
-      },
-      "Invalid_Output_Folder_Zip_Error": {
-        "pattern": "Invalid output folder path! Folder path: {0}"
-      },
-      "Read_Extra_Data_Zip_Error": {
-        "pattern": "Read extra data records error!"
-      },
-      "Read_Zip64_Extend_Data_Zip_Error": {
-        "pattern": "Read ZIP64 extend data information error!"
-      },
-      "Process_AES_Extra_Data_Zip_Error": {
-        "pattern": "Read and save AES extra data record error"
-      },
-      "Read_Zip64_ECDR_Zip_Error": {
-        "pattern": "Read Zip64 end central directory record error"
-      },
-      "Invalid_Signature_Zip64_ECDR_Zip_Error": {
-        "pattern": "Invalid signature for Zip64 end central directory record"
-      },
-      "Read_Central_Directory_Zip_Error": {
-        "pattern": "Read central directory data error! "
-      },
-      "Entry_Central_Directory_Not_Found_Zip_Error": {
-        "pattern": "Expected central directory entry not found! Index: {0}"
-      },
-      "Read_Zip64_ECDRL_Zip_Error": {
-        "pattern": "Read Zip64 end central directory locator record error"
-      },
-      "Read_ECDR_Zip_Error": {
-        "pattern": "Read end central directory record error"
-      },
-      "Remove_Entry_Zip_Error": {
-        "pattern": "Remove zip entry error"
-      },
-      "Write_Zip64_ECDRL_Zip_Error": {
-        "pattern": "Write Zip64 end central directory locator record error"
-      },
-      "Write_ECDR_Zip_Error": {
-        "pattern": "Write end central directory record error"
-      },
-      "Write_Header_Zip_Error": {
-        "pattern": "Write zip header bytes error"
-      },
-      "Write_Zip64_Header_Zip_Error": {
-        "pattern": "Write zip64 header bytes error"
-      },
-      "Read_Entry_Zip_Error": {
-        "pattern": "Read zip entry data error"
-      },
-      "Unknown_Compress_Type_Zip_Error": {
-        "pattern": "Unsupported compression type!"
-      },
-      "Invalid_Compress_Level_Zip_Error": {
-        "pattern": "Invalid compression level. compression level dor deflate should be in the range of 0-9"
-      },
-      "Need_Password_Zip_Error": {
-        "pattern": "Need password for encrypt!"
-      },
-      "Copy_Data_Zip_Error": {
-        "pattern": "Copy data error! "
-      },
-      "Invalid_CRC_Check_Zip_Error": {
-        "pattern": "Zip file process crc check error! "
-      },
-      "Invalid_Decryptor_Zip_Error": {
-        "pattern": "Invalid decryptor when trying to calculate compressed size for AES encrypted file: {0}"
-      },
-      "Invalid_Local_Header_Signature_Zip_Error": {
-        "pattern": "Invalid local header signature for file: {0}"
-      },
-      "Not_Found_Header_Zip_Error": {
-        "pattern": "Zip headers not found. probably not a zip file"
-      },
-      "Read_AES_Bytes_Zip_Error": {
-        "pattern": "Error occurred while reading stored AES authentication bytes"
-      },
-      "Invalid_Buffer_Size_Zip_Error": {
-        "pattern": "Negative buffer size"
-      },
-      "Min_Split_Size_Zip_Error": {
-        "pattern": "Split length less than minimum allowed split length of {0} bytes"
-      },
-      "Open_Split_File_Zip_Error": {
-        "pattern": "Check buffer size and start next split file error! "
-      },
-      "Extract_File_Zip_Error": {
-        "pattern": "Extract zip file error"
-      },
-      "Null_Entry_Path_Zip_Error": {
-        "pattern": "Entry path is null or empty string"
-      },
-      "Entry_Path_Not_Directory_Zip_Error": {
-        "pattern": "Entry path: {0} is not directory entry!"
-      },
-      "Null_Remove_Entry_Path_Zip_Error": {
-        "pattern": "Remove entry path arrays is null"
-      },
-      "Invalid_File_Zip_Error": {
-        "pattern": "Invalid zip file! "
-      },
-      "Null_End_Central_Directory_Zip_Error": {
-        "pattern": "End of central directory is null!"
-      },
-      "Invalid_Comment_Length_Zip_Error": {
-        "pattern": "Comment length exceeds maximum length"
-      },
-      "Write_Comment_Zip_Error": {
-        "pattern": "Write comment information error! "
-      },
-      "Not_Split_File_Zip_Error": {
-        "pattern": "Archive not a split zip file"
-      },
-      "Merge_Split_File_Zip_Error": {
-        "pattern": "Merge split zip file error! "
-      },
-      "Null_Output_Stream_Zip_Error": {
-        "pattern": "Output stream parameters is null, cannot finalize zip file"
-      },
-      "Unknown_File_Header_Zip_Error": {
-        "pattern": "Unknown file header"
-      },
-      "Null_Target_File_Zip_Error": {
-        "pattern": "Target file is null"
-      },
-      "Process_File_Attribute_ReadOnly_Zip_Error": {
-        "pattern": "Process file read only attribute error! "
-      },
-      "Process_File_Attribute_Last_Modify_Zip_Error": {
-        "pattern": "Process file last modify time attribute error! "
-      },
-      "Parameter_Invalid_Error": {
-        "pattern": "Invalid arguments"
-      },
-      "Not_Support_Encoding_Error": {
-        "pattern": "Unsupported charset encoding"
-      },
       "Disk_Number_Start_Error": {
         "pattern": "Disk number start value invalid"
       },
       "Entry_Count_Out_Of_Range": {
         "pattern": "Total entry count out of range"
+      },
+      "Drain_Input_Stream_Closed": {
+        "pattern": "Failed to drain the input stream during close."
+      },
+      "Input_Stream_Closed": {
+        "pattern": "The input stream is closed."
+      },
+      "Zip_Header_Length_Invalid": {
+        "pattern": "The ZIP header length differs from the expected length."
+      },
+      "Zip64_Required": {
+        "pattern": "The entry size requires ZIP64, but ZIP64 is disabled for this entry."
+      },
+      "Zip_Level_Unknown": {
+        "pattern": "Unknown ZIP compression level."
+      },
+      "Zip_Level_Out_Of_Range": {
+        "pattern": "The ZIP options builder requires a compression level from 1 to 9."
+      },
+      "Zip_Empty_File_List": {
+        "pattern": "The list of files to add must not be empty."
+      },
+      "Zip_Split_Read_Unsupported": {
+        "pattern": "This read operation does not support split ZIP archives."
+      },
+      "Zip_Finalization_Error": {
+        "pattern": "Failed to write the final ZIP directory records."
+      },
+      "Zip_MAC_Calculation_Error": {
+        "pattern": "Failed to calculate the ZIP AES authentication code."
+      },
+      "Zip_MAC_Mismatch": {
+        "pattern": "ZIP AES authentication codes do not match."
+      },
+      "Zip_Compression_Mismatch": {
+        "pattern": "The compression methods in the local header and central directory differ."
+      },
+      "Zip_Unsafe_Entry_Path": {
+        "pattern": "The entry path is unsafe or blocked by a link or non-directory component: {0}"
+      },
+      "Zip_Merge_Output_Error": {
+        "pattern": "Failed to open the merged ZIP output file: {0}"
+      },
+      "Zip_Split_Part_Missing": {
+        "pattern": "The ZIP split part was not found: {0}"
+      },
+      "Zip_Split_Position_Error": {
+        "pattern": "Failed to determine the directory position in the current ZIP part."
+      },
+      "Zip_Disk_Count_Invalid": {
+        "pattern": "Invalid total number of ZIP disks."
+      },
+      "Archive_IO_Tar_Single_Stream_Volumes": {
+        "pattern": "A single output stream cannot publish TAR volumes"
+      },
+      "Archive_IO_Zip_Single_Stream_Volumes": {
+        "pattern": "A single output stream cannot publish ZIP volumes"
+      },
+      "Archive_IO_AES_Engine_Closed": {
+        "pattern": "AES crypto engine closed"
+      },
+      "Archive_IO_AES_Engine_Unfinished": {
+        "pattern": "AES crypto engine has not finished"
+      },
+      "Archive_IO_Rename_Already_Staged": {
+        "pattern": "Already renamed: {0}"
+      },
+      "Archive_IO_Tar_Destination_Ambiguous": {
+        "pattern": "Ambiguous TAR destination: {0}"
+      },
+      "Archive_IO_Tar_Duplicate_Names": {
+        "pattern": "Ambiguous duplicate TAR member names"
+      },
+      "Archive_IO_Commit_In_Progress": {
+        "pattern": "Archive commit already in progress"
+      },
+      "Archive_IO_Already_Committed": {
+        "pattern": "Archive has already been committed"
+      },
+      "Archive_IO_BZip2_Block_CRC_Mismatch": {
+        "pattern": "BZip2 block CRC mismatch"
+      },
+      "Archive_IO_BZip2_Block_Too_Large": {
+        "pattern": "BZip2 block exceeds size limit"
+      },
+      "Archive_IO_BZip2_Input_Failed": {
+        "pattern": "BZip2 input stream has failed"
+      },
+      "Archive_IO_BZip2_Input_Closed": {
+        "pattern": "BZip2 input stream is closed"
+      },
+      "Archive_IO_BZip2_Output_Failed": {
+        "pattern": "BZip2 output stream has failed"
+      },
+      "Archive_IO_BZip2_Output_Closed": {
+        "pattern": "BZip2 output stream is closed"
+      },
+      "Archive_IO_BZip2_Output_Finished": {
+        "pattern": "BZip2 output stream is finished"
+      },
+      "Archive_IO_BZip2_Stream_CRC_Mismatch": {
+        "pattern": "BZip2 stream CRC mismatch"
+      },
+      "Archive_IO_Split_Create_Failed": {
+        "pattern": "Cannot create split file!"
+      },
+      "Archive_IO_Tar_Rename_Write_Conflict": {
+        "pattern": "Cannot mix TAR renames and staged writers"
+      },
+      "Archive_IO_Tar_Index_Read_Failed": {
+        "pattern": "Cannot read TAR index"
+      },
+      "Archive_IO_Recipient_Count_Mismatch": {
+        "pattern": "Central and decryption recipient counts differ"
+      },
+      "Archive_IO_Recipient_Hash_Mismatch": {
+        "pattern": "Central and decryption recipient hashes differ"
+      },
+      "Archive_IO_Certificate_Encipherment_Denied": {
+        "pattern": "Certificate forbids key encipherment"
+      },
+      "Archive_IO_Certificate_Table_Too_Large": {
+        "pattern": "Certificate recipient table exceeds header limit"
+      },
+      "Archive_IO_Tar_Compression_Conflict": {
+        "pattern": "Choose member compression or whole archive compression"
+      },
+      "Archive_IO_Writer_Close_Failed": {
+        "pattern": "Failed to close the archive resource writer."
+      },
+      "Archive_IO_Tar_Split_First_Required": {
+        "pattern": "Compressed GNU and PAX volumes require splitFirst"
+      },
+      "Archive_IO_Zip_Compressed_Entry_Limit": {
+        "pattern": "Compressed ZIP entry exceeds limit"
+      },
+      "Archive_IO_Zip_Entry_Conflict": {
+        "pattern": "Conflicting ZIP entry: {0}"
+      },
+      "Archive_IO_Crypto_Engine_Finished": {
+        "pattern": "Crypto engine already finished"
+      },
+      "Archive_IO_Crypto_Engine_Closed": {
+        "pattern": "Crypto engine closed"
+      },
+      "Archive_IO_Crypto_Output_Failed": {
+        "pattern": "Crypto output stream has failed"
+      },
+      "Archive_IO_Crypto_Output_Closed": {
+        "pattern": "Crypto output stream is closed"
+      },
+      "Archive_IO_Crypto_Output_Finished": {
+        "pattern": "Crypto output stream is finished"
+      },
+      "Archive_IO_Reader_Closed": {
+        "pattern": "The current reader is closed."
+      },
+      "Archive_IO_Reset_Unsupported": {
+        "pattern": "Current stream does not support reset"
+      },
+      "Archive_IO_Zip_Hard_Link_Cycle": {
+        "pattern": "Cyclic ZIP hard-link dependency: {0}"
+      },
+      "Archive_IO_Destination_Not_File": {
+        "pattern": "Destination is not a regular file: {0}"
+      },
+      "Archive_IO_Destination_File_Required": {
+        "pattern": "Destination must name a file"
+      },
+      "Archive_IO_Directory_Changed": {
+        "pattern": "Directory changed: {0}"
+      },
+      "Archive_IO_Directory_Hard_Link_Target": {
+        "pattern": "Directory contains an archived hard-link target: {0}"
+      },
+      "Archive_IO_Destination_Not_Directory": {
+        "pattern": "Directory destination is not a directory: {0}"
+      },
+      "Archive_IO_Directory_Contains_Data": {
+        "pattern": "Directory entries cannot contain data: {0}"
+      },
+      "Archive_IO_NTFS_Time_Duplicate": {
+        "pattern": "Duplicate NTFS timestamp field"
+      },
+      "Archive_IO_Extended_Time_Duplicate": {
+        "pattern": "Duplicate extended timestamp field"
+      },
+      "Archive_IO_Recipient_Key_Duplicate": {
+        "pattern": "Duplicate recipient public key"
+      },
+      "Archive_IO_Target_Recipient_Duplicate": {
+        "pattern": "Duplicate target recipient"
+      },
+      "Archive_IO_EOCD_Offset_Overflow": {
+        "pattern": "EOCD central directory size or offset exceeds its 32-bit field"
+      },
+      "Archive_IO_EOCD_Count_Overflow": {
+        "pattern": "EOCD disk or entry count exceeds its 16-bit field"
+      },
+      "Archive_IO_GNU_Name_NUL": {
+        "pattern": "Embedded NUL in GNU long name or link"
+      },
+      "Archive_IO_PAX_Value_NUL": {
+        "pattern": "Embedded NUL in PAX {0}"
+      },
+      "Archive_IO_BZip2_Alphabet_Empty": {
+        "pattern": "Empty BZip2 block alphabet"
+      },
+      "Archive_IO_GNU_Name_Empty": {
+        "pattern": "Empty GNU long name or link"
+      },
+      "Archive_IO_PAX_Value_Empty": {
+        "pattern": "Empty PAX {0}"
+      },
+      "Archive_IO_Tar_Path_NUL": {
+        "pattern": "Encoded TAR path contains a NUL byte"
+      },
+      "Archive_IO_Zip_Encrypted_Store_Descriptor": {
+        "pattern": "Encrypted STORE descriptor is not supported"
+      },
+      "Archive_IO_Entry_Metadata_Required": {
+        "pattern": "Entry metadata must be supplied before opening its stream"
+      },
+      "Archive_IO_Rename_Unsupported": {
+        "pattern": "Entry renaming is unsupported for this archive format"
+      },
+      "Archive_IO_Zip_Local_Header_Expected": {
+        "pattern": "Expected ZIP local header"
+      },
+      "Archive_IO_Tar_Source_Directory_Expected": {
+        "pattern": "Expected a TAR source directory: {0}"
+      },
+      "Archive_IO_Zip_File_Path_Expected": {
+        "pattern": "Expected a ZIP file path: {0}"
+      },
+      "Archive_IO_Directory_Slash_Required": {
+        "pattern": "Expected a directory destination ending in /"
+      },
+      "Archive_IO_Relative_Path_Expected": {
+        "pattern": "Expected a normalized relative entry path: {0}"
+      },
+      "Archive_IO_Tar_File_Name_Expected": {
+        "pattern": "Expected a regular TAR entry name: {0}"
+      },
+      "Archive_IO_Tar_File_Size_Expected": {
+        "pattern": "Expected a regular TAR file with a non-negative size or -1"
+      },
+      "Archive_IO_Tar_File_Expected": {
+        "pattern": "Expected a regular TAR file: {0}"
+      },
+      "Archive_IO_Tar_Hard_Link_Target_Expected": {
+        "pattern": "Expected a regular TAR hard link target for {0}"
+      },
+      "Archive_IO_Zip_File_Size_Expected": {
+        "pattern": "Expected a regular ZIP file with a non-negative size or -1"
+      },
+      "Archive_IO_Writable_Session_Required": {
+        "pattern": "Expected a writable archive session"
+      },
+      "Archive_IO_Create_Reservation_Not_Empty": {
+        "pattern": "Expected an empty CREATE reservation: {0}"
+      },
+      "Archive_IO_Zip_Indexed_File_Expected": {
+        "pattern": "Expected an indexed regular ZIP entry: {0}"
+      },
+      "Archive_IO_File_System_Unsupported": {
+        "pattern": "File system does not support {0}: {1}"
+      },
+      "Archive_IO_GNU_Continuation_Misplaced": {
+        "pattern": "GNU continuation outside a volume switch"
+      },
+      "Archive_IO_GNU_Name_Limit": {
+        "pattern": "GNU long name exceeds limit: {0}"
+      },
+      "Archive_IO_GNU_Volume_Layout": {
+        "pattern": "GNU volume header has incompatible layout"
+      },
+      "Archive_IO_Hard_Link_Source_Changed": {
+        "pattern": "Hard link source changed: {0}"
+      },
+      "Archive_IO_Hard_Link_Source_Not_File": {
+        "pattern": "Hard-link source is not a regular file: {0}"
+      },
+      "Archive_IO_IV_Context_Required": {
+        "pattern": "IVSize=0 requires the entry CRC and size, which this overload cannot reconstruct."
+      },
+      "Archive_IO_Strong_Descriptor_Inactive": {
+        "pattern": "Inactive Strong descriptor decryptor"
+      },
+      "Archive_IO_Tar_Rename_Incompatible": {
+        "pattern": "Incompatible TAR rename paths"
+      },
+      "Archive_IO_GNU_PAX_Continuation_Incomplete": {
+        "pattern": "Incomplete GNU PAX continuation metadata"
+      },
+      "Archive_IO_Store_Size_Mismatch": {
+        "pattern": "Inconsistent STORE entry sizes"
+      },
+      "Archive_IO_Inflater_Stalled": {
+        "pattern": "Inflater made no progress"
+      },
+      "Archive_IO_Inflater_Dictionary_Required": {
+        "pattern": "Inflater requires a preset dictionary"
+      },
+      "Archive_IO_BZip2_Huffman_Code": {
+        "pattern": "Invalid BZip2 Huffman code"
+      },
+      "Archive_IO_BZip2_Huffman_Groups": {
+        "pattern": "Invalid BZip2 Huffman group counts"
+      },
+      "Archive_IO_BZip2_Huffman_Table": {
+        "pattern": "Invalid BZip2 Huffman table"
+      },
+      "Archive_IO_BZip2_Block_Data": {
+        "pattern": "Invalid BZip2 block data"
+      },
+      "Archive_IO_BZip2_Block_Marker": {
+        "pattern": "Invalid BZip2 block marker"
+      },
+      "Archive_IO_BZip2_Block_Size": {
+        "pattern": "Invalid BZip2 block size"
+      },
+      "Archive_IO_BZip2_Code_Length": {
+        "pattern": "Invalid BZip2 code length"
+      },
+      "Archive_IO_BZip2_Original_Pointer": {
+        "pattern": "Invalid BZip2 original pointer"
+      },
+      "Archive_IO_BZip2_Stream_Header": {
+        "pattern": "Invalid BZip2 stream header"
+      },
+      "Archive_IO_BZip2_Table_Selector": {
+        "pattern": "Invalid BZip2 table selector"
+      },
+      "Archive_IO_Deflate_Huffman_Tree": {
+        "pattern": "Invalid DEFLATE Huffman tree"
+      },
+      "Archive_IO_Erd_Size": {
+        "pattern": "Invalid ErdSize"
+      },
+      "Archive_IO_HMAC_Length": {
+        "pattern": "Invalid HMAC-SHA1 result length"
+      },
+      "Archive_IO_LZMA_End_Size": {
+        "pattern": "Invalid LZMA EOS/size"
+      },
+      "Archive_IO_LZMA_Match_Distance": {
+        "pattern": "Invalid LZMA match distance"
+      },
+      "Archive_IO_LZMA_Properties": {
+        "pattern": "Invalid LZMA properties"
+      },
+      "Archive_IO_LZMA_Range_Code": {
+        "pattern": "Invalid LZMA range code"
+      },
+      "Archive_IO_LZMA_Range_Init": {
+        "pattern": "Invalid LZMA range initialization"
+      },
+      "Archive_IO_LZMA2_Chunk_Boundary": {
+        "pattern": "Invalid LZMA2 chunk boundary"
+      },
+      "Archive_IO_LZMA2_Control_Byte": {
+        "pattern": "Invalid LZMA2 control byte"
+      },
+      "Archive_IO_LZMA2_Properties": {
+        "pattern": "Invalid LZMA2 properties: lc + lp must not exceed 4"
+      },
+      "Archive_IO_NTFS_Time_Attribute": {
+        "pattern": "Invalid NTFS timestamp attribute"
+      },
+      "Archive_IO_PAX_Value": {
+        "pattern": "Invalid PAX {0}"
+      },
+      "Archive_IO_PAX_Decimal": {
+        "pattern": "Invalid PAX decimal number: {0}"
+      },
+      "Archive_IO_PAX_Record": {
+        "pattern": "Invalid PAX key/value record"
+      },
+      "Archive_IO_PAX_Record_Length": {
+        "pattern": "Invalid PAX record length"
+      },
+      "Archive_IO_PAX_Terminator": {
+        "pattern": "Invalid PAX record terminator"
+      },
+      "Archive_IO_SimpleBlob_Header": {
+        "pattern": "Invalid SIMPLEBLOB header"
+      },
+      "Archive_IO_SimpleBlob_Length": {
+        "pattern": "Invalid SIMPLEBLOB length"
+      },
+      "Archive_IO_Strong_Padding": {
+        "pattern": "Invalid Strong ZIP payload padding"
+      },
+      "Archive_IO_Strong_Format": {
+        "pattern": "Invalid Strong decryption format"
+      },
+      "Archive_IO_Strong_Flags": {
+        "pattern": "Invalid Strong flags"
+      },
+      "Archive_IO_Strong_Header_Data_Length": {
+        "pattern": "Invalid Strong header data length"
+      },
+      "Archive_IO_Strong_Header_Size": {
+        "pattern": "Invalid Strong header size"
+      },
+      "Archive_IO_Tar_Destination": {
+        "pattern": "Invalid TAR destination: {0}"
+      },
+      "Archive_IO_Tar_Entry_Name": {
+        "pattern": "Invalid TAR entry name: {0}"
+      },
+      "Archive_IO_Tar_Entry": {
+        "pattern": "Invalid TAR entry: {0}"
+      },
+      "Archive_IO_Tar_Extension_Offset": {
+        "pattern": "Invalid TAR extension offset"
+      },
+      "Archive_IO_Tar_Extension_Size": {
+        "pattern": "Invalid TAR extension size"
+      },
+      "Archive_IO_Tar_Hard_Link": {
+        "pattern": "Invalid TAR hard link: {0}"
+      },
+      "Archive_IO_Tar_Octal": {
+        "pattern": "Invalid TAR octal number at {0}"
+      },
+      "Archive_IO_Tar_Rename_Path": {
+        "pattern": "Invalid TAR rename path: {0}"
+      },
+      "Archive_IO_Tar_Size": {
+        "pattern": "Invalid TAR size"
+      },
+      "Archive_IO_Tar_Symbolic_Link_Target": {
+        "pattern": "Invalid TAR symbolic link target: {0}"
+      },
+      "Archive_IO_Windows_Path_Component": {
+        "pattern": "Invalid Windows path component: {0}"
+      },
+      "Archive_IO_XZ_Header_Magic": {
+        "pattern": "Invalid XZ Header magic"
+      },
+      "Archive_IO_XZ_Index_Unpadded_Size": {
+        "pattern": "Invalid XZ Index Unpadded Size"
+      },
+      "Archive_IO_XZ_Dictionary_Property": {
+        "pattern": "Invalid XZ LZMA2 dictionary property"
+      },
+      "Archive_IO_Zip_AES_Authentication": {
+        "pattern": "Invalid ZIP AES authentication code"
+      },
+      "Archive_IO_Zip_Deflate_Payload": {
+        "pattern": "Invalid ZIP DEFLATE payload"
+      },
+      "Archive_IO_Zip_Central_Name_Length": {
+        "pattern": "Invalid ZIP central header name or comment length"
+      },
+      "Archive_IO_Zip_Central_Fields": {
+        "pattern": "Invalid ZIP central header size, offset or disk"
+      },
+      "Archive_IO_Zip_Data_Descriptor": {
+        "pattern": "Invalid ZIP data descriptor"
+      },
+      "Archive_IO_Zip_Directory_Path": {
+        "pattern": "Invalid ZIP directory path: {0}"
+      },
+      "Archive_IO_Zip_Entry_Metadata": {
+        "pattern": "Invalid ZIP entry metadata"
+      },
+      "Archive_IO_Zip_Name_Length": {
+        "pattern": "Invalid ZIP entry name length"
+      },
+      "Archive_IO_Zip_Name_Length_Value": {
+        "pattern": "Invalid ZIP entry name length: {0}"
+      },
+      "Archive_IO_Zip_Entry_Sizes": {
+        "pattern": "Invalid ZIP entry sizes"
+      },
+      "Archive_IO_Zip_Inflater_State": {
+        "pattern": "Invalid ZIP inflater state"
+      },
+      "Archive_IO_Zip64_EOCD_Fields": {
+        "pattern": "Invalid ZIP64 EOCD fields"
+      },
+      "Archive_IO_Zip64_EOCD_Protection": {
+        "pattern": "Invalid ZIP64 EOCD protection fields"
+      },
+      "Archive_IO_Zip64_Local_Extra": {
+        "pattern": "Invalid ZIP64 local extra field"
+      },
+      "Archive_IO_Source_Entry": {
+        "pattern": "Invalid archive entry for source: {0}"
+      },
+      "Archive_IO_Central_Certificate": {
+        "pattern": "Invalid central certificate data"
+      },
+      "Archive_IO_Certificate_Count": {
+        "pattern": "Invalid certificate recipient count"
+      },
+      "Archive_IO_Data_Format": {
+        "pattern": "Invalid data format"
+      },
+      "Archive_IO_Link_Destination": {
+        "pattern": "Invalid link destination: {0}"
+      },
+      "Archive_IO_Local_Sizes": {
+        "pattern": "Invalid local sizes or missing ZIP64 extra field"
+      },
+      "Archive_IO_Zip_Destination": {
+        "pattern": "Invalid or duplicate ZIP destination: {0}"
+      },
+      "Archive_IO_Recipient_Element_Length": {
+        "pattern": "Invalid recipient element length"
+      },
+      "Archive_IO_Tar_Regular_Name": {
+        "pattern": "Invalid regular TAR entry name: {0}"
+      },
+      "Archive_IO_LZMA_Delimited_End": {
+        "pattern": "Invalid size-delimited LZMA end"
+      },
+      "Archive_IO_ZipCrypto_Store_CRC": {
+        "pattern": "Invalid staged ZipCrypto STORE CRC"
+      },
+      "Archive_IO_ZipCrypto_Store_Size": {
+        "pattern": "Invalid staged ZipCrypto STORE size"
+      },
+      "Archive_IO_Validation_Block_Length": {
+        "pattern": "Invalid validation block length"
+      },
+      "Archive_IO_Validation_Size": {
+        "pattern": "Invalid validation size"
+      },
+      "Archive_IO_LZMA_Dictionary_Limit": {
+        "pattern": "LZMA dictionary exceeds configured bound"
+      },
+      "Archive_IO_LZMA_Input_Overflow": {
+        "pattern": "LZMA input position overflow"
+      },
+      "Archive_IO_LZMA_Cross_Chunk": {
+        "pattern": "LZMA match crosses chunk boundary"
+      },
+      "Archive_IO_LZMA_Output_Closed": {
+        "pattern": "LZMA output closed"
+      },
+      "Archive_IO_LZMA_Output_Ended": {
+        "pattern": "LZMA output closed/finished"
+      },
+      "Archive_IO_LZMA_Output_Limit": {
+        "pattern": "LZMA output exceeds declared size"
+      },
+      "Archive_IO_LZMA_Output_Overflow": {
+        "pattern": "LZMA output position overflow"
+      },
+      "Archive_IO_LZMA_Stream_Closed": {
+        "pattern": "LZMA stream closed"
+      },
+      "Archive_IO_LZMA2_Dictionary_Limit": {
+        "pattern": "LZMA2 dictionary exceeds configured bound"
+      },
+      "Archive_IO_LZMA2_Reset_Missing": {
+        "pattern": "LZMA2 initial dictionary reset is missing"
+      },
+      "Archive_IO_LZMA2_Input_Closed": {
+        "pattern": "LZMA2 input closed"
+      },
+      "Archive_IO_LZMA2_Output_Closed": {
+        "pattern": "LZMA2 output closed"
+      },
+      "Archive_IO_LZMA2_Output_Ended": {
+        "pattern": "LZMA2 output closed/finished"
+      },
+      "Archive_IO_LZMA2_Properties_Missing": {
+        "pattern": "LZMA2 properties are missing"
+      },
+      "Archive_IO_LZMA2_Range_Too_Short": {
+        "pattern": "LZMA2 range chunk is shorter than initialization"
+      },
+      "Archive_IO_Writer_Path_Mismatch": {
+        "pattern": "Metadata path differs from writer path: {0}"
+      },
+      "Archive_IO_Continuation_Missing": {
+        "pattern": "Missing {0} continuation header"
+      },
+      "Archive_IO_BZip2_Run_Length_Missing": {
+        "pattern": "Missing BZip2 run length"
+      },
+      "Archive_IO_BZip2_Selector_Missing": {
+        "pattern": "Missing BZip2 table selector"
+      },
+      "Archive_IO_Strong_Recipients_Missing": {
+        "pattern": "Missing Strong recipient table"
+      },
+      "Archive_IO_Tar_Link_Missing": {
+        "pattern": "Missing TAR link target"
+      },
+      "Archive_IO_Tar_Header_Missing": {
+        "pattern": "Missing TAR member header"
+      },
+      "Archive_IO_Tar_Octal_Missing": {
+        "pattern": "Missing TAR octal number at {0}"
+      },
+      "Archive_IO_Tar_Rename_Source_Missing": {
+        "pattern": "Missing TAR rename source: {0}"
+      },
+      "Archive_IO_Tar_Volume_Config_Missing": {
+        "pattern": "Missing TAR volume output configuration"
+      },
+      "Archive_IO_XZ_Header_Missing": {
+        "pattern": "Missing XZ Stream Header"
+      },
+      "Archive_IO_Zip_Directory_Missing": {
+        "pattern": "Missing ZIP directory: {0}"
+      },
+      "Archive_IO_Zip_Entry_Password_Missing": {
+        "pattern": "Missing ZIP entry password"
+      },
+      "Archive_IO_Zip_Time_Missing": {
+        "pattern": "Missing ZIP timestamp payload"
+      },
+      "Archive_IO_Extraction_Root": {
+        "pattern": "Missing or invalid extraction root: {0}"
+      },
+      "Archive_IO_Tar_End_Block_Missing": {
+        "pattern": "Missing second TAR end block"
+      },
+      "Archive_IO_Source_Recipients_Missing": {
+        "pattern": "Missing source recipient metadata"
+      },
+      "Archive_IO_Symbolic_Link_Directory_Missing": {
+        "pattern": "Missing symbolic link directory: {0}"
+      },
+      "Archive_IO_Target_Directory_Missing": {
+        "pattern": "Missing target directory"
+      },
+      "Archive_IO_Validation_Length_Missing": {
+        "pattern": "Missing validation length"
+      },
+      "Archive_IO_PAX_Mixed_Global": {
+        "pattern": "Mixed PAX global metadata on a continuation is not supported"
+      },
+      "Archive_IO_Tar_Mode_Mismatch": {
+        "pattern": "Mode does not match TAR entry type: {0}"
+      },
+      "Archive_IO_GNU_Offset_Negative": {
+        "pattern": "Negative GNU continuation offset"
+      },
+      "Archive_IO_XZ_VLI_Negative": {
+        "pattern": "Negative XZ VLI"
+      },
+      "Archive_IO_Zip_Decryption_Credentials": {
+        "pattern": "No supplied password or recipient private key could decrypt this ZIP stream"
+      },
+      "Archive_IO_Zip_Credentials_Missing": {
+        "pattern": "No usable credentials for this ZIP stream"
+      },
+      "Archive_IO_XZ_VLI_Noncanonical": {
+        "pattern": "Non-canonical XZ VLI"
+      },
+      "Archive_IO_XZ_Block_Header_Padding": {
+        "pattern": "Nonzero XZ Block Header Padding"
+      },
+      "Archive_IO_XZ_Block_Padding": {
+        "pattern": "Nonzero XZ Block Padding"
+      },
+      "Archive_IO_XZ_Index_Padding": {
+        "pattern": "Nonzero XZ Index Padding"
+      },
+      "Archive_IO_Tar_Path_Not_Relative": {
+        "pattern": "Not a relative TAR path: {0}"
+      },
+      "Archive_IO_Tar_Destination_Occupied": {
+        "pattern": "Occupied TAR destination: {0}"
+      },
+      "Archive_IO_GNU_Sparse_Unsupported": {
+        "pattern": "Old GNU sparse layout is not supported"
+      },
+      "Archive_IO_XZ_Filter_Count": {
+        "pattern": "Only a single XZ LZMA2 filter is supported"
+      },
+      "Archive_IO_Directory_Name_Suffix": {
+        "pattern": "Only directory entry names must end with '/'"
+      },
+      "Archive_IO_Tar_Index_Overlap": {
+        "pattern": "Overlapping TAR index"
+      },
+      "Archive_IO_Zip_Directory_Overlap": {
+        "pattern": "Overlapping ZIP directory paths"
+      },
+      "Archive_IO_PAX_Body_Limit": {
+        "pattern": "PAX extension body exceeds limit"
+      },
+      "Archive_IO_PAX_Metadata_Limit": {
+        "pattern": "PAX metadata exceeds limit: {0}"
+      },
+      "Archive_IO_PAX_Number_Overflow": {
+        "pattern": "PAX number exceeds long: {0}"
+      },
+      "Archive_IO_PAX_Record_Overflow": {
+        "pattern": "PAX record exceeds header body"
+      },
+      "Archive_IO_Tar_Parent_Component": {
+        "pattern": "Parent component in TAR path: {0}"
+      },
+      "Archive_IO_Ustar_Path_Limit": {
+        "pattern": "Path exceeds ustar name and prefix fields: {0}"
+      },
+      "Archive_IO_Tar_Rename_Overlap": {
+        "pattern": "Path overlaps a staged TAR rename: {0}"
+      },
+      "Archive_IO_Directory_Rename_Overlap": {
+        "pattern": "Path overlaps a staged directory rename: {0}"
+      },
+      "Archive_IO_Zip_Pending_Edit_Overlap": {
+        "pattern": "Pending edit overlaps ZIP directory: {0}"
+      },
+      "Archive_IO_Zip_Central_Protected": {
+        "pattern": "Protected ZIP central directory"
+      },
+      "Archive_IO_RSA_Certificate_Required": {
+        "pattern": "RSA certificate required"
+      },
+      "Archive_IO_RSA_Key_Too_Short": {
+        "pattern": "RSA key is too short for new archives"
+      },
+      "Archive_IO_Recipient_Table_Limit": {
+        "pattern": "Recipient count exceeds limit or header is truncated"
+      },
+      "Archive_IO_Recipient_Access_Mode": {
+        "pattern": "Recipient list does not match access mode"
+      },
+      "Archive_IO_Tar_Extraction_Metadata": {
+        "pattern": "Regular TAR entry metadata is required for extraction"
+      },
+      "Archive_IO_Tar_Rename_Extension_Limit": {
+        "pattern": "Renamed TAR extension exceeds limit"
+      },
+      "Archive_IO_Zip_Protected_Rename": {
+        "pattern": "Renaming entries with a protected ZIP central directory is unsupported"
+      },
+      "Archive_IO_Reencryption_Policy": {
+        "pattern": "Rewriting this source wrapping profile requires an explicit re-encryption policy"
+      },
+      "Archive_IO_Store_Size_Required": {
+        "pattern": "STORE entry requires a known payload size"
+      },
+      "Archive_IO_Tar_Staged_Size_Changed": {
+        "pattern": "Staged TAR entry size changed: {0}"
+      },
+      "Archive_IO_Tar_Stored_Size_Limit": {
+        "pattern": "Stored TAR entry exceeds archive limit: {0}"
+      },
+      "Archive_IO_Stream_Closed": {
+        "pattern": "Stream closed"
+      },
+      "Archive_IO_Stream_Ended": {
+        "pattern": "Stream finished or closed"
+      },
+      "Archive_IO_Staged_File_Missing": {
+        "pattern": "Stream output has no staged file to publish"
+      },
+      "Archive_IO_Strong_Certificate_Limit": {
+        "pattern": "Strong certificate extra field exceeds 65535 bytes"
+      },
+      "Archive_IO_Strong_Encryption_Limit": {
+        "pattern": "Strong encryption extra field exceeds 65535 bytes"
+      },
+      "Archive_IO_Strong_Header_Limit": {
+        "pattern": "Strong header exceeds configured limit"
+      },
+      "Archive_IO_Strong_Recipient_Mode": {
+        "pattern": "Strong recipient mode mismatch"
+      },
+      "Archive_IO_Tar_Adaptor_Closed": {
+        "pattern": "TAR adaptor is closed"
+      },
+      "Archive_IO_Tar_Already_Committed": {
+        "pattern": "TAR archive has already been committed"
+      },
+      "Archive_IO_Tar_Commit_Not_Open": {
+        "pattern": "TAR archive is not open for commit"
+      },
+      "Archive_IO_Tar_Binary_Overflow": {
+        "pattern": "TAR binary number exceeds long at {0}"
+      },
+      "Archive_IO_Tar_Commit_In_Progress": {
+        "pattern": "TAR commit already in progress"
+      },
+      "Archive_IO_Tar_Destination_Name_Limit": {
+        "pattern": "TAR destination exceeds the name limit: {0}"
+      },
+      "Archive_IO_Tar_Entry_Registered": {
+        "pattern": "TAR entry already registered: {0}"
+      },
+      "Archive_IO_Tar_Entry_No_Stream": {
+        "pattern": "TAR entry has no active stream: {0}"
+      },
+      "Archive_IO_Tar_Entry_Unfinished": {
+        "pattern": "TAR entry is unfinished: {0}"
+      },
+      "Archive_IO_Tar_Entry_Limit": {
+        "pattern": "TAR entry limit exceeded at {0}"
+      },
+      "Archive_IO_Tar_Entry_Outside_Root": {
+        "pattern": "TAR entry outside extraction root: {0}"
+      },
+      "Archive_IO_Tar_Stream_Index_Mismatch": {
+        "pattern": "TAR entry stream and index size differ"
+      },
+      "Archive_IO_Tar_Reopen_Denied": {
+        "pattern": "TAR entry stream cannot be reopened: {0}"
+      },
+      "Archive_IO_Tar_Stream_Unavailable": {
+        "pattern": "TAR entry stream closed or failed"
+      },
+      "Archive_IO_Tar_Stream_Already_Open": {
+        "pattern": "TAR entry stream is already open"
+      },
+      "Archive_IO_Tar_Entry_Disabled": {
+        "pattern": "TAR entry type is disabled: {0}"
+      },
+      "Archive_IO_Tar_Extension_Body_Limit": {
+        "pattern": "TAR extension body exceeds limit"
+      },
+      "Archive_IO_Tar_Extension_Budget": {
+        "pattern": "TAR extension metadata exceeds header budget"
+      },
+      "Archive_IO_Tar_Extension_Limit": {
+        "pattern": "TAR extension metadata exceeds limit"
+      },
+      "Archive_IO_Tar_Header_Checksum": {
+        "pattern": "TAR header checksum mismatch"
+      },
+      "Archive_IO_Tar_Header_Length": {
+        "pattern": "TAR header must contain exactly 512 bytes"
+      },
+      "Archive_IO_Tar_Input_Limit": {
+        "pattern": "TAR input exceeds archive limit: {0}"
+      },
+      "Archive_IO_Tar_Not_Readable": {
+        "pattern": "TAR is not open for reading"
+      },
+      "Archive_IO_Tar_Link_Name_Limit": {
+        "pattern": "TAR link target exceeds name limit: {0}"
+      },
+      "Archive_IO_Tar_Offset_Overflow": {
+        "pattern": "TAR logical offset overflow"
+      },
+      "Archive_IO_Tar_Hard_Link_Referenced": {
+        "pattern": "TAR member has a hard-link reference: {0}"
+      },
+      "Archive_IO_Tar_Time_Range": {
+        "pattern": "TAR modification time out of range"
+      },
+      "Archive_IO_Tar_Output_Failed": {
+        "pattern": "TAR output has failed"
+      },
+      "Archive_IO_Tar_Output_Not_Open": {
+        "pattern": "TAR output is not open"
+      },
+      "Archive_IO_Tar_Output_Not_Writable": {
+        "pattern": "TAR output is not writable"
+      },
+      "Archive_IO_Tar_Publish_Unfinished": {
+        "pattern": "TAR output must be finished and closed successfully before publishing"
+      },
+      "Archive_IO_Tar_Reader_Unavailable": {
+        "pattern": "TAR reader is closed or already opened"
+      },
+      "Archive_IO_Tar_Rename_Session": {
+        "pattern": "TAR rename requires a single-archive EDIT session"
+      },
+      "Archive_IO_Tar_Stream_Failed": {
+        "pattern": "TAR stream failed"
+      },
+      "Archive_IO_Tar_Volume_Size": {
+        "pattern": "TAR volume size is too small for {0}: {1}"
+      },
+      "Archive_IO_Tar_Write_Limit": {
+        "pattern": "TAR write limit exceeded: {0}"
+      },
+      "Archive_IO_Tar_Create_Required": {
+        "pattern": "TAR writing requires CREATE mode"
+      },
+      "Archive_IO_Merge_Recipients_Required": {
+        "pattern": "The complete original central-directory recipient set is required for merge"
+      },
+      "Archive_IO_Filetime_Range": {
+        "pattern": "Timestamp is outside the nonzero unsigned FILETIME range: {0}"
+      },
+      "Archive_IO_NTFS_Header_Truncated": {
+        "pattern": "Truncated NTFS attribute header"
+      },
+      "Archive_IO_NTFS_Data_Truncated": {
+        "pattern": "Truncated NTFS attribute payload"
+      },
+      "Archive_IO_NTFS_Time_Truncated": {
+        "pattern": "Truncated NTFS timestamp field"
+      },
+      "Archive_IO_Central_Certificate_Truncated": {
+        "pattern": "Truncated central certificate data"
+      },
+      "Archive_IO_Extended_Time_Flags_Truncated": {
+        "pattern": "Truncated extended timestamp flags"
+      },
+      "Archive_IO_Extended_Time_Truncated": {
+        "pattern": "Truncated extended timestamp value"
+      },
+      "Archive_IO_Recipient_Count_Truncated": {
+        "pattern": "Truncated recipient count"
+      },
+      "Archive_IO_Recipient_Length_Truncated": {
+        "pattern": "Truncated recipient element length"
+      },
+      "Archive_IO_Zip_Link_Stage_Failed": {
+        "pattern": "Unable to stage ZIP link: {0}"
+      },
+      "Archive_IO_PAX_Continuation_Unexpected": {
+        "pattern": "Unexpected PAX continuation header for {0} at entry offset {1}"
+      },
+      "Archive_IO_Tar_Unexpected_Payload": {
+        "pattern": "Unexpected TAR payload for {0}: {1}"
+      },
+      "Archive_IO_Zip_Placeholder": {
+        "pattern": "Unexpected ZIP placeholder: {0}"
+      },
+      "Archive_IO_Zip_Workspace": {
+        "pattern": "Unexpected ZIP workspace: {0}"
+      },
+      "Archive_IO_Zip64_EOCD_Length": {
+        "pattern": "Unexpected ZIP64 EOCD record length"
+      },
+      "Archive_IO_Unexpected_Certificate_Recipients": {
+        "pattern": "Unexpected certificate recipients in password-only entry"
+      },
+      "Archive_IO_Tar_Trailing_Data": {
+        "pattern": "Unexpected data after the last TAR member"
+      },
+      "Archive_IO_Extended_Time_Trailing": {
+        "pattern": "Unexpected extended timestamp data"
+      },
+      "Archive_IO_Unix_Mode_Mismatch": {
+        "pattern": "Unix mode and entry type disagree"
+      },
+      "Archive_IO_Extended_Time_Flags": {
+        "pattern": "Unknown extended timestamp flags"
+      },
+      "Archive_IO_Zip_Unread_Payload": {
+        "pattern": "Unread ZIP payload"
+      },
+      "Archive_IO_Tar_Hard_Link_Unresolved": {
+        "pattern": "Unresolved TAR hard link source: {0}"
+      },
+      "Archive_IO_LZMA_Alone_Size": {
+        "pattern": "Unsupported LZMA-Alone size"
+      },
+      "Archive_IO_PAX_Layout_Unsupported": {
+        "pattern": "Unsupported PAX layout or character set"
+      },
+      "Archive_IO_Tar_Framing_Unsupported": {
+        "pattern": "Unsupported TAR compression framing: {0}"
+      },
+      "Archive_IO_Tar_Header_Unsupported": {
+        "pattern": "Unsupported TAR header: {0}"
+      },
+      "Archive_IO_Tar_Link_Metadata": {
+        "pattern": "Unsupported TAR link metadata: {0}"
+      },
+      "Archive_IO_Tar_Magic_Version": {
+        "pattern": "Unsupported TAR magic/version"
+      },
+      "Archive_IO_Tar_Member_Compression": {
+        "pattern": "Unsupported TAR member compression: {0}"
+      },
+      "Archive_IO_Tar_Member_Type": {
+        "pattern": "Unsupported TAR member type: {0}"
+      },
+      "Archive_IO_XZ_Block_Filters": {
+        "pattern": "Unsupported XZ Block Flags or filter chain"
+      },
+      "Archive_IO_XZ_Stream_Flags": {
+        "pattern": "Unsupported XZ Stream Flags"
+      },
+      "Archive_IO_XZ_Check_Code": {
+        "pattern": "Unsupported XZ check code: {0}"
+      },
+      "Archive_IO_Zip_LZMA_Properties_Size": {
+        "pattern": "Unsupported ZIP LZMA properties size: {0}"
+      },
+      "Archive_IO_Zip_Compression": {
+        "pattern": "Unsupported ZIP compression: {0}"
+      },
+      "Archive_IO_Zip_Descriptor_Encryption": {
+        "pattern": "Unsupported ZIP descriptor encryption"
+      },
+      "Archive_IO_Zip_Metadata_Type": {
+        "pattern": "Unsupported ZIP entry metadata type: {0}"
+      },
+      "Archive_IO_Descriptor_Compression": {
+        "pattern": "Unsupported compression method with data descriptor"
+      },
+      "Archive_IO_Recipient_Hash": {
+        "pattern": "Unsupported recipient hash or invalid recipient count"
+      },
+      "Archive_IO_Source_Entry_Type": {
+        "pattern": "Unsupported source entry type: {0}"
+      },
+      "Archive_IO_Source_File_Type": {
+        "pattern": "Unsupported source file type: {0}"
+      },
+      "Archive_IO_Zip_Stream_Descriptor_Compression": {
+        "pattern": "Unsupported streaming ZIP descriptor compression"
+      },
+      "Archive_IO_Ustar_Field_Limit": {
+        "pattern": "Value does not fit ustar field at offset {0}: {1}"
+      },
+      "Archive_IO_Write_Options_Required": {
+        "pattern": "Writing entries requires archive options"
+      },
+      "Archive_IO_GNU_Continuation": {
+        "pattern": "Wrong GNU continuation at entry offset {0}"
+      },
+      "Archive_IO_PAX_Continuation": {
+        "pattern": "Wrong PAX continuation: {0} at {1}"
+      },
+      "Archive_IO_XZ_Block_Check": {
+        "pattern": "XZ Block Check mismatch"
+      },
+      "Archive_IO_XZ_Block_Size": {
+        "pattern": "XZ Block size mismatch"
+      },
+      "Archive_IO_XZ_Compressed_Zero": {
+        "pattern": "XZ Compressed Size must be nonzero"
+      },
+      "Archive_IO_XZ_Footer": {
+        "pattern": "XZ Footer does not match Stream"
+      },
+      "Archive_IO_XZ_Index_CRC": {
+        "pattern": "XZ Index CRC32 mismatch"
+      },
+      "Archive_IO_XZ_Index_Blocks": {
+        "pattern": "XZ Index does not match decoded Blocks"
+      },
+      "Archive_IO_XZ_Index_Count": {
+        "pattern": "XZ Index record count mismatch"
+      },
+      "Archive_IO_XZ_Stream_Padding": {
+        "pattern": "XZ Stream Padding is not a multiple of four"
+      },
+      "Archive_IO_XZ_VLI_Overflow": {
+        "pattern": "XZ VLI exceeds 63 bits"
+      },
+      "Archive_IO_XZ_Dictionary_Limit": {
+        "pattern": "XZ dictionary exceeds configured bound"
+      },
+      "Archive_IO_XZ_Input_Closed": {
+        "pattern": "XZ input closed"
+      },
+      "Archive_IO_XZ_Output_Closed": {
+        "pattern": "XZ output closed"
+      },
+      "Archive_IO_XZ_Output_Ended": {
+        "pattern": "XZ output closed/finished"
+      },
+      "Archive_IO_XZ_Output_Limit": {
+        "pattern": "XZ output exceeds declared Block size"
+      },
+      "Archive_IO_XZ_Structure_CRC": {
+        "pattern": "XZ structural CRC32 mismatch"
+      },
+      "Archive_IO_Zip_Comment_Limit": {
+        "pattern": "ZIP archive comment exceeds 65535 bytes"
+      },
+      "Archive_IO_Zip_Central_Extra_Limit": {
+        "pattern": "ZIP central extra fields exceed 65535 bytes"
+      },
+      "Archive_IO_Zip_Ratio_Limit": {
+        "pattern": "ZIP compression ratio exceeds limit"
+      },
+      "Archive_IO_Zip_Directory_Pending_Rename": {
+        "pattern": "ZIP directory contains a pending rename: {0}"
+      },
+      "Archive_IO_Zip_Pending_Rename": {
+        "pattern": "ZIP entry conflicts with a pending rename: {0}"
+      },
+      "Archive_IO_Zip_Entry_Count": {
+        "pattern": "ZIP entry count exceeds limit"
+      },
+      "Archive_IO_Zip_Entry_Declared_Size": {
+        "pattern": "ZIP entry exceeds declared size: {0}"
+      },
+      "Archive_IO_Zip_Entry_Limit": {
+        "pattern": "ZIP entry exceeds limit"
+      },
+      "Archive_IO_Zip_Pending_Edits": {
+        "pattern": "ZIP entry has pending edits: {0}"
+      },
+      "Archive_IO_Zip_Hard_Link_Referenced": {
+        "pattern": "ZIP entry is the target of an archived hard link: {0}"
+      },
+      "Archive_IO_Zip_Central_Metadata": {
+        "pattern": "ZIP entry requires central-directory metadata"
+      },
+      "Archive_IO_Zip_Sizes_Unfinished": {
+        "pattern": "ZIP entry sizes are not finalized"
+      },
+      "Archive_IO_Zip_Entry_Unfinished": {
+        "pattern": "ZIP entry was not completed: {0}"
+      },
+      "Archive_IO_Zip_Header_Budget": {
+        "pattern": "ZIP header budget exceeded"
+      },
+      "Archive_IO_Zip_Header_Split_Limit": {
+        "pattern": "ZIP header exceeds configured split length"
+      },
+      "Archive_IO_Zip_Local_Extra_Limit": {
+        "pattern": "ZIP local extra fields exceed 65535 bytes"
+      },
+      "Archive_IO_Zip_Output_Limit": {
+        "pattern": "ZIP output exceeds limit"
+      },
+      "Archive_IO_Zip_Password_Required": {
+        "pattern": "ZIP password is required"
+      },
+      "Archive_IO_Zip_Rename_Pending_Entry": {
+        "pattern": "ZIP rename destination conflicts with a pending entry: {0}"
+      },
+      "Archive_IO_Zip_Rename_Pending_Writer": {
+        "pattern": "ZIP rename destination conflicts with a pending writer: {0}"
+      },
+      "Archive_IO_Zip_Rename_Indexed_Entry": {
+        "pattern": "ZIP rename destination conflicts with an indexed entry: {0}"
+      },
+      "Archive_IO_Zip_Rename_Name_Limit": {
+        "pattern": "ZIP rename destination exceeds the entry name limit: {0}"
+      },
+      "Archive_IO_Zip_Rename_Removed_Directory": {
+        "pattern": "ZIP rename destination is inside a directory pending removal: {0}"
+      },
+      "Archive_IO_Zip_Stream_Unavailable": {
+        "pattern": "ZIP stream is closed or has failed"
+      },
+      "Archive_IO_Zip64_EOCD_Array_Limit": {
+        "pattern": "ZIP64 EOCD is too large for a byte array"
+      },
+      "Archive_IO_Zip64_Entry_Required": {
+        "pattern": "ZIP64 is required for entry: {0}"
+      },
+      "Archive_IO_Zip64_Mode_Never": {
+        "pattern": "ZIP64 is required, but Zip64Mode is NEVER"
+      },
+      "Archive_IO_Split_Rename_Conflict": {
+        "pattern": "Split file {0} already exists in this directory and cannot be renamed."
+      },
+      "Archive_IO_Tar_Declared_Size": {
+        "pattern": "TAR entry exceeds declared size: {0}"
+      },
+      "Archive_IO_Add_File": {
+        "pattern": "Failed to add the source file to the archive."
+      },
+      "Archive_IO_Verify_Recipients": {
+        "pattern": "Failed to verify the archive recipients."
+      },
+      "Archive_IO_Wrap_Key": {
+        "pattern": "Failed to wrap the archive encryption key."
+      },
+      "Archive_IO_Unwrap_Key": {
+        "pattern": "Failed to unwrap the archive encryption key."
+      },
+      "Archive_IO_Crypto_Close": {
+        "pattern": "Failed to close the encrypted output stream."
+      },
+      "Archive_IO_Strong_Init": {
+        "pattern": "Failed to initialize Strong ZIP decryption."
+      },
+      "Archive_IO_Add_Directory": {
+        "pattern": "Failed to add a directory to the archive."
+      },
+      "Archive_IO_Extract": {
+        "pattern": "Failed to extract the archive entry."
+      },
+      "Archive_IO_Close": {
+        "pattern": "Failed to close the archive."
+      },
+      "Archive_IO_Read_Link": {
+        "pattern": "Failed to read the ZIP link target."
+      },
+      "Archive_IO_Close_Writers": {
+        "pattern": "Failed to close pending ZIP entry writers."
+      },
+      "Archive_IO_Entry_Open": {
+        "pattern": "Failed to open the archive entry stream."
+      },
+      "Archive_IO_Entry_Bytes": {
+        "pattern": "Failed to read the archive entry data."
+      },
+      "Archive_IO_Entry_Length": {
+        "pattern": "Failed to determine the archive entry length."
+      },
+      "Archive_IO_Entry_Exists": {
+        "pattern": "Failed to check whether the archive entry exists."
+      },
+      "Archive_IO_Cipher_Entry_Close": {
+        "pattern": "Failed to close the encrypted ZIP entry."
+      },
+      "Archive_IO_Cipher_Entry_Write": {
+        "pattern": "Failed to encrypt and write the ZIP entry."
+      },
+      "Archive_IO_Part_Read": {
+        "pattern": "Failed to read a ZIP part."
+      },
+      "Archive_IO_Split_Header": {
+        "pattern": "Failed to identify the ZIP split header."
+      },
+      "Archive_IO_Commit": {
+        "pattern": "Failed to commit archive changes."
+      },
+      "Archive_IO_Split_List": {
+        "pattern": "Failed to enumerate archive volumes."
+      },
+      "Archive_IO_Publish": {
+        "pattern": "Failed to publish archive volumes."
+      },
+      "Archive_IO_Read": {
+        "pattern": "Failed to read the archive stream."
+      },
+      "Archive_IO_Write": {
+        "pattern": "Failed to write the archive stream."
+      },
+      "Archive_IO_Finish": {
+        "pattern": "Failed to finish writing the archive stream."
+      },
+      "Archive_IO_Flush": {
+        "pattern": "Failed to flush the archive stream."
+      },
+      "Archive_IO_Stream_Close": {
+        "pattern": "Failed to close the archive stream."
+      },
+      "Archive_IO_Entry_Next": {
+        "pattern": "Failed to read the next archive entry."
+      },
+      "Archive_IO_Entry_Write": {
+        "pattern": "Failed to write the archive entry."
+      },
+      "Archive_IO_Tar_Framing": {
+        "pattern": "Failed to open the TAR compression stream."
+      },
+      "Archive_IO_Open": {
+        "pattern": "Failed to open the archive."
+      },
+      "Archive_IO_Tar_Begin": {
+        "pattern": "Failed to start writing the TAR entry."
+      },
+      "Archive_IO_Tar_Index": {
+        "pattern": "Failed to build the TAR index."
+      },
+      "Archive_IO_Tar_Link": {
+        "pattern": "Failed to create the TAR link."
+      },
+      "Archive_IO_Tar_Temp": {
+        "pattern": "Failed to clean up the temporary TAR directory."
+      },
+      "Archive_IO_Crypto_Header": {
+        "pattern": "Failed to write the encryption header."
+      },
+      "Archive_IO_Zip_Split_Next": {
+        "pattern": "Failed to switch to the next ZIP volume."
+      },
+      "Archive_IO_Entry_Finish": {
+        "pattern": "Failed to finish processing the archive entry."
+      },
+      "Archive_IO_Merge": {
+        "pattern": "Failed to merge the ZIP volumes."
+      },
+      "Archive_IO_Zip_Decode": {
+        "pattern": "Failed to decode the ZIP entry."
+      },
+      "Archive_IO_Zip_Link": {
+        "pattern": "Failed to extract the ZIP link."
+      },
+      "Archive_IO_Zip_Hard_Links": {
+        "pattern": "Failed to extract the pending ZIP hard links."
+      },
+      "Archive_IO_Zip_Link_Publish": {
+        "pattern": "Failed to publish the ZIP link."
+      },
+      "Archive_IO_Directory_Visit": {
+        "pattern": "Failed to traverse the archive directory."
+      },
+      "Archive_IO_Deflate_Stored_Length": {
+        "pattern": "Invalid DEFLATE stream: Stored block length"
+      },
+      "Archive_IO_Deflate_Block_Type": {
+        "pattern": "Invalid DEFLATE stream: Reserved block type"
+      },
+      "Archive_IO_Deflate_Length_Code": {
+        "pattern": "Invalid DEFLATE stream: Reserved length code"
+      },
+      "Archive_IO_Deflate_Distance_Code": {
+        "pattern": "Invalid DEFLATE stream: Reserved distance code"
+      },
+      "Archive_IO_Deflate_History": {
+        "pattern": "Invalid DEFLATE stream: Distance exceeds available history"
+      },
+      "Archive_IO_Deflate_Literal_Count": {
+        "pattern": "Invalid DEFLATE stream: Too many literal codes"
+      },
+      "Archive_IO_Deflate_Previous_Length": {
+        "pattern": "Invalid DEFLATE stream: Missing previous code length"
+      },
+      "Archive_IO_Deflate_Repeat_Overflow": {
+        "pattern": "Invalid DEFLATE stream: Code length repeat overflow"
+      },
+      "Archive_IO_Deflate_End_Code": {
+        "pattern": "Invalid DEFLATE stream: Missing end-of-block code"
+      },
+      "Archive_IO_Deflate_Code_Length": {
+        "pattern": "Invalid DEFLATE stream: Invalid code length"
+      },
+      "Archive_IO_Deflate_Empty_Tree": {
+        "pattern": "Invalid DEFLATE stream: Empty Huffman tree"
+      },
+      "Archive_IO_Deflate_Oversubscribed_Tree": {
+        "pattern": "Invalid DEFLATE stream: Oversubscribed Huffman tree"
+      },
+      "Archive_IO_Deflate_Incomplete_Tree": {
+        "pattern": "Invalid DEFLATE stream: Incomplete Huffman tree"
+      },
+      "Archive_IO_Deflate_Distance_Tree": {
+        "pattern": "Invalid DEFLATE stream: Missing distance tree"
+      },
+      "Archive_IO_Deflate_Huffman_Code": {
+        "pattern": "Invalid DEFLATE stream: Invalid Huffman code"
       }
     },
     "zh-CN": {
@@ -903,263 +2342,1343 @@
       "Invalid_Java_Key": {
         "pattern": "加密密钥数据、长度或编码无效。"
       },
-      "Not_Supported_Encryption_Mode_Zip_Error": {
-        "pattern": "不支持的加密方式"
-      },
-      "Not_Initialized_AES_Engine_Zip_Error": {
-        "pattern": "AES引擎未初始化"
-      },
-      "Input_Buffer_Too_Short_Zip_Error": {
-        "pattern": "输入缓冲区太小"
-      },
-      "Invalid_Key_Length_AES_Zip_Error": {
-        "pattern": "非法的密钥长度（不为128/192/256）"
-      },
-      "Invalid_Key_Strength_AES_Zip_Error": {
-        "pattern": "非法的密钥强度"
-      },
-      "Invalid_Password_Zip_Error": {
-        "pattern": "密码为空或长度为0"
-      },
-      "Invalid_Derived_Password_Verifier_Zip_Error": {
-        "pattern": "非法的派生密码验证器"
-      },
-      "Invalid_Derived_Key_Zip_Error": {
-        "pattern": "非法的派生密钥"
-      },
-      "Invalid_Salt_Length_Zip_Error": {
-        "pattern": "非法的盐数据长度"
-      },
-      "Init_Crypto_Zip_Error": {
-        "pattern": "初始化加密解密器出现异常"
-      },
-      "Decrypt_Crypto_Zip_Error": {
-        "pattern": "解密数据出现异常"
-      },
-      "Encrypt_Crypto_Zip_Error": {
-        "pattern": "加密数据出现异常"
-      },
-      "Wrong_Password_Zip_Error": {
-        "pattern": "密码错误"
-      },
-      "Null_Local_File_Header_Zip_Error": {
-        "pattern": "本地文件头为空"
-      },
-      "Null_General_File_Header_Zip_Error": {
-        "pattern": "一般文件头为空"
-      },
-      "Invalid_AES_Extra_Data_Zip_Error": {
-        "pattern": "非法的AES扩展数据记录"
-      },
-      "Output_Buffer_Too_Short_Zip_Error": {
-        "pattern": "输出缓冲区太小"
-      },
-      "Finished_Encryptor_AES_Zip_Error": {
-        "pattern": "AES加密器已经处于完成状态"
-      },
-      "Null_Input_File_Zip_Error": {
-        "pattern": "输入文件为空或不存在"
-      },
-      "Invalid_Encryptor_AES_Zip_Error": {
-        "pattern": "非法的加密器，预期为AES加密器"
-      },
-      "Failed_Add_File_Zip_Error": {
-        "pattern": "添加文件到Zip文件出现异常"
-      },
-      "Null_File_Name_Zip_Error": {
-        "pattern": "文件路径为空，无法创建目标文件头"
-      },
-      "Write_Local_File_Header_Zip_Error": {
-        "pattern": "写入本地文件头时出现异常"
-      },
-      "Not_Allow_Update_Files_Zip_Error": {
-        "pattern": "当前文件是分割文件，ZIP格式不支持更新文件操作"
-      },
-      "CRC_Failed_Zip_Error": {
-        "pattern": "CRC检查未通过"
-      },
-      "Read_Access_Failed_Zip_Error": {
-        "pattern": "文件没有读取权限"
-      },
-      "Null_Path_Zip_Error": {
-        "pattern": "文件路径为空"
-      },
-      "Exists_Path_Zip_Error": {
-        "pattern": "文件已存在，请使用addFile方法添加文件到压缩包"
-      },
-      "Invalid_Offset_Local_Header_Zip_Error": {
-        "pattern": "非法的本地头数据偏移量"
-      },
-      "Null_Input_Path_Zip_Error": {
-        "pattern": "输入路径或文件名为空或不存在"
-      },
-      "Determining_File_Name_Zip_Error": {
-        "pattern": "确定文件名时出错"
-      },
-      "Null_Options_Zip_Error": {
-        "pattern": "压缩选项参数为空"
-      },
-      "Null_Input_Stream_Zip_Error": {
-        "pattern": "输入流为空"
-      },
-      "Null_Destination_Path_Zip_Error": {
-        "pattern": "目标路径为空"
-      },
-      "Invalid_Central_Directory_Zip_Error": {
-        "pattern": "压缩实体中的中心目录无效"
-      },
-      "Invalid_Last_Modify_Zip_Error": {
-        "pattern": "非法的最终修改时间值"
-      },
-      "Invalid_Binary_Data_Zip_Error": {
-        "pattern": "非法二进制数据"
-      },
-      "Not_Folder_Zip_Error": {
-        "pattern": "当前文件路径不是目录，路径信息：{0}"
-      },
-      "Cannot_Read_Folder_Zip_Error": {
-        "pattern": "读取文件夹信息出错！文件夹路径：{0}"
-      },
-      "Invalid_Output_Folder_Zip_Error": {
-        "pattern": "输出文件夹出错！文件夹路径：{0}"
-      },
-      "Read_Extra_Data_Zip_Error": {
-        "pattern": "读取扩展信息数据出错！"
-      },
-      "Read_Zip64_Extend_Data_Zip_Error": {
-        "pattern": "读取ZIP64扩展数据信息出错！"
-      },
-      "Process_AES_Extra_Data_Zip_Error": {
-        "pattern": "读取及保存AES扩展数据记录出错！"
-      },
-      "Read_Zip64_ECDR_Zip_Error": {
-        "pattern": "读取Zip64终止中央目录记录出错！"
-      },
-      "Invalid_Signature_Zip64_ECDR_Zip_Error": {
-        "pattern": "非法的Zip64终止中央目录签名"
-      },
-      "Read_Central_Directory_Zip_Error": {
-        "pattern": "读取中央目录信息出错！"
-      },
-      "Entry_Central_Directory_Not_Found_Zip_Error": {
-        "pattern": "预期的压缩实体中央目录信息未找到！索引值：{0}"
-      },
-      "Read_Zip64_ECDRL_Zip_Error": {
-        "pattern": "读取Zip64终止中央目录记录定位信息出错！"
-      },
-      "Read_ECDR_Zip_Error": {
-        "pattern": "读取终止中央目录记录出错"
-      },
-      "Remove_Entry_Zip_Error": {
-        "pattern": "删除压缩实体出错"
-      },
-      "Write_Zip64_ECDRL_Zip_Error": {
-        "pattern": "写入Zip64终止中央目录记录定位信息出错！"
-      },
-      "Write_ECDR_Zip_Error": {
-        "pattern": "写入终止中央目录记录出错"
-      },
-      "Write_Header_Zip_Error": {
-        "pattern": "写入ZIP头数据出错"
-      },
-      "Write_Zip64_Header_Zip_Error": {
-        "pattern": "写入ZIP64头数据出错"
-      },
-      "Read_Entry_Zip_Error": {
-        "pattern": "读取压缩实体数据出错"
-      },
-      "Unknown_Compress_Type_Zip_Error": {
-        "pattern": "不支持的压缩方式！"
-      },
-      "Invalid_Compress_Level_Zip_Error": {
-        "pattern": "非法的压缩等级。压缩级别应该在0-9的范围内。"
-      },
-      "Need_Password_Zip_Error": {
-        "pattern": "需要设置密码用于数据加密！"
-      },
-      "Copy_Data_Zip_Error": {
-        "pattern": "拷贝数据出错！"
-      },
-      "Invalid_CRC_Check_Zip_Error": {
-        "pattern": "ZIP文件执行CRC检查出错！"
-      },
-      "Invalid_Decryptor_Zip_Error": {
-        "pattern": "错误的解密器用于尝试计算AES压缩大小，压缩文件：{0}"
-      },
-      "Invalid_Local_Header_Signature_Zip_Error": {
-        "pattern": "非法的数据头签名！文件路径：{0}"
-      },
-      "Not_Found_Header_Zip_Error": {
-        "pattern": "ZIP头信息未找到。可能不是ZIP文件"
-      },
-      "Read_AES_Bytes_Zip_Error": {
-        "pattern": "读取存储的AES验证数据出错"
-      },
-      "Invalid_Buffer_Size_Zip_Error": {
-        "pattern": "非法的缓冲区大小"
-      },
-      "Min_Split_Size_Zip_Error": {
-        "pattern": "分卷大小小于允许的最小分卷大小：{0} bytes"
-      },
-      "Open_Split_File_Zip_Error": {
-        "pattern": "检查缓冲区大小及打开下一个分卷文件出错！"
-      },
-      "Extract_File_Zip_Error": {
-        "pattern": "解压缩ZIP文件出错！"
-      },
-      "Null_Entry_Path_Zip_Error": {
-        "pattern": "压缩实体路径为空或空字符串"
-      },
-      "Entry_Path_Not_Directory_Zip_Error": {
-        "pattern": "压缩实体路径：{0} 不是目录！"
-      },
-      "Null_Remove_Entry_Path_Zip_Error": {
-        "pattern": "要删除的压缩实体路径数组为空"
-      },
-      "Invalid_File_Zip_Error": {
-        "pattern": "非法的ZIP文件！"
-      },
-      "Null_End_Central_Directory_Zip_Error": {
-        "pattern": "中央目录结束数据为空！"
-      },
-      "Invalid_Comment_Length_Zip_Error": {
-        "pattern": "备注信息长度超出最大长度"
-      },
-      "Write_Comment_Zip_Error": {
-        "pattern": "写入备注信息出错！"
-      },
-      "Not_Split_File_Zip_Error": {
-        "pattern": "压缩包不是分卷压缩文件"
-      },
-      "Merge_Split_File_Zip_Error": {
-        "pattern": "合并分卷文件出错！"
-      },
-      "Null_Output_Stream_Zip_Error": {
-        "pattern": "输出流参数为空，无法写入压缩文件"
-      },
-      "Unknown_File_Header_Zip_Error": {
-        "pattern": "未知的文件头信息"
-      },
-      "Null_Target_File_Zip_Error": {
-        "pattern": "目标文件为空"
-      },
-      "Process_File_Attribute_ReadOnly_Zip_Error": {
-        "pattern": "处理文件只读属性出错！"
-      },
-      "Process_File_Attribute_Last_Modify_Zip_Error": {
-        "pattern": "处理文件最终修改时间属性出错！"
-      },
-      "Parameter_Invalid_Error": {
-        "pattern": "参数非法"
-      },
-      "Not_Support_Encoding_Error": {
-        "pattern": "不支持的字符集编码"
-      },
       "Disk_Number_Start_Error": {
         "pattern": "起始磁盘索引值错误！"
       },
       "Entry_Count_Out_Of_Range": {
         "pattern": "总实体计数超过允许范围"
+      },
+      "Drain_Input_Stream_Closed": {
+        "pattern": "关闭输入流时无法读完剩余数据。"
+      },
+      "Input_Stream_Closed": {
+        "pattern": "输入流已关闭。"
+      },
+      "Zip_Header_Length_Invalid": {
+        "pattern": "ZIP 文件头长度与预期不符。"
+      },
+      "Zip64_Required": {
+        "pattern": "条目大小需要 ZIP64，但此条目未启用 ZIP64。"
+      },
+      "Zip_Level_Unknown": {
+        "pattern": "未知的 ZIP 压缩等级。"
+      },
+      "Zip_Level_Out_Of_Range": {
+        "pattern": "ZIP 选项构建器要求压缩等级在 1 到 9 之间。"
+      },
+      "Zip_Empty_File_List": {
+        "pattern": "待添加的文件列表不能为空。"
+      },
+      "Zip_Split_Read_Unsupported": {
+        "pattern": "此读取操作不支持分卷 ZIP 归档。"
+      },
+      "Zip_Finalization_Error": {
+        "pattern": "写入 ZIP 中央目录结束记录失败。"
+      },
+      "Zip_MAC_Calculation_Error": {
+        "pattern": "计算 ZIP AES 消息认证码失败。"
+      },
+      "Zip_MAC_Mismatch": {
+        "pattern": "ZIP AES 消息认证码不匹配。"
+      },
+      "Zip_Compression_Mismatch": {
+        "pattern": "本地文件头与中央目录中的压缩方法不一致。"
+      },
+      "Zip_Unsafe_Entry_Path": {
+        "pattern": "条目路径不安全，或路径中存在链接或非目录组件：{0}"
+      },
+      "Zip_Merge_Output_Error": {
+        "pattern": "无法打开合并后的 ZIP 输出文件：{0}"
+      },
+      "Zip_Split_Part_Missing": {
+        "pattern": "找不到 ZIP 分卷文件：{0}"
+      },
+      "Zip_Split_Position_Error": {
+        "pattern": "无法确定中央目录在当前 ZIP 分卷中的位置。"
+      },
+      "Zip_Disk_Count_Invalid": {
+        "pattern": "ZIP 分卷总数无效。"
+      },
+      "Archive_IO_Tar_Single_Stream_Volumes": {
+        "pattern": "单个输出流无法发布多个 TAR 分卷"
+      },
+      "Archive_IO_Zip_Single_Stream_Volumes": {
+        "pattern": "单个输出流无法发布多个 ZIP 分卷"
+      },
+      "Archive_IO_AES_Engine_Closed": {
+        "pattern": "AES 加密引擎已关闭"
+      },
+      "Archive_IO_AES_Engine_Unfinished": {
+        "pattern": "AES 加密引擎尚未完成处理"
+      },
+      "Archive_IO_Rename_Already_Staged": {
+        "pattern": "已安排重命名：{0}"
+      },
+      "Archive_IO_Tar_Destination_Ambiguous": {
+        "pattern": "TAR 目标路径不明确：{0}"
+      },
+      "Archive_IO_Tar_Duplicate_Names": {
+        "pattern": "TAR 成员重名，无法确定目标"
+      },
+      "Archive_IO_Commit_In_Progress": {
+        "pattern": "归档正在提交"
+      },
+      "Archive_IO_Already_Committed": {
+        "pattern": "归档已经提交"
+      },
+      "Archive_IO_BZip2_Block_CRC_Mismatch": {
+        "pattern": "BZip2 数据块 CRC 校验失败"
+      },
+      "Archive_IO_BZip2_Block_Too_Large": {
+        "pattern": "BZip2 数据块大小超过限制"
+      },
+      "Archive_IO_BZip2_Input_Failed": {
+        "pattern": "BZip2 输入流先前已发生错误"
+      },
+      "Archive_IO_BZip2_Input_Closed": {
+        "pattern": "BZip2 输入流已关闭"
+      },
+      "Archive_IO_BZip2_Output_Failed": {
+        "pattern": "BZip2 输出流先前已发生错误"
+      },
+      "Archive_IO_BZip2_Output_Closed": {
+        "pattern": "BZip2 输出流已关闭"
+      },
+      "Archive_IO_BZip2_Output_Finished": {
+        "pattern": "BZip2 输出流已完成写入"
+      },
+      "Archive_IO_BZip2_Stream_CRC_Mismatch": {
+        "pattern": "BZip2 数据流 CRC 校验失败"
+      },
+      "Archive_IO_Split_Create_Failed": {
+        "pattern": "无法创建分卷文件"
+      },
+      "Archive_IO_Tar_Rename_Write_Conflict": {
+        "pattern": "TAR 重命名与暂存写入不能混用"
+      },
+      "Archive_IO_Tar_Index_Read_Failed": {
+        "pattern": "无法读取 TAR 索引"
+      },
+      "Archive_IO_Recipient_Count_Mismatch": {
+        "pattern": "中央目录与解密头中的接收方数量不一致"
+      },
+      "Archive_IO_Recipient_Hash_Mismatch": {
+        "pattern": "中央目录与解密头中的接收方哈希值不一致"
+      },
+      "Archive_IO_Certificate_Encipherment_Denied": {
+        "pattern": "证书不允许用于密钥加密"
+      },
+      "Archive_IO_Certificate_Table_Too_Large": {
+        "pattern": "证书接收方表超过头部长度限制"
+      },
+      "Archive_IO_Tar_Compression_Conflict": {
+        "pattern": "请在成员压缩和整个归档压缩之间选择一种"
+      },
+      "Archive_IO_Writer_Close_Failed": {
+        "pattern": "关闭归档资源写入器失败"
+      },
+      "Archive_IO_Tar_Split_First_Required": {
+        "pattern": "压缩的 GNU 和 PAX 分卷要求先分卷再压缩"
+      },
+      "Archive_IO_Zip_Compressed_Entry_Limit": {
+        "pattern": "ZIP 条目压缩后大小超过限制"
+      },
+      "Archive_IO_Zip_Entry_Conflict": {
+        "pattern": "ZIP 条目冲突：{0}"
+      },
+      "Archive_IO_Crypto_Engine_Finished": {
+        "pattern": "加密引擎已完成处理"
+      },
+      "Archive_IO_Crypto_Engine_Closed": {
+        "pattern": "加密引擎已关闭"
+      },
+      "Archive_IO_Crypto_Output_Failed": {
+        "pattern": "加密输出流先前已发生错误"
+      },
+      "Archive_IO_Crypto_Output_Closed": {
+        "pattern": "加密输出流已关闭"
+      },
+      "Archive_IO_Crypto_Output_Finished": {
+        "pattern": "加密输出流已完成写入"
+      },
+      "Archive_IO_Reader_Closed": {
+        "pattern": "当前读取器已关闭"
+      },
+      "Archive_IO_Reset_Unsupported": {
+        "pattern": "当前数据流不支持重置"
+      },
+      "Archive_IO_Zip_Hard_Link_Cycle": {
+        "pattern": "ZIP 硬链接存在循环依赖：{0}"
+      },
+      "Archive_IO_Destination_Not_File": {
+        "pattern": "目标不是普通文件：{0}"
+      },
+      "Archive_IO_Destination_File_Required": {
+        "pattern": "目标路径必须指定文件名"
+      },
+      "Archive_IO_Directory_Changed": {
+        "pattern": "目录已发生变化：{0}"
+      },
+      "Archive_IO_Directory_Hard_Link_Target": {
+        "pattern": "目录中包含归档硬链接的目标：{0}"
+      },
+      "Archive_IO_Destination_Not_Directory": {
+        "pattern": "目录条目的目标不是目录：{0}"
+      },
+      "Archive_IO_Directory_Contains_Data": {
+        "pattern": "目录条目不能包含数据：{0}"
+      },
+      "Archive_IO_NTFS_Time_Duplicate": {
+        "pattern": "NTFS 时间戳字段重复"
+      },
+      "Archive_IO_Extended_Time_Duplicate": {
+        "pattern": "扩展时间戳字段重复"
+      },
+      "Archive_IO_Recipient_Key_Duplicate": {
+        "pattern": "接收方公钥重复"
+      },
+      "Archive_IO_Target_Recipient_Duplicate": {
+        "pattern": "目标接收方重复"
+      },
+      "Archive_IO_EOCD_Offset_Overflow": {
+        "pattern": "EOCD 中央目录大小或偏移量超出 32 位字段范围"
+      },
+      "Archive_IO_EOCD_Count_Overflow": {
+        "pattern": "EOCD 磁盘编号或条目数量超出 16 位字段范围"
+      },
+      "Archive_IO_GNU_Name_NUL": {
+        "pattern": "GNU 长文件名或链接中含有空字符"
+      },
+      "Archive_IO_PAX_Value_NUL": {
+        "pattern": "PAX 字段 {0} 中含有空字符"
+      },
+      "Archive_IO_BZip2_Alphabet_Empty": {
+        "pattern": "BZip2 数据块的字符集为空"
+      },
+      "Archive_IO_GNU_Name_Empty": {
+        "pattern": "GNU 长文件名或链接为空"
+      },
+      "Archive_IO_PAX_Value_Empty": {
+        "pattern": "PAX 字段 {0} 为空"
+      },
+      "Archive_IO_Tar_Path_NUL": {
+        "pattern": "编码后的 TAR 路径中含有零字节"
+      },
+      "Archive_IO_Zip_Encrypted_Store_Descriptor": {
+        "pattern": "不支持加密的 STORE 条目数据描述符"
+      },
+      "Archive_IO_Entry_Metadata_Required": {
+        "pattern": "打开条目流前必须提供元数据"
+      },
+      "Archive_IO_Rename_Unsupported": {
+        "pattern": "当前归档格式不支持重命名条目"
+      },
+      "Archive_IO_Zip_Local_Header_Expected": {
+        "pattern": "未找到预期的 ZIP 本地文件头"
+      },
+      "Archive_IO_Tar_Source_Directory_Expected": {
+        "pattern": "TAR 源路径必须是目录：{0}"
+      },
+      "Archive_IO_Zip_File_Path_Expected": {
+        "pattern": "需要 ZIP 文件路径：{0}"
+      },
+      "Archive_IO_Directory_Slash_Required": {
+        "pattern": "目录目标路径必须以 / 结尾"
+      },
+      "Archive_IO_Relative_Path_Expected": {
+        "pattern": "需要规范化的条目相对路径：{0}"
+      },
+      "Archive_IO_Tar_File_Name_Expected": {
+        "pattern": "需要普通 TAR 文件条目名称：{0}"
+      },
+      "Archive_IO_Tar_File_Size_Expected": {
+        "pattern": "需要普通 TAR 文件，大小必须是非负数或 -1"
+      },
+      "Archive_IO_Tar_File_Expected": {
+        "pattern": "需要普通 TAR 文件：{0}"
+      },
+      "Archive_IO_Tar_Hard_Link_Target_Expected": {
+        "pattern": "条目 {0} 的 TAR 硬链接必须指向普通文件"
+      },
+      "Archive_IO_Zip_File_Size_Expected": {
+        "pattern": "需要普通 ZIP 文件，大小必须是非负数或 -1"
+      },
+      "Archive_IO_Writable_Session_Required": {
+        "pattern": "需要可写的归档会话"
+      },
+      "Archive_IO_Create_Reservation_Not_Empty": {
+        "pattern": "CREATE 模式要求预留文件为空：{0}"
+      },
+      "Archive_IO_Zip_Indexed_File_Expected": {
+        "pattern": "需要已建立索引的普通 ZIP 条目：{0}"
+      },
+      "Archive_IO_File_System_Unsupported": {
+        "pattern": "文件系统不支持 {0}：{1}"
+      },
+      "Archive_IO_GNU_Continuation_Misplaced": {
+        "pattern": "GNU 续卷头出现在非切卷位置"
+      },
+      "Archive_IO_GNU_Name_Limit": {
+        "pattern": "GNU 长文件名超过限制：{0}"
+      },
+      "Archive_IO_GNU_Volume_Layout": {
+        "pattern": "GNU 分卷头布局不兼容"
+      },
+      "Archive_IO_Hard_Link_Source_Changed": {
+        "pattern": "硬链接源已发生变化：{0}"
+      },
+      "Archive_IO_Hard_Link_Source_Not_File": {
+        "pattern": "硬链接源不是普通文件：{0}"
+      },
+      "Archive_IO_IV_Context_Required": {
+        "pattern": "IVSize 为零时需要条目的 CRC 和大小信息，当前重载无法重建这些信息"
+      },
+      "Archive_IO_Strong_Descriptor_Inactive": {
+        "pattern": "Strong 数据描述符解密器未激活"
+      },
+      "Archive_IO_Tar_Rename_Incompatible": {
+        "pattern": "TAR 重命名的源路径与目标路径不兼容"
+      },
+      "Archive_IO_GNU_PAX_Continuation_Incomplete": {
+        "pattern": "GNU PAX 续卷元数据不完整"
+      },
+      "Archive_IO_Store_Size_Mismatch": {
+        "pattern": "STORE 条目压缩前后的大小不一致"
+      },
+      "Archive_IO_Inflater_Stalled": {
+        "pattern": "解压器无法继续处理数据"
+      },
+      "Archive_IO_Inflater_Dictionary_Required": {
+        "pattern": "解压器需要预设字典"
+      },
+      "Archive_IO_BZip2_Huffman_Code": {
+        "pattern": "BZip2 哈夫曼编码无效"
+      },
+      "Archive_IO_BZip2_Huffman_Groups": {
+        "pattern": "BZip2 哈夫曼分组数量无效"
+      },
+      "Archive_IO_BZip2_Huffman_Table": {
+        "pattern": "BZip2 哈夫曼表无效"
+      },
+      "Archive_IO_BZip2_Block_Data": {
+        "pattern": "BZip2 数据块内容无效"
+      },
+      "Archive_IO_BZip2_Block_Marker": {
+        "pattern": "BZip2 数据块标记无效"
+      },
+      "Archive_IO_BZip2_Block_Size": {
+        "pattern": "BZip2 数据块大小无效"
+      },
+      "Archive_IO_BZip2_Code_Length": {
+        "pattern": "BZip2 编码长度无效"
+      },
+      "Archive_IO_BZip2_Original_Pointer": {
+        "pattern": "BZip2 原始指针无效"
+      },
+      "Archive_IO_BZip2_Stream_Header": {
+        "pattern": "BZip2 流头无效"
+      },
+      "Archive_IO_BZip2_Table_Selector": {
+        "pattern": "BZip2 表选择器无效"
+      },
+      "Archive_IO_Deflate_Huffman_Tree": {
+        "pattern": "DEFLATE 哈夫曼树无效"
+      },
+      "Archive_IO_Erd_Size": {
+        "pattern": "ErdSize 无效"
+      },
+      "Archive_IO_HMAC_Length": {
+        "pattern": "HMAC-SHA1 结果长度无效"
+      },
+      "Archive_IO_LZMA_End_Size": {
+        "pattern": "LZMA 结束标记或大小无效"
+      },
+      "Archive_IO_LZMA_Match_Distance": {
+        "pattern": "LZMA 匹配距离无效"
+      },
+      "Archive_IO_LZMA_Properties": {
+        "pattern": "LZMA 属性无效"
+      },
+      "Archive_IO_LZMA_Range_Code": {
+        "pattern": "LZMA 区间编码无效"
+      },
+      "Archive_IO_LZMA_Range_Init": {
+        "pattern": "LZMA 区间解码器初始化无效"
+      },
+      "Archive_IO_LZMA2_Chunk_Boundary": {
+        "pattern": "LZMA2 数据块边界无效"
+      },
+      "Archive_IO_LZMA2_Control_Byte": {
+        "pattern": "LZMA2 控制字节无效"
+      },
+      "Archive_IO_LZMA2_Properties": {
+        "pattern": "LZMA2 属性无效，lc 与 lp 之和不得超过 4"
+      },
+      "Archive_IO_NTFS_Time_Attribute": {
+        "pattern": "NTFS 时间戳属性无效"
+      },
+      "Archive_IO_PAX_Value": {
+        "pattern": "PAX 字段 {0} 无效"
+      },
+      "Archive_IO_PAX_Decimal": {
+        "pattern": "PAX 十进制数无效：{0}"
+      },
+      "Archive_IO_PAX_Record": {
+        "pattern": "PAX 键值记录无效"
+      },
+      "Archive_IO_PAX_Record_Length": {
+        "pattern": "PAX 记录长度无效"
+      },
+      "Archive_IO_PAX_Terminator": {
+        "pattern": "PAX 记录结束符无效"
+      },
+      "Archive_IO_SimpleBlob_Header": {
+        "pattern": "SIMPLEBLOB 头无效"
+      },
+      "Archive_IO_SimpleBlob_Length": {
+        "pattern": "SIMPLEBLOB 长度无效"
+      },
+      "Archive_IO_Strong_Padding": {
+        "pattern": "Strong ZIP 加密数据填充无效"
+      },
+      "Archive_IO_Strong_Format": {
+        "pattern": "Strong 解密格式无效"
+      },
+      "Archive_IO_Strong_Flags": {
+        "pattern": "Strong 标志无效"
+      },
+      "Archive_IO_Strong_Header_Data_Length": {
+        "pattern": "Strong 头数据长度无效"
+      },
+      "Archive_IO_Strong_Header_Size": {
+        "pattern": "Strong 头大小无效"
+      },
+      "Archive_IO_Tar_Destination": {
+        "pattern": "TAR 目标路径无效：{0}"
+      },
+      "Archive_IO_Tar_Entry_Name": {
+        "pattern": "TAR 条目名称无效：{0}"
+      },
+      "Archive_IO_Tar_Entry": {
+        "pattern": "TAR 条目无效：{0}"
+      },
+      "Archive_IO_Tar_Extension_Offset": {
+        "pattern": "TAR 扩展偏移量无效"
+      },
+      "Archive_IO_Tar_Extension_Size": {
+        "pattern": "TAR 扩展大小无效"
+      },
+      "Archive_IO_Tar_Hard_Link": {
+        "pattern": "TAR 硬链接无效：{0}"
+      },
+      "Archive_IO_Tar_Octal": {
+        "pattern": "偏移量 {0} 处的 TAR 八进制数无效"
+      },
+      "Archive_IO_Tar_Rename_Path": {
+        "pattern": "TAR 重命名路径无效：{0}"
+      },
+      "Archive_IO_Tar_Size": {
+        "pattern": "TAR 大小无效"
+      },
+      "Archive_IO_Tar_Symbolic_Link_Target": {
+        "pattern": "TAR 符号链接目标无效：{0}"
+      },
+      "Archive_IO_Windows_Path_Component": {
+        "pattern": "Windows 路径分量无效：{0}"
+      },
+      "Archive_IO_XZ_Header_Magic": {
+        "pattern": "XZ 文件头魔数无效"
+      },
+      "Archive_IO_XZ_Index_Unpadded_Size": {
+        "pattern": "XZ 索引中未填充的大小无效"
+      },
+      "Archive_IO_XZ_Dictionary_Property": {
+        "pattern": "XZ 的 LZMA2 字典属性无效"
+      },
+      "Archive_IO_Zip_AES_Authentication": {
+        "pattern": "ZIP 的 AES 认证码无效"
+      },
+      "Archive_IO_Zip_Deflate_Payload": {
+        "pattern": "ZIP 的 DEFLATE 压缩数据无效"
+      },
+      "Archive_IO_Zip_Central_Name_Length": {
+        "pattern": "ZIP 中央目录文件头的名称或注释长度无效"
+      },
+      "Archive_IO_Zip_Central_Fields": {
+        "pattern": "ZIP 中央目录文件头的大小、偏移量或磁盘编号无效"
+      },
+      "Archive_IO_Zip_Data_Descriptor": {
+        "pattern": "ZIP 数据描述符无效"
+      },
+      "Archive_IO_Zip_Directory_Path": {
+        "pattern": "ZIP 目录路径无效：{0}"
+      },
+      "Archive_IO_Zip_Entry_Metadata": {
+        "pattern": "ZIP 条目元数据无效"
+      },
+      "Archive_IO_Zip_Name_Length": {
+        "pattern": "ZIP 条目名称长度无效"
+      },
+      "Archive_IO_Zip_Name_Length_Value": {
+        "pattern": "ZIP 条目名称长度无效：{0}"
+      },
+      "Archive_IO_Zip_Entry_Sizes": {
+        "pattern": "ZIP 条目大小无效"
+      },
+      "Archive_IO_Zip_Inflater_State": {
+        "pattern": "ZIP 解压器状态无效"
+      },
+      "Archive_IO_Zip64_EOCD_Fields": {
+        "pattern": "ZIP64 EOCD 字段无效"
+      },
+      "Archive_IO_Zip64_EOCD_Protection": {
+        "pattern": "ZIP64 EOCD 保护字段无效"
+      },
+      "Archive_IO_Zip64_Local_Extra": {
+        "pattern": "ZIP64 本地扩展字段无效"
+      },
+      "Archive_IO_Source_Entry": {
+        "pattern": "源文件对应的归档条目无效：{0}"
+      },
+      "Archive_IO_Central_Certificate": {
+        "pattern": "中央目录证书数据无效"
+      },
+      "Archive_IO_Certificate_Count": {
+        "pattern": "证书接收方数量无效"
+      },
+      "Archive_IO_Data_Format": {
+        "pattern": "数据格式无效"
+      },
+      "Archive_IO_Link_Destination": {
+        "pattern": "链接目标路径无效：{0}"
+      },
+      "Archive_IO_Local_Sizes": {
+        "pattern": "本地文件大小无效或缺少 ZIP64 扩展字段"
+      },
+      "Archive_IO_Zip_Destination": {
+        "pattern": "ZIP 目标路径无效或重复：{0}"
+      },
+      "Archive_IO_Recipient_Element_Length": {
+        "pattern": "接收方元素长度无效"
+      },
+      "Archive_IO_Tar_Regular_Name": {
+        "pattern": "TAR 普通文件条目名称无效：{0}"
+      },
+      "Archive_IO_LZMA_Delimited_End": {
+        "pattern": "按大小限定的 LZMA 数据结束位置无效"
+      },
+      "Archive_IO_ZipCrypto_Store_CRC": {
+        "pattern": "暂存的 ZipCrypto STORE 条目 CRC 无效"
+      },
+      "Archive_IO_ZipCrypto_Store_Size": {
+        "pattern": "暂存的 ZipCrypto STORE 条目大小无效"
+      },
+      "Archive_IO_Validation_Block_Length": {
+        "pattern": "校验块长度无效"
+      },
+      "Archive_IO_Validation_Size": {
+        "pattern": "校验数据大小无效"
+      },
+      "Archive_IO_LZMA_Dictionary_Limit": {
+        "pattern": "LZMA 字典大小超过配置上限"
+      },
+      "Archive_IO_LZMA_Input_Overflow": {
+        "pattern": "LZMA 输入位置溢出"
+      },
+      "Archive_IO_LZMA_Cross_Chunk": {
+        "pattern": "LZMA 匹配跨越数据块边界"
+      },
+      "Archive_IO_LZMA_Output_Closed": {
+        "pattern": "LZMA 输出流已关闭"
+      },
+      "Archive_IO_LZMA_Output_Ended": {
+        "pattern": "LZMA 输出流已关闭或写入已结束"
+      },
+      "Archive_IO_LZMA_Output_Limit": {
+        "pattern": "LZMA 输出超过声明的大小"
+      },
+      "Archive_IO_LZMA_Output_Overflow": {
+        "pattern": "LZMA 输出位置溢出"
+      },
+      "Archive_IO_LZMA_Stream_Closed": {
+        "pattern": "LZMA 数据流已关闭"
+      },
+      "Archive_IO_LZMA2_Dictionary_Limit": {
+        "pattern": "LZMA2 字典大小超过配置上限"
+      },
+      "Archive_IO_LZMA2_Reset_Missing": {
+        "pattern": "LZMA2 缺少初始字典重置操作"
+      },
+      "Archive_IO_LZMA2_Input_Closed": {
+        "pattern": "LZMA2 输入流已关闭"
+      },
+      "Archive_IO_LZMA2_Output_Closed": {
+        "pattern": "LZMA2 输出流已关闭"
+      },
+      "Archive_IO_LZMA2_Output_Ended": {
+        "pattern": "LZMA2 输出流已关闭或写入已结束"
+      },
+      "Archive_IO_LZMA2_Properties_Missing": {
+        "pattern": "缺少 LZMA2 属性"
+      },
+      "Archive_IO_LZMA2_Range_Too_Short": {
+        "pattern": "LZMA2 区间编码块长度不足以完成初始化"
+      },
+      "Archive_IO_Writer_Path_Mismatch": {
+        "pattern": "元数据路径与写入器路径不一致：{0}"
+      },
+      "Archive_IO_Continuation_Missing": {
+        "pattern": "缺少 {0} 续卷头"
+      },
+      "Archive_IO_BZip2_Run_Length_Missing": {
+        "pattern": "缺少 BZip2 游程长度"
+      },
+      "Archive_IO_BZip2_Selector_Missing": {
+        "pattern": "缺少 BZip2 表选择器"
+      },
+      "Archive_IO_Strong_Recipients_Missing": {
+        "pattern": "缺少 Strong 接收方表"
+      },
+      "Archive_IO_Tar_Link_Missing": {
+        "pattern": "缺少 TAR 链接目标"
+      },
+      "Archive_IO_Tar_Header_Missing": {
+        "pattern": "缺少 TAR 成员头"
+      },
+      "Archive_IO_Tar_Octal_Missing": {
+        "pattern": "偏移量 {0} 处缺少 TAR 八进制数"
+      },
+      "Archive_IO_Tar_Rename_Source_Missing": {
+        "pattern": "找不到要重命名的 TAR 源条目：{0}"
+      },
+      "Archive_IO_Tar_Volume_Config_Missing": {
+        "pattern": "缺少 TAR 分卷输出配置"
+      },
+      "Archive_IO_XZ_Header_Missing": {
+        "pattern": "缺少 XZ 流头"
+      },
+      "Archive_IO_Zip_Directory_Missing": {
+        "pattern": "找不到 ZIP 目录：{0}"
+      },
+      "Archive_IO_Zip_Entry_Password_Missing": {
+        "pattern": "缺少 ZIP 条目密码"
+      },
+      "Archive_IO_Zip_Time_Missing": {
+        "pattern": "缺少 ZIP 时间戳数据"
+      },
+      "Archive_IO_Extraction_Root": {
+        "pattern": "提取根目录不存在或无效：{0}"
+      },
+      "Archive_IO_Tar_End_Block_Missing": {
+        "pattern": "缺少第二个 TAR 结束块"
+      },
+      "Archive_IO_Source_Recipients_Missing": {
+        "pattern": "缺少源接收方元数据"
+      },
+      "Archive_IO_Symbolic_Link_Directory_Missing": {
+        "pattern": "找不到符号链接目录：{0}"
+      },
+      "Archive_IO_Target_Directory_Missing": {
+        "pattern": "缺少目标目录"
+      },
+      "Archive_IO_Validation_Length_Missing": {
+        "pattern": "缺少校验长度"
+      },
+      "Archive_IO_PAX_Mixed_Global": {
+        "pattern": "不支持在续卷中混用 PAX 全局元数据"
+      },
+      "Archive_IO_Tar_Mode_Mismatch": {
+        "pattern": "文件模式与 TAR 条目类型不匹配：{0}"
+      },
+      "Archive_IO_GNU_Offset_Negative": {
+        "pattern": "GNU 续卷偏移量为负数"
+      },
+      "Archive_IO_XZ_VLI_Negative": {
+        "pattern": "XZ 变长整数为负数"
+      },
+      "Archive_IO_Zip_Decryption_Credentials": {
+        "pattern": "提供的密码和接收方私钥均无法解密此 ZIP 流"
+      },
+      "Archive_IO_Zip_Credentials_Missing": {
+        "pattern": "此 ZIP 流没有可用的凭据"
+      },
+      "Archive_IO_XZ_VLI_Noncanonical": {
+        "pattern": "XZ 变长整数编码不规范"
+      },
+      "Archive_IO_XZ_Block_Header_Padding": {
+        "pattern": "XZ 数据块头的填充字节不为零"
+      },
+      "Archive_IO_XZ_Block_Padding": {
+        "pattern": "XZ 数据块的填充字节不为零"
+      },
+      "Archive_IO_XZ_Index_Padding": {
+        "pattern": "XZ 索引的填充字节不为零"
+      },
+      "Archive_IO_Tar_Path_Not_Relative": {
+        "pattern": "TAR 路径不是相对路径：{0}"
+      },
+      "Archive_IO_Tar_Destination_Occupied": {
+        "pattern": "TAR 目标路径已被占用：{0}"
+      },
+      "Archive_IO_GNU_Sparse_Unsupported": {
+        "pattern": "不支持旧版 GNU 稀疏文件布局"
+      },
+      "Archive_IO_XZ_Filter_Count": {
+        "pattern": "仅支持单个 XZ LZMA2 过滤器"
+      },
+      "Archive_IO_Directory_Name_Suffix": {
+        "pattern": "仅目录条目名称必须以 / 结尾"
+      },
+      "Archive_IO_Tar_Index_Overlap": {
+        "pattern": "TAR 索引范围重叠"
+      },
+      "Archive_IO_Zip_Directory_Overlap": {
+        "pattern": "ZIP 目录路径重叠"
+      },
+      "Archive_IO_PAX_Body_Limit": {
+        "pattern": "PAX 扩展内容超过限制"
+      },
+      "Archive_IO_PAX_Metadata_Limit": {
+        "pattern": "PAX 元数据超过限制：{0}"
+      },
+      "Archive_IO_PAX_Number_Overflow": {
+        "pattern": "PAX 数值超出长整数范围：{0}"
+      },
+      "Archive_IO_PAX_Record_Overflow": {
+        "pattern": "PAX 记录超出头部内容范围"
+      },
+      "Archive_IO_Tar_Parent_Component": {
+        "pattern": "TAR 路径包含上级目录分量：{0}"
+      },
+      "Archive_IO_Ustar_Path_Limit": {
+        "pattern": "路径超出 ustar 名称和前缀字段容量：{0}"
+      },
+      "Archive_IO_Tar_Rename_Overlap": {
+        "pattern": "路径与暂存的 TAR 重命名操作重叠：{0}"
+      },
+      "Archive_IO_Directory_Rename_Overlap": {
+        "pattern": "路径与暂存的目录重命名操作重叠：{0}"
+      },
+      "Archive_IO_Zip_Pending_Edit_Overlap": {
+        "pattern": "待处理的修改与 ZIP 目录重叠：{0}"
+      },
+      "Archive_IO_Zip_Central_Protected": {
+        "pattern": "ZIP 中央目录受保护"
+      },
+      "Archive_IO_RSA_Certificate_Required": {
+        "pattern": "需要 RSA 证书"
+      },
+      "Archive_IO_RSA_Key_Too_Short": {
+        "pattern": "RSA 密钥长度不足以创建新归档"
+      },
+      "Archive_IO_Recipient_Table_Limit": {
+        "pattern": "接收方数量超过限制或头部被截断"
+      },
+      "Archive_IO_Recipient_Access_Mode": {
+        "pattern": "接收方列表与访问模式不匹配"
+      },
+      "Archive_IO_Tar_Extraction_Metadata": {
+        "pattern": "提取时需要普通 TAR 文件条目的元数据"
+      },
+      "Archive_IO_Tar_Rename_Extension_Limit": {
+        "pattern": "重命名后的 TAR 扩展超过限制"
+      },
+      "Archive_IO_Zip_Protected_Rename": {
+        "pattern": "不支持重命名中央目录受保护的 ZIP 条目"
+      },
+      "Archive_IO_Reencryption_Policy": {
+        "pattern": "重写此源密钥封装配置需要明确指定重新加密策略"
+      },
+      "Archive_IO_Store_Size_Required": {
+        "pattern": "STORE 条目必须提供明确的数据大小"
+      },
+      "Archive_IO_Tar_Staged_Size_Changed": {
+        "pattern": "暂存的 TAR 条目大小已改变：{0}"
+      },
+      "Archive_IO_Tar_Stored_Size_Limit": {
+        "pattern": "存储的 TAR 条目超过归档限制：{0}"
+      },
+      "Archive_IO_Stream_Closed": {
+        "pattern": "数据流已关闭"
+      },
+      "Archive_IO_Stream_Ended": {
+        "pattern": "数据流已结束或关闭"
+      },
+      "Archive_IO_Staged_File_Missing": {
+        "pattern": "流输出没有可发布的暂存文件"
+      },
+      "Archive_IO_Strong_Certificate_Limit": {
+        "pattern": "Strong 证书扩展字段超过 65535 字节"
+      },
+      "Archive_IO_Strong_Encryption_Limit": {
+        "pattern": "Strong 加密扩展字段超过 65535 字节"
+      },
+      "Archive_IO_Strong_Header_Limit": {
+        "pattern": "Strong 头超过配置上限"
+      },
+      "Archive_IO_Strong_Recipient_Mode": {
+        "pattern": "Strong 接收方模式不匹配"
+      },
+      "Archive_IO_Tar_Adaptor_Closed": {
+        "pattern": "TAR 适配器已关闭"
+      },
+      "Archive_IO_Tar_Already_Committed": {
+        "pattern": "TAR 归档已经提交"
+      },
+      "Archive_IO_Tar_Commit_Not_Open": {
+        "pattern": "TAR 归档未处于可提交状态"
+      },
+      "Archive_IO_Tar_Binary_Overflow": {
+        "pattern": "偏移量 {0} 处的 TAR 二进制数超出长整数范围"
+      },
+      "Archive_IO_Tar_Commit_In_Progress": {
+        "pattern": "TAR 归档正在提交"
+      },
+      "Archive_IO_Tar_Destination_Name_Limit": {
+        "pattern": "TAR 目标路径超过名称长度限制：{0}"
+      },
+      "Archive_IO_Tar_Entry_Registered": {
+        "pattern": "TAR 条目已注册：{0}"
+      },
+      "Archive_IO_Tar_Entry_No_Stream": {
+        "pattern": "TAR 条目没有活动的数据流：{0}"
+      },
+      "Archive_IO_Tar_Entry_Unfinished": {
+        "pattern": "TAR 条目尚未写完：{0}"
+      },
+      "Archive_IO_Tar_Entry_Limit": {
+        "pattern": "TAR 条目超出限制：{0}"
+      },
+      "Archive_IO_Tar_Entry_Outside_Root": {
+        "pattern": "TAR 条目位于提取根目录之外：{0}"
+      },
+      "Archive_IO_Tar_Stream_Index_Mismatch": {
+        "pattern": "TAR 条目流大小与索引记录不一致"
+      },
+      "Archive_IO_Tar_Reopen_Denied": {
+        "pattern": "TAR 条目流无法重新打开：{0}"
+      },
+      "Archive_IO_Tar_Stream_Unavailable": {
+        "pattern": "TAR 条目流已关闭或发生错误"
+      },
+      "Archive_IO_Tar_Stream_Already_Open": {
+        "pattern": "TAR 条目流已经打开"
+      },
+      "Archive_IO_Tar_Entry_Disabled": {
+        "pattern": "已禁用此 TAR 条目的类型：{0}"
+      },
+      "Archive_IO_Tar_Extension_Body_Limit": {
+        "pattern": "TAR 扩展内容超过限制"
+      },
+      "Archive_IO_Tar_Extension_Budget": {
+        "pattern": "TAR 扩展元数据超过头部容量限制"
+      },
+      "Archive_IO_Tar_Extension_Limit": {
+        "pattern": "TAR 扩展元数据超过限制"
+      },
+      "Archive_IO_Tar_Header_Checksum": {
+        "pattern": "TAR 头校验和不匹配"
+      },
+      "Archive_IO_Tar_Header_Length": {
+        "pattern": "TAR 头长度必须恰好为 512 字节"
+      },
+      "Archive_IO_Tar_Input_Limit": {
+        "pattern": "TAR 输入超过归档限制：{0}"
+      },
+      "Archive_IO_Tar_Not_Readable": {
+        "pattern": "TAR 归档尚未以读取模式打开"
+      },
+      "Archive_IO_Tar_Link_Name_Limit": {
+        "pattern": "TAR 链接目标超过名称长度限制：{0}"
+      },
+      "Archive_IO_Tar_Offset_Overflow": {
+        "pattern": "TAR 逻辑偏移量溢出"
+      },
+      "Archive_IO_Tar_Hard_Link_Referenced": {
+        "pattern": "TAR 成员被硬链接引用：{0}"
+      },
+      "Archive_IO_Tar_Time_Range": {
+        "pattern": "TAR 修改时间超出范围"
+      },
+      "Archive_IO_Tar_Output_Failed": {
+        "pattern": "TAR 输出已发生错误"
+      },
+      "Archive_IO_Tar_Output_Not_Open": {
+        "pattern": "TAR 输出尚未打开"
+      },
+      "Archive_IO_Tar_Output_Not_Writable": {
+        "pattern": "TAR 输出不可写"
+      },
+      "Archive_IO_Tar_Publish_Unfinished": {
+        "pattern": "发布前必须成功完成并关闭 TAR 输出"
+      },
+      "Archive_IO_Tar_Reader_Unavailable": {
+        "pattern": "TAR 读取器已关闭或已打开过"
+      },
+      "Archive_IO_Tar_Rename_Session": {
+        "pattern": "TAR 重命名需要单归档 EDIT 会话"
+      },
+      "Archive_IO_Tar_Stream_Failed": {
+        "pattern": "TAR 数据流先前已发生错误"
+      },
+      "Archive_IO_Tar_Volume_Size": {
+        "pattern": "分卷大小 {1} 不足以容纳 {0} 格式的 TAR 数据"
+      },
+      "Archive_IO_Tar_Write_Limit": {
+        "pattern": "TAR 写入超过限制：{0}"
+      },
+      "Archive_IO_Tar_Create_Required": {
+        "pattern": "写入 TAR 需要 CREATE 模式"
+      },
+      "Archive_IO_Merge_Recipients_Required": {
+        "pattern": "合并时需要原中央目录的完整接收方集合"
+      },
+      "Archive_IO_Filetime_Range": {
+        "pattern": "时间戳超出非零无符号 FILETIME 范围：{0}"
+      },
+      "Archive_IO_NTFS_Header_Truncated": {
+        "pattern": "NTFS 属性头被截断"
+      },
+      "Archive_IO_NTFS_Data_Truncated": {
+        "pattern": "NTFS 属性数据被截断"
+      },
+      "Archive_IO_NTFS_Time_Truncated": {
+        "pattern": "NTFS 时间戳字段被截断"
+      },
+      "Archive_IO_Central_Certificate_Truncated": {
+        "pattern": "中央目录证书数据被截断"
+      },
+      "Archive_IO_Extended_Time_Flags_Truncated": {
+        "pattern": "扩展时间戳标志被截断"
+      },
+      "Archive_IO_Extended_Time_Truncated": {
+        "pattern": "扩展时间戳值被截断"
+      },
+      "Archive_IO_Recipient_Count_Truncated": {
+        "pattern": "接收方数量字段被截断"
+      },
+      "Archive_IO_Recipient_Length_Truncated": {
+        "pattern": "接收方元素长度字段被截断"
+      },
+      "Archive_IO_Zip_Link_Stage_Failed": {
+        "pattern": "无法暂存 ZIP 链接：{0}"
+      },
+      "Archive_IO_PAX_Continuation_Unexpected": {
+        "pattern": "条目 {0} 在偏移量 {1} 处出现非预期的 PAX 续卷头"
+      },
+      "Archive_IO_Tar_Unexpected_Payload": {
+        "pattern": "TAR 条目类型 {0} 不应包含数据：{1}"
+      },
+      "Archive_IO_Zip_Placeholder": {
+        "pattern": "ZIP 占位文件不符合预期：{0}"
+      },
+      "Archive_IO_Zip_Workspace": {
+        "pattern": "ZIP 工作目录不符合预期：{0}"
+      },
+      "Archive_IO_Zip64_EOCD_Length": {
+        "pattern": "ZIP64 EOCD 记录长度不符合预期"
+      },
+      "Archive_IO_Unexpected_Certificate_Recipients": {
+        "pattern": "仅使用密码的条目中出现了证书接收方"
+      },
+      "Archive_IO_Tar_Trailing_Data": {
+        "pattern": "最后一个 TAR 成员后存在多余数据"
+      },
+      "Archive_IO_Extended_Time_Trailing": {
+        "pattern": "扩展时间戳中存在多余数据"
+      },
+      "Archive_IO_Unix_Mode_Mismatch": {
+        "pattern": "Unix 模式与条目类型不一致"
+      },
+      "Archive_IO_Extended_Time_Flags": {
+        "pattern": "扩展时间戳包含未知标志"
+      },
+      "Archive_IO_Zip_Unread_Payload": {
+        "pattern": "ZIP 条目中仍有未读取的数据"
+      },
+      "Archive_IO_Tar_Hard_Link_Unresolved": {
+        "pattern": "无法解析 TAR 硬链接源：{0}"
+      },
+      "Archive_IO_LZMA_Alone_Size": {
+        "pattern": "不支持此 LZMA-Alone 大小"
+      },
+      "Archive_IO_PAX_Layout_Unsupported": {
+        "pattern": "不支持此 PAX 布局或字符集"
+      },
+      "Archive_IO_Tar_Framing_Unsupported": {
+        "pattern": "不支持此 TAR 压缩封装格式：{0}"
+      },
+      "Archive_IO_Tar_Header_Unsupported": {
+        "pattern": "不支持此 TAR 头：{0}"
+      },
+      "Archive_IO_Tar_Link_Metadata": {
+        "pattern": "不支持此 TAR 链接元数据：{0}"
+      },
+      "Archive_IO_Tar_Magic_Version": {
+        "pattern": "不支持此 TAR 魔数或版本"
+      },
+      "Archive_IO_Tar_Member_Compression": {
+        "pattern": "不支持此 TAR 成员压缩格式：{0}"
+      },
+      "Archive_IO_Tar_Member_Type": {
+        "pattern": "不支持此 TAR 成员类型：{0}"
+      },
+      "Archive_IO_XZ_Block_Filters": {
+        "pattern": "不支持此 XZ 数据块标志或过滤器链"
+      },
+      "Archive_IO_XZ_Stream_Flags": {
+        "pattern": "不支持此 XZ 流标志"
+      },
+      "Archive_IO_XZ_Check_Code": {
+        "pattern": "不支持此 XZ 校验码：{0}"
+      },
+      "Archive_IO_Zip_LZMA_Properties_Size": {
+        "pattern": "不支持此 ZIP LZMA 属性大小：{0}"
+      },
+      "Archive_IO_Zip_Compression": {
+        "pattern": "不支持此 ZIP 压缩算法：{0}"
+      },
+      "Archive_IO_Zip_Descriptor_Encryption": {
+        "pattern": "不支持此 ZIP 描述符加密方式"
+      },
+      "Archive_IO_Zip_Metadata_Type": {
+        "pattern": "不支持此 ZIP 条目元数据类型：{0}"
+      },
+      "Archive_IO_Descriptor_Compression": {
+        "pattern": "数据描述符不支持此压缩方式"
+      },
+      "Archive_IO_Recipient_Hash": {
+        "pattern": "不支持此接收方哈希算法或接收方数量无效"
+      },
+      "Archive_IO_Source_Entry_Type": {
+        "pattern": "不支持此源条目类型：{0}"
+      },
+      "Archive_IO_Source_File_Type": {
+        "pattern": "不支持此源文件类型：{0}"
+      },
+      "Archive_IO_Zip_Stream_Descriptor_Compression": {
+        "pattern": "不支持此流式 ZIP 描述符压缩方式"
+      },
+      "Archive_IO_Ustar_Field_Limit": {
+        "pattern": "数值 {1} 超出偏移量 {0} 处的 ustar 字段容量"
+      },
+      "Archive_IO_Write_Options_Required": {
+        "pattern": "写入条目需要归档选项"
+      },
+      "Archive_IO_GNU_Continuation": {
+        "pattern": "条目偏移量 {0} 处的 GNU 续卷信息错误"
+      },
+      "Archive_IO_PAX_Continuation": {
+        "pattern": "条目 {0} 在偏移量 {1} 处的 PAX 续卷信息错误"
+      },
+      "Archive_IO_XZ_Block_Check": {
+        "pattern": "XZ 数据块校验失败"
+      },
+      "Archive_IO_XZ_Block_Size": {
+        "pattern": "XZ 数据块大小不匹配"
+      },
+      "Archive_IO_XZ_Compressed_Zero": {
+        "pattern": "XZ 压缩大小不能为零"
+      },
+      "Archive_IO_XZ_Footer": {
+        "pattern": "XZ 流尾与流头不匹配"
+      },
+      "Archive_IO_XZ_Index_CRC": {
+        "pattern": "XZ 索引 CRC32 校验失败"
+      },
+      "Archive_IO_XZ_Index_Blocks": {
+        "pattern": "XZ 索引与解码后的数据块不匹配"
+      },
+      "Archive_IO_XZ_Index_Count": {
+        "pattern": "XZ 索引记录数量不匹配"
+      },
+      "Archive_IO_XZ_Stream_Padding": {
+        "pattern": "XZ 流填充长度不是 4 的倍数"
+      },
+      "Archive_IO_XZ_VLI_Overflow": {
+        "pattern": "XZ 变长整数超过 63 位"
+      },
+      "Archive_IO_XZ_Dictionary_Limit": {
+        "pattern": "XZ 字典大小超过配置上限"
+      },
+      "Archive_IO_XZ_Input_Closed": {
+        "pattern": "XZ 输入流已关闭"
+      },
+      "Archive_IO_XZ_Output_Closed": {
+        "pattern": "XZ 输出流已关闭"
+      },
+      "Archive_IO_XZ_Output_Ended": {
+        "pattern": "XZ 输出流已关闭或写入已结束"
+      },
+      "Archive_IO_XZ_Output_Limit": {
+        "pattern": "XZ 输出超过声明的数据块大小"
+      },
+      "Archive_IO_XZ_Structure_CRC": {
+        "pattern": "XZ 结构 CRC32 校验失败"
+      },
+      "Archive_IO_Zip_Comment_Limit": {
+        "pattern": "ZIP 归档注释超过 65535 字节"
+      },
+      "Archive_IO_Zip_Central_Extra_Limit": {
+        "pattern": "ZIP 中央目录扩展字段超过 65535 字节"
+      },
+      "Archive_IO_Zip_Ratio_Limit": {
+        "pattern": "ZIP 压缩比超过限制"
+      },
+      "Archive_IO_Zip_Directory_Pending_Rename": {
+        "pattern": "ZIP 目录中存在待处理的重命名操作：{0}"
+      },
+      "Archive_IO_Zip_Pending_Rename": {
+        "pattern": "ZIP 条目与待处理的重命名操作冲突：{0}"
+      },
+      "Archive_IO_Zip_Entry_Count": {
+        "pattern": "ZIP 条目数量超过限制"
+      },
+      "Archive_IO_Zip_Entry_Declared_Size": {
+        "pattern": "ZIP 条目超过声明的大小：{0}"
+      },
+      "Archive_IO_Zip_Entry_Limit": {
+        "pattern": "ZIP 条目超过限制"
+      },
+      "Archive_IO_Zip_Pending_Edits": {
+        "pattern": "ZIP 条目存在待处理的修改：{0}"
+      },
+      "Archive_IO_Zip_Hard_Link_Referenced": {
+        "pattern": "ZIP 条目是归档内硬链接的目标：{0}"
+      },
+      "Archive_IO_Zip_Central_Metadata": {
+        "pattern": "ZIP 条目需要中央目录元数据"
+      },
+      "Archive_IO_Zip_Sizes_Unfinished": {
+        "pattern": "ZIP 条目的最终大小尚未确定"
+      },
+      "Archive_IO_Zip_Entry_Unfinished": {
+        "pattern": "ZIP 条目尚未写完：{0}"
+      },
+      "Archive_IO_Zip_Header_Budget": {
+        "pattern": "ZIP 头部超过容量限制"
+      },
+      "Archive_IO_Zip_Header_Split_Limit": {
+        "pattern": "ZIP 头部超过配置的分卷长度"
+      },
+      "Archive_IO_Zip_Local_Extra_Limit": {
+        "pattern": "ZIP 本地扩展字段超过 65535 字节"
+      },
+      "Archive_IO_Zip_Output_Limit": {
+        "pattern": "ZIP 输出超过限制"
+      },
+      "Archive_IO_Zip_Password_Required": {
+        "pattern": "需要 ZIP 密码"
+      },
+      "Archive_IO_Zip_Rename_Pending_Entry": {
+        "pattern": "ZIP 重命名目标与待处理条目冲突：{0}"
+      },
+      "Archive_IO_Zip_Rename_Pending_Writer": {
+        "pattern": "ZIP 重命名目标与活动写入器冲突：{0}"
+      },
+      "Archive_IO_Zip_Rename_Indexed_Entry": {
+        "pattern": "ZIP 重命名目标与已索引条目冲突：{0}"
+      },
+      "Archive_IO_Zip_Rename_Name_Limit": {
+        "pattern": "ZIP 重命名目标超过条目名称长度限制：{0}"
+      },
+      "Archive_IO_Zip_Rename_Removed_Directory": {
+        "pattern": "ZIP 重命名目标位于待删除的目录内：{0}"
+      },
+      "Archive_IO_Zip_Stream_Unavailable": {
+        "pattern": "ZIP 数据流已关闭或发生错误"
+      },
+      "Archive_IO_Zip64_EOCD_Array_Limit": {
+        "pattern": "ZIP64 EOCD 过大，无法存入字节数组"
+      },
+      "Archive_IO_Zip64_Entry_Required": {
+        "pattern": "此条目需要 ZIP64：{0}"
+      },
+      "Archive_IO_Zip64_Mode_Never": {
+        "pattern": "需要使用 ZIP64，但 Zip64Mode 设置为 NEVER"
+      },
+      "Archive_IO_Split_Rename_Conflict": {
+        "pattern": "当前目录已存在分卷文件 {0}，无法重命名"
+      },
+      "Archive_IO_Tar_Declared_Size": {
+        "pattern": "TAR 条目超过声明的大小：{0}"
+      },
+      "Archive_IO_Add_File": {
+        "pattern": "向归档添加源文件失败。"
+      },
+      "Archive_IO_Verify_Recipients": {
+        "pattern": "验证归档接收方失败。"
+      },
+      "Archive_IO_Wrap_Key": {
+        "pattern": "封装归档加密密钥失败。"
+      },
+      "Archive_IO_Unwrap_Key": {
+        "pattern": "解封归档加密密钥失败。"
+      },
+      "Archive_IO_Crypto_Close": {
+        "pattern": "关闭加密输出流失败。"
+      },
+      "Archive_IO_Strong_Init": {
+        "pattern": "初始化 Strong ZIP 解密器失败。"
+      },
+      "Archive_IO_Add_Directory": {
+        "pattern": "向归档添加目录失败。"
+      },
+      "Archive_IO_Extract": {
+        "pattern": "提取归档条目失败。"
+      },
+      "Archive_IO_Close": {
+        "pattern": "关闭归档失败。"
+      },
+      "Archive_IO_Read_Link": {
+        "pattern": "读取 ZIP 链接目标失败。"
+      },
+      "Archive_IO_Close_Writers": {
+        "pattern": "关闭待处理的 ZIP 条目写入器失败。"
+      },
+      "Archive_IO_Entry_Open": {
+        "pattern": "打开归档条目流失败。"
+      },
+      "Archive_IO_Entry_Bytes": {
+        "pattern": "读取归档条目数据失败。"
+      },
+      "Archive_IO_Entry_Length": {
+        "pattern": "获取归档条目长度失败。"
+      },
+      "Archive_IO_Entry_Exists": {
+        "pattern": "检查归档条目是否存在时出错。"
+      },
+      "Archive_IO_Cipher_Entry_Close": {
+        "pattern": "关闭加密 ZIP 条目失败。"
+      },
+      "Archive_IO_Cipher_Entry_Write": {
+        "pattern": "加密和写入 ZIP 条目失败。"
+      },
+      "Archive_IO_Part_Read": {
+        "pattern": "读取 ZIP 分卷失败。"
+      },
+      "Archive_IO_Split_Header": {
+        "pattern": "识别 ZIP 分卷头失败。"
+      },
+      "Archive_IO_Commit": {
+        "pattern": "提交归档修改失败。"
+      },
+      "Archive_IO_Split_List": {
+        "pattern": "列举归档分卷失败。"
+      },
+      "Archive_IO_Publish": {
+        "pattern": "发布归档分卷失败。"
+      },
+      "Archive_IO_Read": {
+        "pattern": "读取归档数据流失败。"
+      },
+      "Archive_IO_Write": {
+        "pattern": "写入归档数据流失败。"
+      },
+      "Archive_IO_Finish": {
+        "pattern": "结束归档数据流写入失败。"
+      },
+      "Archive_IO_Flush": {
+        "pattern": "刷新归档数据流失败。"
+      },
+      "Archive_IO_Stream_Close": {
+        "pattern": "关闭归档数据流失败。"
+      },
+      "Archive_IO_Entry_Next": {
+        "pattern": "读取下一个归档条目失败。"
+      },
+      "Archive_IO_Entry_Write": {
+        "pattern": "写入归档条目失败。"
+      },
+      "Archive_IO_Tar_Framing": {
+        "pattern": "打开 TAR 压缩流失败。"
+      },
+      "Archive_IO_Open": {
+        "pattern": "打开归档失败。"
+      },
+      "Archive_IO_Tar_Begin": {
+        "pattern": "开始写入 TAR 条目失败。"
+      },
+      "Archive_IO_Tar_Index": {
+        "pattern": "建立 TAR 索引失败。"
+      },
+      "Archive_IO_Tar_Link": {
+        "pattern": "创建 TAR 链接失败。"
+      },
+      "Archive_IO_Tar_Temp": {
+        "pattern": "清理 TAR 临时目录失败。"
+      },
+      "Archive_IO_Crypto_Header": {
+        "pattern": "写入加密头失败。"
+      },
+      "Archive_IO_Zip_Split_Next": {
+        "pattern": "切换到下一个 ZIP 分卷失败。"
+      },
+      "Archive_IO_Entry_Finish": {
+        "pattern": "完成归档条目处理时出错。"
+      },
+      "Archive_IO_Merge": {
+        "pattern": "合并 ZIP 分卷失败。"
+      },
+      "Archive_IO_Zip_Decode": {
+        "pattern": "解码 ZIP 条目失败。"
+      },
+      "Archive_IO_Zip_Link": {
+        "pattern": "提取 ZIP 链接失败。"
+      },
+      "Archive_IO_Zip_Hard_Links": {
+        "pattern": "提取待处理的 ZIP 硬链接失败。"
+      },
+      "Archive_IO_Zip_Link_Publish": {
+        "pattern": "发布 ZIP 链接失败。"
+      },
+      "Archive_IO_Directory_Visit": {
+        "pattern": "遍历归档目录失败。"
+      },
+      "Archive_IO_Deflate_Stored_Length": {
+        "pattern": "DEFLATE 数据流无效：存储块长度无效"
+      },
+      "Archive_IO_Deflate_Block_Type": {
+        "pattern": "DEFLATE 数据流无效：使用了保留的块类型"
+      },
+      "Archive_IO_Deflate_Length_Code": {
+        "pattern": "DEFLATE 数据流无效：使用了保留的长度编码"
+      },
+      "Archive_IO_Deflate_Distance_Code": {
+        "pattern": "DEFLATE 数据流无效：使用了保留的距离编码"
+      },
+      "Archive_IO_Deflate_History": {
+        "pattern": "DEFLATE 数据流无效：匹配距离超过可用历史数据长度"
+      },
+      "Archive_IO_Deflate_Literal_Count": {
+        "pattern": "DEFLATE 数据流无效：字面量编码过多"
+      },
+      "Archive_IO_Deflate_Previous_Length": {
+        "pattern": "DEFLATE 数据流无效：缺少前一个编码长度"
+      },
+      "Archive_IO_Deflate_Repeat_Overflow": {
+        "pattern": "DEFLATE 数据流无效：编码长度重复次数溢出"
+      },
+      "Archive_IO_Deflate_End_Code": {
+        "pattern": "DEFLATE 数据流无效：缺少块结束编码"
+      },
+      "Archive_IO_Deflate_Code_Length": {
+        "pattern": "DEFLATE 数据流无效：编码长度无效"
+      },
+      "Archive_IO_Deflate_Empty_Tree": {
+        "pattern": "DEFLATE 数据流无效：哈夫曼树为空"
+      },
+      "Archive_IO_Deflate_Oversubscribed_Tree": {
+        "pattern": "DEFLATE 数据流无效：哈夫曼树编码超出容量"
+      },
+      "Archive_IO_Deflate_Incomplete_Tree": {
+        "pattern": "DEFLATE 数据流无效：哈夫曼树不完整"
+      },
+      "Archive_IO_Deflate_Distance_Tree": {
+        "pattern": "DEFLATE 数据流无效：缺少距离编码树"
+      },
+      "Archive_IO_Deflate_Huffman_Code": {
+        "pattern": "DEFLATE 数据流无效：哈夫曼编码无效"
       }
     }
   }

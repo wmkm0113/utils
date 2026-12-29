@@ -1,13 +1,11 @@
 {
   "groupId": "org.nervousync",
-  "bundle": "utils",
+  "bundle": "utils-security",
   "alias": {
     "en": "en-US",
     "zh": "zh-CN"
   },
-  "errors": {
-    "0x00000015000D": "Unknown_Algorithm_Digits_Error"
-  },
+  "errors": {},
   "messages": {
     "en-US": {
       "PKCS12_Generate_Error": {
@@ -49,14 +47,17 @@
       "Decrypt_Data_Error": {
         "pattern": "An error occurs when decrypting data"
       },
-      "Secure_Name_Empty_Error": {
-        "pattern": "Secure name is empty"
-      },
       "Key_Bytes_Empty_Error": {
         "pattern": "Secure key data is empty"
       },
       "Init_Crypto_Error": {
         "pattern": "An error occurs when initializing encryptor"
+      },
+      "Random_Key_Generate_OTP_Error": {
+        "pattern": "An error occurs when generate OTP key"
+      },
+      "Process_Signature_Data_OTP_Error": {
+        "pattern": "Generate OTP code error"
       }
     },
     "zh-CN": {
@@ -99,14 +100,17 @@
       "Decrypt_Data_Error": {
         "pattern": "解密数据时出错"
       },
-      "Secure_Name_Empty_Error": {
-        "pattern": "安全名称为空"
-      },
       "Key_Bytes_Empty_Error": {
         "pattern": "安全密钥数据为空"
       },
       "Init_Crypto_Error": {
         "pattern": "初始化加密器出错"
+      },
+      "Random_Key_Generate_OTP_Error": {
+        "pattern": "生成 OTP 密钥时出错"
+      },
+      "Process_Signature_Data_OTP_Error": {
+        "pattern": "生成 OTP 一次性密码出错"
       }
     }
   }

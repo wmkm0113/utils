@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+    <entry key="Execute_Begin_Test">Starting execute class {0} method: {1}</entry>
+    <entry key="Execute_End_Test">Execute class {0} method: {1} finished</entry>
+    <entry key="Nano_Random">Generated NanoID: {0}</entry>
+    <entry key="Nano_Reconfigure_Random">Generated reconfigured NanoID: {0}</entry>
+    <entry key="Snowflake_Random">Generate snowflake ID: {0}</entry>
+    <entry key="Snowflake_Reconfigure_Random">Generate reconfigured snowflake ID：{0}</entry>
+    <entry key="UUID_Random">UUID version {0}, generated ID: {1}</entry>
+    <entry key="ULID_Random">Generate Universally Unique Lexicographically Sortable Identifier: {0}</entry>
+    <entry key="ULID_Reconfigure_Random">Generate reconfigured Universally Unique Lexicographically Sortable Identifier：{0}</entry>
+    <entry key="CUID_Random">Secure, collision-resistant ids optimized for horizontal scaling and performance. Next generation UUIDs. Generated value: {1}, version: {0}</entry>
+    <entry key="SparkID_Random">Generate Spark ID: {0}</entry>
+    <entry key="SparkID_Epoch_Random">Generate Spark ID: {0} using epoch timestamp: {1}</entry>
+    <entry key="SparkID_Worker_Random">Generate Spark ID: {0} with worker id: {1}</entry>
+</properties>

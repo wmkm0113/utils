@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.nervousync</groupId>
         <artifactId>utils-parent</artifactId>
-        <version>1.4.0</version>
+        <version>1.5.0</version>
     </parent>
     <artifactId>utils-net</artifactId>
     <packaging>jar</packaging>
@@ -14,7 +14,7 @@
         <jakarta.servlet.version>6.0.0</jakarta.servlet.version>
         <jakarta.webservice.version>3.1.0</jakarta.webservice.version>
         <jakarta.xml.webservice.version>4.0.3</jakarta.xml.webservice.version>
-        <snmp4j.version>3.13.1</snmp4j.version>
+        <snmp4j.version>3.13.2</snmp4j.version>
         <jcifs.version>2.1.40</jcifs.version>
     </properties>
     <dependencies>
@@ -25,12 +25,6 @@
         <dependency>
             <groupId>org.nervousync</groupId>
             <artifactId>utils-beans</artifactId>
-        </dependency>
-        <!-- Test -->
-        <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter</artifactId>
-            <scope>test</scope>
         </dependency>
         <!-- Jakarta Servlet -->
         <dependency>
@@ -99,6 +93,12 @@
                     <artifactId>bcprov-jdk18on</artifactId>
                 </exclusion>
             </exclusions>
+        </dependency>
+        <!-- Test -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 </project>

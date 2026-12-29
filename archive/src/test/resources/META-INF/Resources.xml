@@ -6,4 +6,6 @@
     <entry key="Zip_Entry_Size">Entry size: {0}</entry>
     <entry key="Zip_Read_Comment">Read comment: {0}</entry>
     <entry key="Zip_Read_Path">Read file path: {0}</entry>
+    <entry key="Execute_Begin_Test">Starting execute class {0} method: {1}</entry>
+    <entry key="Execute_End_Test">Execute class {0} method: {1} finished</entry>
 </properties>

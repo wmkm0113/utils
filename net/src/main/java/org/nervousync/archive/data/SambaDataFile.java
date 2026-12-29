@@ -401,7 +401,7 @@ public final class SambaDataFile extends SmbRandomAccessFile implements DataFile
 			if (failure != null) {
 				failure.addSuppressed(e);
 			} else {
-				LOGGER.warn("Archive published but SMB staging cleanup failed", e);
+				LOGGER.warn("Archive_SMB_Staging_Cleanup_Error", e);
 			}
 		}
 	}

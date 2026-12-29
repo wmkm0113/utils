@@ -17,6 +17,7 @@
 
 package org.nervousync.archive.io.bzip2;
 
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.security.crc.CRCAdaptor;
 import org.nervousync.tree.huffman.HuffmanTree;
 import org.nervousync.utils.security.DigestUtils;
@@ -198,8 +199,8 @@ public final class BZip2OutputStream extends OutputStream {
 		try {
 			this.accept(value & 0xFF);
 		} catch (IOException e) {
-			this.failure = e;
-			throw e;
+			this.failure = ArchiveException.propagate(0x0000001A03A7L, e);
+			throw this.failure;
 		}
 	}
 
@@ -234,8 +235,8 @@ public final class BZip2OutputStream extends OutputStream {
 				this.accept(bytes[index] & 0xFF);
 			}
 		} catch (IOException e) {
-			this.failure = e;
-			throw e;
+			this.failure = ArchiveException.propagate(0x0000001A03A7L, e);
+			throw this.failure;
 		}
 	}
 
@@ -604,8 +605,8 @@ public final class BZip2OutputStream extends OutputStream {
 			this.finished = true;
 			this.block = null;
 		} catch (IOException e) {
-			this.failure = e;
-			throw e;
+			this.failure = ArchiveException.propagate(0x0000001A03A8L, e);
+			throw this.failure;
 		}
 	}
 
@@ -630,8 +631,8 @@ public final class BZip2OutputStream extends OutputStream {
 			this.drainEncoded();
 			this.output.flush();
 		} catch (IOException e) {
-			this.failure = e;
-			throw e;
+			this.failure = ArchiveException.propagate(0x0000001A03A9L, e);
+			throw this.failure;
 		}
 	}
 
@@ -675,7 +676,7 @@ public final class BZip2OutputStream extends OutputStream {
 			}
 		}
 		if (error != null) {
-			throw error;
+			throw ArchiveException.propagate(0x0000001A03AAL, error);
 		}
 	}
 
@@ -694,10 +695,10 @@ public final class BZip2OutputStream extends OutputStream {
 	 */
 	private void ensureOpen() throws IOException {
 		if (this.closed) {
-			throw new IOException("BZip2 output stream is closed");
+			throw new ArchiveException(0x0000001A020EL);
 		}
 		if (this.failure != null) {
-			throw new IOException("BZip2 output stream has failed", this.failure);
+			throw new ArchiveException(0x0000001A020DL, this.failure);
 		}
 	}
 
@@ -714,7 +715,7 @@ public final class BZip2OutputStream extends OutputStream {
 	private void ensureWritable() throws IOException {
 		this.ensureOpen();
 		if (this.finished) {
-			throw new IOException("BZip2 output stream is finished");
+			throw new ArchiveException(0x0000001A020FL);
 		}
 	}
 }

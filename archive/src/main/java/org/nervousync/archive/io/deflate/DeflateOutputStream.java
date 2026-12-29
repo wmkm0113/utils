@@ -17,6 +17,7 @@
 
 package org.nervousync.archive.io.deflate;
 
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.tree.huffman.HuffmanTree;
 
 import java.io.BufferedOutputStream;
@@ -224,7 +225,7 @@ public final class DeflateOutputStream extends OutputStream {
 	public void write(final byte[] bytes, int offset, int length) throws IOException {
 		Objects.checkFromIndexSize(offset, length, bytes.length);
 		if (this.finished || this.closed) {
-			throw new IOException("Stream finished or closed");
+			throw new ArchiveException(0x0000001A02F0L);
 		}
 		if (this.standard != null) {
 			this.standard.write(bytes, offset, length);
@@ -402,7 +403,7 @@ public final class DeflateOutputStream extends OutputStream {
 	 */
 	public void finish() throws IOException {
 		if (this.closed) {
-			throw new IOException("Stream closed");
+			throw new ArchiveException(0x0000001A02EFL);
 		}
 		if (this.finished) {
 			return;
@@ -475,7 +476,7 @@ public final class DeflateOutputStream extends OutputStream {
 	@Override
 	public void flush() throws IOException {
 		if (this.closed) {
-			throw new IOException("Stream closed");
+			throw new ArchiveException(0x0000001A02EFL);
 		}
 		if (this.standard != null) {
 			this.standard.flush();
@@ -518,7 +519,7 @@ public final class DeflateOutputStream extends OutputStream {
 			}
 		}
 		if (failure != null) {
-			throw failure;
+			throw ArchiveException.propagate(0x0000001A03AAL, failure);
 		}
 	}
 }

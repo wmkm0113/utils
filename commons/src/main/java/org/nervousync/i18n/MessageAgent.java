@@ -17,7 +17,6 @@
 
 package org.nervousync.i18n;
 
-import org.nervousync.commons.Globals;
 import org.nervousync.utils.i18n.LocaleUtils;
 
 import java.util.Locale;
@@ -31,6 +30,11 @@ import java.util.Locale;
  */
 public abstract class MessageAgent {
 
+	/** Fallback for error codes with no usable translation. */
+	protected static String unknownError(final long errorCode) {
+		return String.format(Locale.ROOT, "Unknown error (0x%012X)", errorCode);
+	}
+
 	/**
 	 * <h3 class="en-US">Retrieve internationalization information content and formatted by given collections</h3>
 	 * <h3 class="zh-CN">读取国际化资源信息详情并使用给定的参数集合格式化资源信息</h3>
@@ -39,11 +43,11 @@ public abstract class MessageAgent {
 	 *                    <span class="zh-CN">错误代码</span>
 	 * @param collections <span class="en-US">given parameters of information formatter</span>
 	 *                    <span class="zh-CN">用于资源信息格式化的参数</span>
-	 * @return <span class="en-US">Formatted resource information or joined string by character '/' if not found</span>
-	 * <span class="zh-CN">格式化的资源信息，如果未找到则返回使用 '/' 拼接的字符串</span>
+	 * @return <span class="en-US">Formatted error message or a fallback containing the error code</span>
+	 * <span class="zh-CN">格式化的错误信息，无法解析时返回包含错误码的提示</span>
 	 */
 	public String errorMessage(final long errorCode, final Object... collections) {
-		return this.errorMessage(errorCode, Globals.DEFAULT_VALUE_STRING, collections);
+		return this.errorMessage(errorCode, LocaleUtils.defaultLanguage(), collections);
 	}
 
 	/**
@@ -56,8 +60,8 @@ public abstract class MessageAgent {
 	 *                     <span class="zh-CN">语言代码</span>
 	 * @param collections  <span class="en-US">given parameters of information formatter</span>
 	 *                     <span class="zh-CN">用于资源信息格式化的参数</span>
-	 * @return <span class="en-US">Formatted resource information or joined string by character '/' if not found</span>
-	 * <span class="zh-CN">格式化的资源信息，如果未找到则返回使用 '/' 拼接的字符串</span>
+	 * @return <span class="en-US">Formatted error message or a fallback containing the error code</span>
+	 * <span class="zh-CN">格式化的错误信息，无法解析时返回包含错误码的提示</span>
 	 */
 	public abstract String errorMessage(final long errorCode, final String languageCode, final Object... collections);
 

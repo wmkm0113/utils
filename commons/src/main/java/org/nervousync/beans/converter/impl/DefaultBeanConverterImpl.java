@@ -211,9 +211,4 @@ public final class DefaultBeanConverterImpl implements BeanConverter {
 		}
 		return new HashMap<>();
 	}
-
-	@Override
-	public String mdToHtml(final String markdown) {
-		return Globals.DEFAULT_VALUE_STRING;
-	}
 }

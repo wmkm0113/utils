@@ -20,6 +20,7 @@ package org.nervousync.commons.i18n;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import org.nervousync.beans.i18n.BundleResource;
+import org.nervousync.commons.Globals;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -33,7 +34,7 @@ public final class InternationalizationGlobals {
 	 * <span class="en-US">Storage path for multilingual resource files</span>
 	 * <span class="zh-CN">多语言资源文件存储路径</span>
 	 */
-	public static final String BUNDLE_RESOURCE_PATH = "META-INF/i18n/Resources.json";
+	public static final String BUNDLE_RESOURCE_PATH = Globals.META_INF_PATH + "i18n/Resources.json";
 
 	public static BundleResource readResource(final InputStream inputStream) throws IOException {
 		return OBJECT_MAPPER.readValue(inputStream, BundleResource.class);

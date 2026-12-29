@@ -25,6 +25,7 @@ import java.io.*;
 import java.net.URL;
 import java.nio.charset.Charset;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * <h2 class="en-US">Data convert utilities</h2>
@@ -270,6 +271,24 @@ public final class ConvertUtils {
 	 * <span class="zh-CN">转换后的实例对象</span>
 	 */
 	public static Object toObject(@Nonnull final InputStream inputStream, final String filter, boolean decode) {
+		return toObject(inputStream, filter, decode, MAX_BASE64_BYTES);
+	}
+
+	/**
+	 * <h3 class="en-US">Convert given data byte array instance to object instance</h3>
+	 * <h3 class="zh-CN">转换二进制数组为实例对象</h3>
+	 *
+	 * @param inputStream <span class="en-US">Input stream instance object</span>
+	 *                    <span class="zh-CN">输入流实例对象</span>
+	 * @param filter      <span class="en-US">Allowlist filter rules</span>
+	 *                    <span class="zh-CN">白名单过滤规则</span>
+	 * @param decode      <span class="en-US">Using base64 decode input data</span>
+	 *                    <span class="zh-CN">Base64解码输入数据</span>
+	 * @return <span class="en-US">Converted object instance</span>
+	 * <span class="zh-CN">转换后的实例对象</span>
+	 */
+	public static Object toObject(@Nonnull final InputStream inputStream, final String filter, boolean decode,
+	                              final long maxBytes) {
 		if (StringUtils.isEmpty(filter)) {
 			return null;
 		}
@@ -279,7 +298,7 @@ public final class ConvertUtils {
 			filterRules += ";!*";
 		}
 		if (decode) {
-			try (InputStream limitInputStream = new LimitedInputStream(inputStream, MAX_BASE64_BYTES);
+			try (InputStream limitInputStream = new LimitedInputStream(inputStream, maxBytes);
 			     InputStream decoded = Base64.getMimeDecoder().wrap(limitInputStream);
 			     ObjectInputStream objectInputStream = new ObjectInputStream(decoded)) {
 				objectInputStream.setObjectInputFilter(ObjectInputFilter.Config.createFilter(MANDATORY_LIMITS + ";" + filterRules));
@@ -292,7 +311,7 @@ public final class ConvertUtils {
 				return null;
 			}
 		} else {
-			try (InputStream limitInputStream = new LimitedInputStream(inputStream, MAX_BASE64_BYTES);
+			try (InputStream limitInputStream = new LimitedInputStream(inputStream, maxBytes);
 			     ObjectInputStream objectInputStream = new ObjectInputStream(limitInputStream)) {
 				objectInputStream.setObjectInputFilter(ObjectInputFilter.Config.createFilter(MANDATORY_LIMITS + ";" + filterRules));
 				return objectInputStream.readObject();
@@ -315,6 +334,7 @@ public final class ConvertUtils {
 	 * @return <span class="en-US">Data hash map</span>
 	 * <span class="zh-CN">数据哈希表</span>
 	 */
+	@Nonnull
 	public static Map<String, String> toMap(final String propertiesFilePath) {
 		return toMap(propertiesFilePath, null);
 	}
@@ -330,6 +350,7 @@ public final class ConvertUtils {
 	 * @return <span class="en-US">Merged data hash map</span>
 	 * <span class="zh-CN">合并后的数据哈希表</span>
 	 */
+	@Nonnull
 	public static Map<String, String> toMap(final String propertiesFilePath, final Map<String, String> messageMap) {
 		return toMap(PropertiesUtils.loadProperties(propertiesFilePath), messageMap);
 	}
@@ -343,6 +364,7 @@ public final class ConvertUtils {
 	 * @return <span class="en-US">Data hash map</span>
 	 * <span class="zh-CN">数据哈希表</span>
 	 */
+	@Nonnull
 	public static Map<String, String> toMap(final URL url) {
 		return toMap(url, null);
 	}
@@ -358,6 +380,7 @@ public final class ConvertUtils {
 	 * @return <span class="en-US">Merged data hash map</span>
 	 * <span class="zh-CN">合并后的数据哈希表</span>
 	 */
+	@Nonnull
 	public static Map<String, String> toMap(final URL url, Map<String, String> messageMap) {
 		return toMap(PropertiesUtils.loadProperties(url), messageMap);
 	}
@@ -371,6 +394,7 @@ public final class ConvertUtils {
 	 * @return <span class="en-US">Merged data hash map</span>
 	 * <span class="zh-CN">合并后的数据哈希表</span>
 	 */
+	@Nonnull
 	public static Map<String, String> toMap(final Properties properties) {
 		return toMap(properties, null);
 	}
@@ -386,8 +410,11 @@ public final class ConvertUtils {
 	 * @return <span class="en-US">Merged data hash map</span>
 	 * <span class="zh-CN">合并后的数据哈希表</span>
 	 */
+	@Nonnull
 	public static Map<String, String> toMap(final Properties properties, final Map<String, String> messageMap) {
-		final Map<String, String> dataMap = (messageMap == null) ? new HashMap<>() : messageMap;
+		final Map<String, String> dataMap = (messageMap == null)
+				? new HashMap<>()
+				: messageMap.entrySet().stream().collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue));
 		if (properties != null) {
 			properties.forEach((key, value) -> dataMap.put((String) key, (String) value));
 		}

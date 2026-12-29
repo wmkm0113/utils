@@ -269,7 +269,7 @@ public final class ArchiveFile implements AutoCloseable {
 			writer.write(filePath);
 			writer.finish();
 		} catch (Exception e) {
-			throw (e instanceof IOException) ? (IOException) e : new IOException(e);
+			throw ArchiveException.wrap(0x0000001A0390L, e);
 		}
 		return this;
 	}
@@ -423,7 +423,7 @@ public final class ArchiveFile implements AutoCloseable {
 						e.addSuppressed(rollbackFailure);
 					}
 				}
-				throw e;
+				throw ArchiveException.propagate(0x0000001A0398L, e);
 			}
 		}
 	}
@@ -441,7 +441,7 @@ public final class ArchiveFile implements AutoCloseable {
 		this.ensureWritable();
 		Objects.requireNonNull(listener, "listener");
 		if (this.adaptor.openMode() == OpenMode.READ) {
-			throw new IOException("Expected a writable archive session");
+			throw new ArchiveException(0x0000001A0244L);
 		}
 		this.committing = true;
 		try {
@@ -453,7 +453,7 @@ public final class ArchiveFile implements AutoCloseable {
 			} catch (Exception cleanup) {
 				failure.addSuppressed(cleanup);
 			}
-			throw failure;
+			throw ArchiveException.propagate(0x0000001A03A3L, failure);
 		} finally {
 			this.committing = false;
 		}
@@ -557,7 +557,7 @@ public final class ArchiveFile implements AutoCloseable {
 	 */
 	private void ensureOutsideCommit() throws IOException {
 		if (this.committing) {
-			throw new IOException("Archive commit already in progress");
+			throw new ArchiveException(0x0000001A0207L);
 		}
 	}
 

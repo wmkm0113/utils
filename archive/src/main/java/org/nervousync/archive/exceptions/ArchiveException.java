@@ -17,6 +17,7 @@
 
 package org.nervousync.archive.exceptions;
 
+import jakarta.annotation.Nonnull;
 import org.nervousync.commons.Globals;
 import org.nervousync.utils.commons.ObjectUtils;
 import org.nervousync.utils.i18n.MultilingualUtils;
@@ -121,5 +122,54 @@ public class ArchiveException extends IOException {
 	@Override
 	public final int hashCode() {
 		return this.getMessage().hashCode();
+	}
+
+	/**
+	 * <span class="en-US">Attach an operation code to an I/O failure without replacing an existing archive code.</span>
+	 * <span class="zh-CN">为输入输出故障附加操作错误码，保留已有归档异常及其错误码。</span>
+	 *
+	 * @param errorCode <span class="en-US">Error identified code</span>
+	 *                  <span class="zh-CN">错误识别代码</span>
+	 * @param cause     <span class="en-US">The root cause</span>
+	 *                  <span class="zh-CN">异常信息对象实例</span>
+	 * @return <span class="en-US">Archive Exception instance object</span>
+	 * <span class="zh-CN">归档异常实例对象</span>
+	 */
+	@Nonnull
+	public static ArchiveException wrap(final long errorCode, final Throwable cause) {
+		if (cause instanceof ArchiveException) {
+			return (ArchiveException) cause;
+		}
+		ArchiveException exception = new ArchiveException(errorCode, cause);
+		for (Throwable suppressed : cause.getSuppressed()) {
+			exception.addSuppressed(suppressed);
+		}
+		return exception;
+	}
+
+	/**
+	 * <span class="en-US">Translate a checked failure after cleanup and rethrow unchecked failures unchanged.</span>
+	 * <span class="zh-CN">清理后转换受检异常，保留原有运行时异常和错误。</span>
+	 *
+	 * @param errorCode <span class="en-US">Error identified code</span>
+	 *                  <span class="zh-CN">错误识别代码</span>
+	 * @param cause     <span class="en-US">The root cause</span>
+	 *                  <span class="zh-CN">异常信息对象实例</span>
+	 * @return <span class="en-US">Archive Exception instance object</span>
+	 * <span class="zh-CN">归档异常实例对象</span>
+	 */
+	@Nonnull
+	public static IOException propagate(final long errorCode, final Throwable cause) {
+		if (cause instanceof RuntimeException) {
+			throw (RuntimeException) cause;
+		}
+		if (cause instanceof Error) {
+			throw (Error) cause;
+		}
+		// EOF, cancellation and codec-specific signals are part of the stream contract.
+		if (cause instanceof IOException && cause.getClass() != IOException.class) {
+			return (IOException) cause;
+		}
+		return wrap(errorCode, cause);
 	}
 }

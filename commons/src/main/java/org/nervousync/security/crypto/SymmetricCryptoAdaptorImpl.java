@@ -174,7 +174,7 @@ public abstract class SymmetricCryptoAdaptorImpl extends CryptoAdaptorImpl {
 					: new RC2ParameterSpec(this.parameters.getEffectiveKeyBits());
 		} else if (ivLength > 0) {
 			if (this.parameters == null || this.parameters.getInitializationVector().length != ivLength) {
-				throw new CryptoException(0x00000015000BL);
+				throw new CryptoException(0x000000150015L);
 			}
 			parameterSpec = new IvParameterSpec(this.parameters.getInitializationVector());
 		}
@@ -190,7 +190,7 @@ public abstract class SymmetricCryptoAdaptorImpl extends CryptoAdaptorImpl {
 					cipherInstance.init(Cipher.DECRYPT_MODE, this.cipherKey.generateKey(this.cryptoMode), parameterSpec);
 					break;
 				default:
-					throw new CryptoException(0x000000150009L);
+					throw new CryptoException(0x000000150003L);
 			}
 			this.cipher = cipherInstance;
 		} catch (Exception e) {

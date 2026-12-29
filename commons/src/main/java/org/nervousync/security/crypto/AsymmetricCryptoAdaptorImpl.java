@@ -282,11 +282,14 @@ public abstract class AsymmetricCryptoAdaptorImpl extends CryptoAdaptorImpl {
 					this.signature.initVerify((PublicKey) key);
 					break;
 				default:
-					throw new CryptoException(0x000000150009L);
+					throw new CryptoException(0x000000150003L);
 			}
 		} catch (Exception e) {
 			if (e instanceof CryptoException) {
 				throw (CryptoException) e;
+			}
+			if (this.cryptoMode == CryptoMode.SIGNATURE || this.cryptoMode == CryptoMode.VERIFY) {
+				throw new CryptoException(0x00000015000AL, e);
 			}
 			throw new CryptoException(0x00000015000BL, e);
 		}

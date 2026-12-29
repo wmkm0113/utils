@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+    <entry key="nano.id.generator.name">Nano ID</entry>
+    <entry key="snowflake.id.generator.name">Snowflake ID</entry>
+    <entry key="version1.cuid.id.generator.name">Secure, collision-resistant ids optimized for horizontal scaling and performance. Next generation UUIDs. Version 1</entry>
+    <entry key="version2.cuid.id.generator.name">Secure, collision-resistant ids optimized for horizontal scaling and performance. Next generation UUIDs. Version 2</entry>
+    <entry key="ulid.id.generator.name">Universally Unique Lexicographically Sortable Identifier</entry>
+    <entry key="version1.uuid.id.generator.name">Universally Unique Identifier Version 1</entry>
+    <entry key="version2.uuid.id.generator.name">Universally Unique Identifier Version 2</entry>
+    <entry key="version3.uuid.id.generator.name">Universally Unique Identifier Version 3</entry>
+    <entry key="version4.uuid.id.generator.name">Universally Unique Identifier Version 4</entry>
+    <entry key="version5.uuid.id.generator.name">Universally Unique Identifier Version 5</entry>
+    <entry key="version6.uuid.id.generator.name">Universally Unique Identifier Version 6</entry>
+    <entry key="version7.uuid.id.generator.name">Universally Unique Identifier Version 7</entry>
+    <entry key="spark.id.generator.name">Fast, sortable, compact unique IDs</entry>
+</properties>

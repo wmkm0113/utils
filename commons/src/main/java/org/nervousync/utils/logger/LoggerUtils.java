@@ -588,14 +588,15 @@ public final class LoggerUtils {
 		 */
 		private String errorMessage(@Nonnull final Throwable throwable) {
 			Objects.requireNonNull(throwable, "throwable");
+			MessageAgent common = MultilingualUtils.newAgent(LoggerUtils.class);
 			StringBuilder stringBuilder = new StringBuilder();
 			if (throwable instanceof AbstractException) {
-				Optional.ofNullable(this.multiAgent.findMessage("Code_Error",
-								"0x" + Long.toHexString(((AbstractException) throwable).getErrorCode())))
+				Optional.ofNullable(common.findMessage("Code_Error",
+								new Object[]{"0x" + Long.toHexString(((AbstractException) throwable).getErrorCode())}))
 						.filter(StringUtils::notBlank)
 						.ifPresent(errorMsg -> stringBuilder.append(errorMsg).append(FileUtils.CRLF));
 			}
-			stringBuilder.append(this.multiAgent.findMessage("Stack_Message_Error"));
+			stringBuilder.append(common.findMessage("Stack_Message_Error"));
 			return stringBuilder.toString();
 		}
 	}

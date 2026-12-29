@@ -170,7 +170,7 @@ public final class MailClient implements Closeable {
 		if (StringUtils.notBlank(mailConfig.getStorePath())) {
 			this.keyStore = CertificateUtils.loadKeyStore(mailConfig.getStorePath(), mailConfig.getStorePassword());
 			if (this.keyStore == null) {
-				throw new MailException(0x0000000E0003L);
+				throw new MailException(0x0000000E000BL);
 			}
 			try {
 				if (this.keyStore.containsAlias(mailConfig.getAliasName())) {
@@ -179,20 +179,20 @@ public final class MailClient implements Closeable {
 							(PrivateKey) this.keyStore.getKey(mailConfig.getAliasName(),
 									mailConfig.getKeyPassword().toCharArray());
 				} else {
-					throw new MailException(0x0000000E0003L);
+					throw new MailException(0x0000000E000CL);
 				}
 			} catch (Exception e) {
 				if (e instanceof MailException) {
 					throw (MailException) e;
 				}
-				throw new MailException(0x0000000E0003L, e);
+				throw new MailException(0x0000000E000CL, e);
 			}
 		} else {
 			try {
 				this.keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
 				this.keyStore.load(null, null);
 			} catch (Exception e) {
-				throw new MailException(0x0000000E0003L, e);
+				throw new MailException(0x0000000E000BL, e);
 			}
 
 			this.x509Certificate = null;

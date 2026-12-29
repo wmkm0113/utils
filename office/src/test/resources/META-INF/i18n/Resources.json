@@ -1,6 +1,6 @@
 {
   "groupId": "org.nervousync",
-  "bundle": "utils",
+  "bundle": "utils-office",
   "alias": {
     "en": "en-US",
     "zh": "zh-CN"
@@ -12,6 +12,12 @@
       },
       "Office_Excel_Rows_Count": {
         "pattern": "Data sheet: {0}, rows count: {1}"
+      },
+      "Execute_Begin_Test": {
+        "pattern": "Starting execute class {0} method: {1}"
+      },
+      "Execute_End_Test": {
+        "pattern": "Execute class {0} method: {1} finished"
       }
     },
     "zh-CN": {
@@ -20,6 +26,12 @@
       },
       "Office_Excel_Rows_Count": {
         "pattern": "数据表：{0}，记录数：{1}"
+      },
+      "Execute_Begin_Test": {
+        "pattern": "开始执行测试类 {0} 的 {1} 方法"
+      },
+      "Execute_End_Test": {
+        "pattern": "执行测试类 {0} 的 {1} 方法结束"
       }
     }
   }
