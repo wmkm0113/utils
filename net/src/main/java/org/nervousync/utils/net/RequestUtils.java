@@ -579,7 +579,7 @@ public final class RequestUtils {
 					value = URLDecoder.decode(value, StandardCharsets.UTF_8);
 				}
 				if (parameterMap.containsKey(key)) {
-					LOGGER.warn("Duplicate_Parameter_Debug");
+					LOGGER.warn("Duplicate_Parameter_Debug", key);
 				}
 				parameterMap.put(key, value);
 			}
