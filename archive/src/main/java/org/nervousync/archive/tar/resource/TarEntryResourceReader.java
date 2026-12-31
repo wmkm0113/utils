@@ -18,6 +18,7 @@
 package org.nervousync.archive.tar.resource;
 
 import jakarta.annotation.Nonnull;
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.archive.ArchiveEntry;
 import org.nervousync.archive.ArchiveFile;
 import org.nervousync.archive.DataFile;
@@ -146,10 +147,10 @@ public final class TarEntryResourceReader implements ResourceReader {
 	@Override
 	public InputStream openStream() throws IOException {
 		if (this.closed) {
-			throw new IOException("Current reader was closed! ");
+			throw new ArchiveException(0x0000001A0222L);
 		}
 		if (this.openedStream != null) {
-			throw new IOException("TAR entry stream is already open");
+			throw new ArchiveException(0x0000001A0304L);
 		}
 		try {
 			FileInputStream fileStream =
@@ -182,7 +183,7 @@ public final class TarEntryResourceReader implements ResourceReader {
 					e.addSuppressed(ex);
 				}
 			}
-			throw e;
+			throw ArchiveException.propagate(0x0000001A039BL, e);
 		}
 	}
 
@@ -222,26 +223,26 @@ public final class TarEntryResourceReader implements ResourceReader {
 		Objects.requireNonNull(destination, "destination");
 		Objects.requireNonNull(options, "options");
 		if (this.closed || this.openedStream != null) {
-			throw new IOException("TAR reader is closed or already opened");
+			throw new ArchiveException(0x0000001A0315L);
 		}
 		if (this.metadata == null || this.metadata.getEntryType() != EntryType.FILE) {
-			throw new IOException("Regular TAR entry metadata is required for extraction");
+			throw new ArchiveException(0x0000001A02E7L);
 		}
 		if (inputStream != null && inputStream.remaining() != this.metadata.getUncompressedSize()) {
-			throw new IOException("TAR entry stream and index size differ");
+			throw new ArchiveException(0x0000001A0301L);
 		}
 
 		Path target = destination.toAbsolutePath().normalize();
 		Path parent = target.getParent();
 		if (parent == null) {
-			throw new IOException("Destination must name a file");
+			throw new ArchiveException(0x0000001A0226L);
 		}
 		ArchiveFile.validateParentComponents(target.getRoot(), target);
 		if (options.isCreateDirectories()) {
 			Files.createDirectories(parent);
 		}
 		if (!Files.isDirectory(parent, LinkOption.NOFOLLOW_LINKS)) {
-			throw new IOException("Missing target directory");
+			throw new ArchiveException(0x0000001A02C5L);
 		}
 
 		if (skipTarget(target, options)) {
@@ -379,7 +380,7 @@ public final class TarEntryResourceReader implements ResourceReader {
 	 */
 	private boolean skipTarget(final Path target, final ExtractOptions options) throws IOException {
 		if (Files.exists(target, LinkOption.NOFOLLOW_LINKS) && !Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS)) {
-			throw new IOException("Destination is not a regular file: " + target);
+			throw new ArchiveException(0x0000001A0225L, target);
 		}
 		return ArchiveFile.existsTarget(target, options.getOverrideMode(), this.metadata.getLastModified());
 	}

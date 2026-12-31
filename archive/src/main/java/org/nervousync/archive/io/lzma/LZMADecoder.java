@@ -16,6 +16,7 @@
  */
 package org.nervousync.archive.io.lzma;
 
+import org.nervousync.archive.exceptions.ArchiveException;
 import java.io.IOException;
 
 /**
@@ -156,7 +157,7 @@ final class LZMADecoder {
 	 */
 	void configure(int properties) throws IOException {
 		if (properties < 0 || properties >= 225) {
-			throw new IOException("Invalid LZMA properties");
+			throw new ArchiveException(0x0000001A0265L);
 		}
 		this.lc = properties % 9;
 		int lp = (properties / 9) % 5;
@@ -211,7 +212,7 @@ final class LZMADecoder {
 	 */
 	private void append(int value) throws IOException {
 		if (this.produced == Long.MAX_VALUE) {
-			throw new IOException("LZMA output position overflow");
+			throw new ArchiveException(0x0000001A02AAL);
 		}
 		this.dictionary[this.position++] = (byte) value;
 		if (this.position == this.dictionary.length) {
@@ -238,7 +239,7 @@ final class LZMADecoder {
 	 */
 	void appendUncompressed(byte[] bytes, int offset, int length) throws IOException {
 		if (this.hasPending()) {
-			throw new IOException("LZMA match crosses chunk boundary");
+			throw new ArchiveException(0x0000001A02A6L);
 		}
 		for (int index = 0; index < length; index++) {
 			this.append(bytes[offset + index] & 255);
@@ -292,7 +293,7 @@ final class LZMADecoder {
 	private int history(int distance) throws IOException {
 		long offset = Integer.toUnsignedLong(distance) + 1;
 		if (offset > this.produced || offset > this.dictionaryLimit || offset > this.dictionary.length) {
-			throw new IOException("Invalid LZMA match distance");
+			throw new ArchiveException(0x0000001A0264L);
 		}
 		int index = this.position - (int) offset;
 		if (index < 0) {
@@ -384,7 +385,7 @@ final class LZMADecoder {
 					this.rep0 += range.reverse(this.models.align, 0, 4);
 					if (this.rep0 == -1) {
 						if (!allowEndMarker || this.pending != 2 || !range.finished()) {
-							throw new IOException("Invalid LZMA EOS/size");
+							throw new ArchiveException(0x0000001A0263L);
 						}
 						this.pending = 0;
 						return false;

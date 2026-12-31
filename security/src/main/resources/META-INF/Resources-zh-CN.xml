@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  ~ Licensed to the Nervousync Studio (NSYC) under one or more
+  ~ contributor license agreements. See the NOTICE file distributed with
+  ~ this work for additional information regarding copyright ownership.
+  ~ The ASF licenses this file to You under the Apache License, Version 2.0
+  ~ (the "License"); you may not use this file except in compliance with
+  ~ the License.  You may obtain a copy of the License at
+  ~
+  ~      http://www.apache.org/licenses/LICENSE-2.0
+  ~
+  ~ Unless required by applicable law or agreed to in writing, software
+  ~ distributed under the License is distributed on an "AS IS" BASIS,
+  ~ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  ~ See the License for the specific language governing permissions and
+  ~ limitations under the License.
+  -->
+
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+    <entry key="PKCS12_Generate_Error">生成PKCS12格式的证书出错</entry>
+    <entry key="Data_Is_Null_Ignore">二进制数据为null，忽略操作返回null</entry>
+    <entry key="Certificate_SN_Debug">证书编号：{0}</entry>
+    <entry key="Certificate_Invalid_Error">证书数据非法</entry>
+    <entry key="Data_Read_Key_Error">读取密钥的字节数组出错</entry>
+    <entry key="Data_Generate_Key_Error">从字节数组生成密钥出错</entry>
+    <entry key="Load_Key_Store_Error">加载证书库数据出错</entry>
+    <entry key="Read_Certificate_Error">读取x509证书出错</entry>
+    <entry key="Read_Private_Key_From_Store_Error">从证书库中读取私钥证书出错</entry>
+    <entry key="Override_Factory_Config_Debug">覆写工厂配置信息</entry>
+    <entry key="Security_Override_Config">覆盖的安全配置信息识别代码：{0}</entry>
+    <entry key="Encrypt_Data_Error">加密数据时出错</entry>
+    <entry key="Decrypt_Data_Error">解密数据时出错</entry>
+    <entry key="Secure_Name_Empty_Error">安全名称为空</entry>
+    <entry key="Key_Bytes_Empty_Error">安全密钥数据为空</entry>
+    <entry key="Init_Crypto_Error">初始化加密器出错</entry>
+    <entry key="Random_Key_Generate_OTP_Error">生成 OTP 密钥时出错</entry>
+    <entry key="Process_Signature_Data_OTP_Error">生成 OTP 一次性密码出错</entry>
+</properties>

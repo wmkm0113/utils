@@ -16,6 +16,7 @@
  */
 package org.nervousync.archive.io.lzma;
 
+import org.nervousync.archive.exceptions.ArchiveException;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -158,7 +159,7 @@ public final class LZMA2InputStream extends InputStream {
 			throw new IllegalArgumentException("LZMA2 dictionary must be at least 4096");
 		}
 		if (dictionarySize > maxDictionary) {
-			throw new IOException("LZMA2 dictionary exceeds configured bound");
+			throw new ArchiveException(0x0000001A02ACL);
 		}
 		this.decoder = new LZMADecoder(-1, dictionarySize, dictionarySize);
 	}
@@ -203,11 +204,11 @@ public final class LZMA2InputStream extends InputStream {
 			this.needDictionaryReset = false;
 			this.needProperties = true;
 		} else if (this.needDictionaryReset) {
-			throw new IOException("LZMA2 initial dictionary reset is missing");
+			throw new ArchiveException(0x0000001A02ADL);
 		}
 		if (control < 0x80) {
 			if (control != 1 && control != 2) {
-				throw new IOException("Invalid LZMA2 control byte");
+				throw new ArchiveException(0x0000001A0269L);
 			}
 			this.compressed = false;
 			this.remaining = this.readSize();
@@ -219,17 +220,17 @@ public final class LZMA2InputStream extends InputStream {
 		if (control >= 0xC0) {
 			int properties = LZMACodec.readByte(this.input);
 			if (properties >= 225 || properties % 9 + (properties / 9) % 5 > 4) {
-				throw new IOException("Invalid LZMA2 properties: lc + lp must not exceed 4");
+				throw new ArchiveException(0x0000001A026AL);
 			}
 			this.decoder.configure(properties);
 			this.needProperties = false;
 		} else if (this.needProperties) {
-			throw new IOException("LZMA2 properties are missing");
+			throw new ArchiveException(0x0000001A02B1L);
 		} else if (control >= 0xA0) {
 			this.decoder.resetState();
 		}
 		if (compressedSize < 5) {
-			throw new IOException("LZMA2 range chunk is shorter than initialization");
+			throw new ArchiveException(0x0000001A02B2L);
 		}
 		byte[] bytes = new byte[compressedSize];
 		int offset = 0;
@@ -264,7 +265,7 @@ public final class LZMA2InputStream extends InputStream {
 	 */
 	private void verifyChunkEnd() throws IOException {
 		if (this.decoder.hasPending() || !this.range.finished() || this.compressedInput.available() != 0) {
-			throw new IOException("Invalid LZMA2 chunk boundary");
+			throw new ArchiveException(0x0000001A0268L);
 		}
 		this.range = null;
 		this.compressedInput = null;
@@ -279,7 +280,7 @@ public final class LZMA2InputStream extends InputStream {
 	 */
 	private void ensureOpen() throws IOException {
 		if (this.closed) {
-			throw new IOException("LZMA2 input closed");
+			throw new ArchiveException(0x0000001A02AEL);
 		}
 		if (this.failure != null) {
 			throw this.failure;
@@ -364,8 +365,8 @@ public final class LZMA2InputStream extends InputStream {
 			}
 			return count == 0 ? -1 : count;
 		} catch (IOException error) {
-			this.failure = error;
-			throw error;
+			this.failure = ArchiveException.propagate(0x0000001A03A6L, error);
+			throw this.failure;
 		}
 	}
 

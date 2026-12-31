@@ -592,6 +592,7 @@ public final class DigestUtils extends SecurityUtils {
 	 * @return <span class="en-US">Calculate result or zero-length arrays if processes have error</span>
 	 * <span class="zh-CN">计算结果，如果出现错误则返回长度为0的字节数组</span>
 	 */
+	@Nonnull
 	public static byte[] SHA224(final Object source) {
 		return digest("SHA-224", source);
 	}

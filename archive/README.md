@@ -1,10 +1,10 @@
 # utils-archive
 
-[English](README.md) | [简体中文](README_zh_CN.md) | [繁體中文](README_zh_TW.md)
+**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml)
 
 `utils-archive` is the archive module of Nervousync Java Utilities. It creates and reads ZIP and TAR archives, including split archives. ZIP also supports editing, split-volume merging, password and certificate encryption, and central directory protection.
 
-This guide focuses on the `org.nervousync.archive` interfaces in the current branch. The module also retains the legacy `org.nervousync.zip` interfaces. Options and models from the two interfaces are not interchangeable.
+Use `org.nervousync.archive` in 2.x. The migration notes below cover the former 1.x ZIP API.
 
 ## Contents
 
@@ -34,11 +34,87 @@ This guide focuses on the `org.nervousync.archive` interfaces in the current bra
 
 ## Features
 
+For a sequential TAR source, open `ArchiveFile.tarStream(source)` and call `getNextEntry()` to advance. For an indexed archive, use `entryList()` or `entry(path)`. In an editable ZIP or single-volume TAR, stage a rename with `renameEntry(source, target)`. Use a trailing slash for a directory tree. A protected ZIP central directory prevents renaming.
+
+`commit(listener)` reports stored bytes copied for the current member. Return `false` to cancel before publication. Use `rollback()` before closing to discard a pending change.
+
+[ArchiveFile](src/main/java/org/nervousync/archive/ArchiveFile.java) · [CommitListener](src/main/java/org/nervousync/archive/core/CommitListener.java) · [TarRenameCommitTest](src/test/java/org/nervousync/archive/tar/TarRenameCommitTest.java) · [ZipEntryRenameTest](src/test/java/org/nervousync/archive/zip/ZipEntryRenameTest.java) · [ZipWorkflowAcceptanceTest](src/test/java/org/nervousync/archive/zip/ZipWorkflowAcceptanceTest.java)
+
+<details>
+<summary>Standalone ZIP rollback and rename example</summary>
+
+After adding the dependency below, save this class as `src/main/java/Demo.java`. It uses a temporary ZIP and checks the result with the JDK.
+
+```java
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
+import java.util.zip.ZipOutputStream;
+import org.nervousync.archive.ArchiveFile;
+import org.nervousync.archive.data.LocalDataFile;
+import org.nervousync.archive.zip.ZipOptions;
+
+public class Demo {
+    public static void main(String[] args) throws Exception {
+        Path path = Files.createTempFile("reports-", ".zip");
+        try {
+            try (var out = new ZipOutputStream(Files.newOutputStream(path))) {
+                out.putNextEntry(new ZipEntry("draft.csv"));
+                out.write(42);
+                out.closeEntry();
+            }
+            byte[] original = Files.readAllBytes(path);
+            try (var zip = edit(path)) {
+                zip.renameEntry("draft.csv", "annual.csv");
+                zip.rollback();
+            }
+            if (!Arrays.equals(original, Files.readAllBytes(path))) {
+                throw new AssertionError("Rollback changed the archive");
+            }
+            System.out.println("PASS rollback");
+
+            try (var zip = edit(path)) {
+                zip.renameEntry("draft.csv", "annual.csv");
+            }
+            try (var zip = new ZipFile(path.toFile())) {
+                var entry = zip.getEntry("annual.csv");
+                if (entry == null || zip.getEntry("draft.csv") != null
+                        || zip.getInputStream(entry).read() != 42) {
+                    throw new AssertionError("Rename failed");
+                }
+                System.out.println("PASS draft.csv -> annual.csv");
+            }
+        } finally {
+            Files.deleteIfExists(path);
+        }
+    }
+
+    static ArchiveFile edit(Path path) throws Exception {
+        return ArchiveFile.zipFile(new LocalDataFile(path.toString(), "rw"),
+                                   ZipOptions.newBuilder().build());
+    }
+}
+```
+
+```sh
+mvn compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java "-Dexec.mainClass=Demo"
+```
+
+```text
+PASS rollback
+PASS draft.csv -> annual.csv
+```
+
+</details>
+
 | Operation | ZIP | TAR |
 |-----------|-----|-----|
 | Create, look up an entry by path, read a regular file, extract all | Yes | Yes |
 | Read and write split archives | Native and numbered ZIP volumes | STREAM, GNU and PAX volumes |
-| Edit an existing archive, replace or remove entries | Yes | No existing-archive edits |
+| Rename an entry or directory tree | Yes, with restrictions | Single-volume EDIT only |
+| Replace or delete entries | Yes | No |
 | Merge split volumes into a new single archive | Yes | No merge operation |
 | Passwords, certificates and central directory protection | Yes | No encryption support |
 
@@ -90,8 +166,24 @@ The module coordinates in the current branch are:
 Use a version matching the release or local build used by your project. If the current branch version has not been published, run the following from the repository root:
 
 ```shell
-mvn -pl archive -am install -DskipTests
+mvn -pl "archive" -am install -DskipTests "-Dmaven.javadoc.skip=true"
 ```
+
+<details>
+<summary>Gradle (Kotlin DSL)</summary>
+
+```kotlin
+repositories {
+    mavenLocal()
+    mavenCentral()
+}
+
+dependencies {
+    implementation("org.nervousync:utils-archive:2.0.0-SNAPSHOT")
+}
+```
+
+</details>
 
 Runtime dependencies include `utils-commons`, the Jakarta Annotation API, and Bouncy Castle. In this module's current POM, Commons Compress has **test** scope and is used to construct some test fixtures. The production ZIP implementation does not use it for reading or writing.
 
@@ -147,8 +239,8 @@ import org.nervousync.archive.security.password.PasswordCredentials;
 import org.nervousync.archive.security.password.PasswordProvider;
 import org.nervousync.archive.zip.ZipOptions;
 import org.nervousync.archive.zip.io.ZipArchiveOutputStream;
-import org.nervousync.commons.zip.ZipGlobals;
-import org.nervousync.enumerations.zip.Zip64Mode;
+import org.nervousync.archive.commons.ZipGlobals;
+import org.nervousync.archive.enumerations.Zip64Mode;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -286,7 +378,7 @@ The first argument to `addFile(entryPath, filePath, comment)` is the path inside
 ```java
 static void createBasicZip(Path target, Path sourceFile, Path sourceFolder) throws Exception {
 	writeArchive(target, ArchiveOptions.newBuilder().build(), ZipOptions.newBuilder().build(), archive -> {
-		archive.addFile("documents/readme.txt", sourceFile.toString(), "说明文件");
+		archive.addFile("documents/readme.txt", sourceFile.toString(), "Readme");
 		archive.addDirectory("assets", sourceFolder.toString());
 	});
 }
@@ -299,7 +391,7 @@ When adding a file through a Writer, writing entry points are available for `Pat
 ```java
 static void addWithWriter(Path target, Path source) throws Exception {
 	writeArchive(target, ArchiveOptions.newBuilder().build(), ZipOptions.newBuilder().build(), archive -> {
-		try (ResourceWriter writer = archive.openWriter("data/source.bin", "源文件").orElseThrow()) {
+		try (ResourceWriter writer = archive.openWriter("data/source.bin", "Source file").orElseThrow()) {
 			writer.write(source);
 			writer.finish();
 		}
@@ -322,7 +414,7 @@ static void writeStream(Path target, InputStream source) throws Exception {
 			.build();
 
 	writeArchive(target, ArchiveOptions.newBuilder().build(), ZipOptions.newBuilder().build(), archive -> {
-		try (ResourceWriter writer = archive.openWriter(entry.getEntryPath(), "流式数据").orElseThrow()) {
+		try (ResourceWriter writer = archive.openWriter(entry.getEntryPath(), "Streamed data").orElseThrow()) {
 			try (OutputStream output = writer.openStream(entry)) {
 				source.transferTo(output);
 			}
@@ -360,7 +452,11 @@ static void writeTarGz(OutputStream destination, ArchiveEntry entry, InputStream
 }
 ```
 
-To add more files, call `writeEntry` once per file on the same writer before `finish()`. The ZIP writer stages each encoded entry in a temporary file to determine its CRC and sizes before emitting the local header. For a plain TAR, use `CompressionFraming.RAW` in the TAR constructor.
+Call `writeEntry` once per file, then call `finish()`. For plain TAR output, pass `CompressionFraming.RAW` to the TAR constructor.
+
+`ZipArchiveOutputStream.writeEntry(...)` stages each encoded entry in a temporary file. It writes the local file header to the destination only after it knows the CRC and sizes. Allow temporary space for the largest encoded entry per active writer. For HTTP responses, the size of the first entry affects how long the client waits for the first ZIP bytes.
+
+For `ZipCrypto + STORE`, the writer makes an extra pass over the temporary file to re-encrypt the entry using the final CRC for the encryption header check byte. It clears bit 3 of the general-purpose flag and omits the data descriptor. This lets Zip4j read the entry sequentially without consulting the central directory.
 
 After `finish()` succeeds, the complete archive is available in the destination. The caller owns both the source and destination streams. If output fails, the destination may already contain archive bytes. Start a retry with a fresh destination. Use the file-based API for split volumes.
 
@@ -371,6 +467,22 @@ After `finish()` succeeds, the complete archive is available in the destination.
 `archive.entryList()` returns a detached `List<String>` of indexed paths in ZIP central directory order or TAR member order. It includes explicit directories and repeated names. Sorting or changing the list affects only that copy. Use `entry(path)` to retrieve the metadata selected for a name.
 
 ## Reading and Extraction
+
+### Reading ZIP entries sequentially
+
+Use `ArchiveFile.zipStream(source, options)` to read entries in local file header order. Call `getNextEntry()` before reading each entry. Closing the reader also closes `source`.
+
+When bit 3 of the general-purpose flag is set, a data descriptor follows the entry data. The following rules apply only to entries with a data descriptor.
+
+| Method | Requirements for sequential reading |
+|---|---|
+| `DEFLATE` | The decoder detects the end of the compressed data. The local file header may omit the sizes. |
+| `STORE` | The entry must be unencrypted and have no ZIP64 extra field in its local file header. The uncompressed size in that header must be between 1 and `0xFFFFFFFE` bytes. The compressed size must be zero or equal to the uncompressed size. |
+| Other methods | `getNextEntry()` throws `IOException`. |
+
+For a `STORE` entry that fails these requirements, `getNextEntry()` throws `IOException`. If the producer cannot supply a usable length, choose `DEFLATE` or save the complete archive and open it with `ArchiveFile.zipFile(...)` to use the central directory.
+
+For entries with a descriptor, the returned header initially reports `-1` for both sizes and the CRC. Read until `read(...)` returns `-1`, or call `getNextEntry()` to drain the current entry. After the descriptor passes validation, the reader updates the same header object. An error while advancing may therefore belong to the preceding entry.
 
 ### Reading an Entry into an Output Stream
 
@@ -455,9 +567,7 @@ static ZipOptions compressionOptions(CompressionAlgorithm algorithm, int level) 
 
 static void createBzip2Zip(Path target, Path source) throws Exception {
 	writeArchive(target, ArchiveOptions.newBuilder().build(),
-			compressionOptions(CompressionAlgorithm.BZIP2, 9), archive -> {
-				archive.addFile("data/payload.bin", source.toString(), "BZip2 payload");
-			});
+			compressionOptions(CompressionAlgorithm.BZIP2, 9), archive -> archive.addFile("data/payload.bin", source.toString(), "BZip2 payload"));
 }
 ```
 
@@ -524,6 +634,8 @@ static ArchiveOptions separatePasswords(char[] entryPassword, char[] directoryPa
 Return `Optional.empty()` when no password is available. The `attempt` field alone does not imply automatic prompts or retry loops; the application must organize interaction and retries.
 
 `PasswordProvider.fixed(password)` uses legacy low-byte encoding by default; pass `true` as its second argument to select UTF-8, as in the example above. For a custom Provider, set the same flag in `PasswordCredentials.of(password, utf8Encoding)`. Match the encoding used to create the archive. File name character sets and password encodings are independent.
+
+When exchanging archives with [Zip4j 2.12.0](https://github.com/srikanth-lingala/zip4j/releases/tag/v2.12.0), choose the password encoding by encryption method. For ZipCrypto, match Zip4j's `setUseUtf8CharsetForPasswords(...)` setting. For WinZip AES, Zip4j always uses UTF-8, even when the flag is `false`. Use `PasswordProvider.fixed(password, true)` in `utils-archive` when reading or writing these AES archives. To read an older AES archive created with low-byte encoding, keep `PasswordProvider.fixed(password)`.
 
 ### ZipCrypto and WinZip AES
 
@@ -804,11 +916,11 @@ Opening an existing ZIP with `"rw"` selects EDIT mode. Writing a new entry at th
 static void editZip(Path target, Path replacement,
                     ArchiveOptions options, ZipOptions zipOptions) throws Exception {
 	writeArchive(target, options, zipOptions, archive -> {
-		Optional<ArchiveEntry> obsolete = archive.entry("obsolete.txt");
+		var obsolete = archive.entry("obsolete.txt");
 		if (obsolete.isPresent()) {
 			archive.remove(obsolete.get());
 		}
-		archive.addFile("documents/current.txt", replacement.toString(), "替换内容");
+		archive.addFile("documents/current.txt", replacement.toString(), "Replacement");
 	});
 }
 ```
@@ -859,7 +971,7 @@ static ArchiveEntry textEntry(String entryPath) throws Exception {
 			.lastModified(now)
 			.lastAccess(now)
 			.createTimestamp(now)
-			.unixMode(0x81A4) // 普通文件类型 0x8000 + 权限 0644 对应的 0x1A4
+			.unixMode(0x81A4) // Regular file (0x8000) with 0644 permissions (0x1A4)
 			.build();
 }
 ```
@@ -1035,15 +1147,9 @@ Preserving Digital Signature bytes does not implement digital signature verifica
 
 ## Legacy Interface Compatibility
 
-The module retains `org.nervousync.zip.ZipFile` and `org.nervousync.zip.options.ZipOptions`, providing legacy methods for creation, adding, reading, extraction, deletion, password settings, comments, and merging split archives.
+The 2.x module no longer includes `org.nervousync.zip`. Change the dependency to `utils-archive` and use `ArchiveFile.zipFile(...)` with `org.nervousync.archive.zip.ZipOptions`. Replace legacy header and option objects together.
 
-- The legacy `ZipFile.openZipFile(...)` and the new `ArchiveFile.zipFile(...)` are different entry points.
-- The compression support described above applies to `org.nervousync.archive`; the retained legacy ZIP pipeline has not acquired Deflate64, BZip2, LZMA, or XZ support through this refactor.
-- The examples in this guide use `org.nervousync.archive.zip.ZipOptions`.
-- Header models and options from the legacy package cannot be passed directly to the new interfaces.
-- Use the new interfaces for the certificate, dual Provider, and central directory Protection workflows described here. Do not assume equivalent capabilities in the legacy interfaces.
-
-Keep the corresponding legacy call chain when maintaining an existing application. New integrations can start with the session interface described in this guide.
+[1.x migration guide](https://github.com/wmkm0113/utils-jdk11/blob/mainline/zip/README.md)
 
 ## Testing and Current Limitations
 
@@ -1057,6 +1163,12 @@ To run one set of ZIP tests:
 
 ```shell
 mvn -pl archive -am -Dtest=ZipFileTest -Dsurefire.failIfNoSpecifiedTests=false test
+```
+
+Use this command to run the Zip4j interoperability tests, including sequential reads of `ZipCrypto + STORE` entries.
+
+```shell
+mvn -pl archive -am "-Dtest=Zip4jInteropTest,Zip4jStoreStreamTest" "-Dsurefire.failIfNoSpecifiedTests=false" test
 ```
 
 To enable the large-ZIP tests controlled by a flag:
@@ -1084,7 +1196,7 @@ mvn -pl archive -am "-Dtest=Tar*Test,UstarHeaderWriterTest" -Dsurefire.failIfNoS
 
 Also note the following current limitations:
 
-1. ZIP supports existing-archive edits and split merging. TAR supports READ and CREATE. TAR removal has no effect and pending edits to an existing TAR cannot be committed. The module provides no 7z archive factory.
+1. ZIP supports editing existing archives and merging split volumes. TAR supports `READ` and `CREATE`. In `EDIT` mode, a single-volume TAR also supports renaming files and directory trees with `renameEntry(...)`. Use `CREATE` for ordinary writes. A rename session cannot include staged writes. TAR does not support deletion. Calling `remove(...)` on a writable TAR throws `ArchiveException`. The module has no 7z archive factory.
 2. ZIP entries and protected central directories support STORE/DEFLATE/DEFLATE64/BZIP2/LZMA/XZ. `LZMA1` selects method 14 and `LZMA2` selects method 95 with XZ framing. XZ supports a single LZMA2 filter per Block; BCJ/Delta/filter chains and Zstandard are not implemented. Deflate64 writing currently uses stored or fixed-Huffman blocks.
 3. `WritableOptions`, some legacy directory-selection fields, and `StreamOwner` exist but are not fully integrated into the new `ArchiveFile` workflow. `streamOwner(CALLER)` does not guarantee that a supplied `DataFile` will remain open.
 4. Fields such as `readHiddenFiles`, `includeRootFolder`, `rootFolderInZip`, and `fileNameInZip` do not form a unified directory-selection workflow in the new write path. Control entry names through `addDirectory` arguments or the archive path passed to `openWriter`, and organize hidden-file filtering explicitly in the calling application.

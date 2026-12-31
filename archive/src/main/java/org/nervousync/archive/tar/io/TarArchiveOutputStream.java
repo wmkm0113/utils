@@ -18,6 +18,7 @@
 package org.nervousync.archive.tar.io;
 
 import jakarta.annotation.Nonnull;
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.archive.ArchiveEntry;
 import org.nervousync.archive.DataFile;
 import org.nervousync.archive.commons.TarGlobals;
@@ -168,7 +169,7 @@ public final class TarArchiveOutputStream extends OutputStream {
 		this.tarOptions = Objects.requireNonNull(tarOptions, "tarOptions");
 		Objects.requireNonNull(archiveFraming, "archiveFraming");
 		if (archiveFraming != CompressionFraming.RAW && tarOptions.getFraming() != CompressionFraming.RAW) {
-			throw new IOException("Choose member compression or whole archive compression");
+			throw new ArchiveException(0x0000001A0218L);
 		}
 		this.remainingHeaderBytes = options.getArchiveLimit().getMaxHeaderBytes();
 		boolean splitArchive = this.tarOptions.isSplitArchive();
@@ -202,11 +203,11 @@ public final class TarArchiveOutputStream extends OutputStream {
 		Objects.requireNonNull(archiveFraming, "archiveFraming");
 
 		if (tarOptions.isSplitArchive()) {
-			throw new IOException("A single output stream cannot publish TAR volumes");
+			throw new ArchiveException(0x0000001A0200L);
 		}
 		if (archiveFraming != CompressionFraming.RAW
 				&& tarOptions.getFraming() != CompressionFraming.RAW) {
-			throw new IOException("Choose member compression or whole archive compression");
+			throw new ArchiveException(0x0000001A0218L);
 		}
 
 		this.filePath = null;
@@ -243,7 +244,7 @@ public final class TarArchiveOutputStream extends OutputStream {
 	public void write(@Nonnull final byte[] buffer, final int offset, final int length) throws IOException {
 		Objects.checkFromIndexSize(offset, length, buffer.length);
 		if (this.finished || this.closed || this.failed) {
-			throw new IOException("TAR output is not writable");
+			throw new ArchiveException(0x0000001A0313L);
 		}
 		long next = RawUtils.add(this.bytesWritten, length);
 		this.failed = true;
@@ -258,7 +259,7 @@ public final class TarArchiveOutputStream extends OutputStream {
 	@Override
 	public void flush() throws IOException {
 		if (this.closed || this.failed) {
-			throw new IOException("TAR output is not open");
+			throw new ArchiveException(0x0000001A0312L);
 		}
 		this.failed = true;
 		this.outputStream.flush();
@@ -281,7 +282,7 @@ public final class TarArchiveOutputStream extends OutputStream {
 				}
 			} catch (IOException | RuntimeException e) {
 				this.failed = true;
-				throw e;
+				throw ArchiveException.propagate(0x0000001A03AAL, e);
 			} finally {
 				this.closed = true;
 			}
@@ -297,7 +298,7 @@ public final class TarArchiveOutputStream extends OutputStream {
 	 */
 	public void finish() throws IOException {
 		if (this.failed) {
-			throw new IOException("TAR output has failed");
+			throw new ArchiveException(0x0000001A0311L);
 		}
 		if (this.filePath == null) {
 			this.close();
@@ -367,10 +368,10 @@ public final class TarArchiveOutputStream extends OutputStream {
 	 */
 	public void publish(final Path target, final DataFile dataFile) throws IOException {
 		if (!this.closed || !this.finished || this.failed) {
-			throw new IOException("TAR output must be finished and closed successfully before publishing");
+			throw new ArchiveException(0x0000001A0314L);
 		}
 		if (this.filePath == null) {
-			throw new IOException("Stream output has no staged file to publish");
+			throw new ArchiveException(0x0000001A02F1L);
 		}
 		Path stagedArchive = Path.of(this.filePath);
 		if (this.volumeWriter == null) {
@@ -414,13 +415,13 @@ public final class TarArchiveOutputStream extends OutputStream {
 			try (InputStream input = type == EntryType.FILE ? Files.newInputStream(payload) : InputStream.nullInputStream()) {
 				this.copyPayload(input, storedSize, path, listener, new byte[65536]);
 				if (input.read() != -1) {
-					throw new IOException("Staged TAR entry size changed: " + path);
+					throw new ArchiveException(0x0000001A02ECL, path);
 				}
 			}
 			this.writePadding(storedSize);
 		} catch (IOException | RuntimeException e) {
 			this.failed = true;
-			throw e;
+			throw ArchiveException.propagate(0x0000001A03ACL, e);
 		}
 	}
 
@@ -441,12 +442,12 @@ public final class TarArchiveOutputStream extends OutputStream {
 		Objects.requireNonNull(inputStream, "inputStream");
 
 		if (this.closed || this.finished || this.failed) {
-			throw new IOException("TAR output is not writable");
+			throw new ArchiveException(0x0000001A0313L);
 		}
 
 		long size = archiveEntry.getUncompressedSize();
 		if (archiveEntry.getEntryType() != EntryType.FILE || size < Globals.DEFAULT_VALUE_LONG) {
-			throw new IOException("Expected a regular TAR file with a non-negative size or -1");
+			throw new ArchiveException(0x0000001A0240L);
 		}
 
 		CompressionFraming memberFraming =
@@ -456,7 +457,7 @@ public final class TarArchiveOutputStream extends OutputStream {
 			ArchiveLimit limit = this.options.getArchiveLimit();
 			long inputBudget = Math.min(limit.getMaxEntryBytes(), limit.getMaxTotalBytes() - this.originalBodyBytes);
 			if (size > inputBudget) {
-				throw new IOException("TAR input exceeds archive limit: " + path);
+				throw new ArchiveException(0x0000001A030BL, path);
 			}
 			if (memberFraming == CompressionFraming.RAW && size >= 0) {
 				this.writeHeader(EntryType.FILE, path, null, size, archiveEntry.getLastModified(),
@@ -469,7 +470,7 @@ public final class TarArchiveOutputStream extends OutputStream {
 			}
 		} catch (IOException | RuntimeException e) {
 			this.failed = true;
-			throw e;
+			throw ArchiveException.propagate(0x0000001A03ACL, e);
 		}
 	}
 
@@ -546,8 +547,8 @@ public final class TarArchiveOutputStream extends OutputStream {
 			copied += count;
 		}
 		if (input.read() != -1) {
-			throw new IOException((declaredSize >= 0 ? "TAR entry exceeds declared size: "
-					: "TAR input exceeds archive limit: ") + path);
+			throw (declaredSize >= 0 ? new ArchiveException(0x0000001A0377L, path)
+						: new ArchiveException(0x0000001A030BL, path));
 		}
 		return copied;
 	}
@@ -578,7 +579,7 @@ public final class TarArchiveOutputStream extends OutputStream {
 			@Override
 			public void write(final int value) throws IOException {
 				if (remaining == 0) {
-					throw new IOException("Stored TAR entry exceeds archive limit: " + path);
+					throw new ArchiveException(0x0000001A02EDL, path);
 				}
 				out.write(value);
 				remaining--;
@@ -588,7 +589,7 @@ public final class TarArchiveOutputStream extends OutputStream {
 			public void write(@Nonnull final byte[] bytes, final int offset, final int length) throws IOException {
 				Objects.checkFromIndexSize(offset, length, bytes.length);
 				if (length > remaining) {
-					throw new IOException("Stored TAR entry exceeds archive limit: " + path);
+					throw new ArchiveException(0x0000001A02EDL, path);
 				}
 				out.write(bytes, offset, length);
 				remaining -= length;
@@ -611,7 +612,7 @@ public final class TarArchiveOutputStream extends OutputStream {
 	private long storedSizeBudget(final String path) throws IOException {
 		ArchiveLimit limit = this.options.getArchiveLimit();
 		if (this.entryCount >= limit.getMaxEntries() || path.length() > limit.getMaxNameCharacters()) {
-			throw new IOException("TAR write limit exceeded: " + path);
+			throw new ArchiveException(0x0000001A0319L, path);
 		}
 		return Math.min(limit.getMaxEntryBytes(), limit.getMaxTotalBytes() - this.storedBodyBytes);
 	}
@@ -678,11 +679,11 @@ public final class TarArchiveOutputStream extends OutputStream {
 			}
 			long size = block.getSize();
 			if (size < 0 || size > TarGlobals.MAX_PAX_BODY) {
-				throw new IOException("Invalid TAR extension size");
+				throw new ArchiveException(0x0000001A027DL);
 			}
 			int padded = ((int) size + 511) / 512 * 512;
 			if (padded > length) {
-				throw new IOException("Invalid TAR extension offset");
+				throw new ArchiveException(0x0000001A027CL);
 			}
 			byte[] body = new byte[padded];
 			data.readFully(body);
@@ -695,7 +696,7 @@ public final class TarArchiveOutputStream extends OutputStream {
 				records.write(body, 0, (int) size);
 				writePaxRecord(records, "path", renamed);
 				if (records.size() > TarGlobals.MAX_PAX_BODY) {
-					throw new IOException("Renamed TAR extension exceeds limit");
+					throw new ArchiveException(0x0000001A02E8L);
 				}
 				writeOctal(header, 124, 12, records.size());
 				checksum(header);
@@ -705,7 +706,7 @@ public final class TarArchiveOutputStream extends OutputStream {
 			this.writeExtension(header);
 			this.writeExtension(body);
 		}
-		throw new IOException("Missing TAR member header");
+		throw new ArchiveException(0x0000001A02B9L);
 	}
 
 	/**
@@ -720,7 +721,7 @@ public final class TarArchiveOutputStream extends OutputStream {
 	 */
 	private void writeExtension(final byte[] bytes) throws IOException {
 		if (bytes.length > this.remainingHeaderBytes) {
-			throw new IOException("TAR extension metadata exceeds header budget");
+			throw new ArchiveException(0x0000001A0307L);
 		}
 		this.remainingHeaderBytes -= bytes.length;
 		this.write(bytes);
@@ -767,7 +768,7 @@ public final class TarArchiveOutputStream extends OutputStream {
 	                        final Instant modified, final Instant lastAccess, final Instant creation,
 	                        final int unixMode) throws IOException {
 		if (size < 0 || size > this.storedSizeBudget(path)) {
-			throw new IOException("TAR write limit exceeded: " + path);
+			throw new ArchiveException(0x0000001A0319L, path);
 		}
 		int dataLength = writeMemberHeader(this, type, path, linkPath, this.options.getCharset(), size,
 				modified, lastAccess, creation, unixMode, this.remainingHeaderBytes);
@@ -821,10 +822,10 @@ public final class TarArchiveOutputStream extends OutputStream {
 			case DIRECTORY -> MemberType.DIRECTORY;
 			case HARD_LINK -> MemberType.HARD_LINK;
 			case SYMBOLIC_LINK -> MemberType.SYMBOLIC_LINK;
-			default -> throw new IOException("Unsupported TAR member type: " + type);
+			default -> throw new ArchiveException(0x0000001A033BL, type);
 		};
 		if (size != 0 && type != EntryType.FILE) {
-			throw new IOException("Unexpected TAR payload for " + type + ": " + path);
+			throw new ArchiveException(0x0000001A0328L, type, path);
 		}
 
 		byte[] header = new byte[TarGlobals.LENGTH];
@@ -861,7 +862,7 @@ public final class TarArchiveOutputStream extends OutputStream {
 		if (!fitsPath || paxLink != null || paxSize != null || paxTime != null || lastAccess != null || creation != null) {
 			byte[] extension = encodePaxHeader(fitsPath ? null : path, paxLink, paxSize, paxTime, lastAccess, creation);
 			if (extension.length > remainingHeaderBytes) {
-				throw new IOException("TAR extension metadata exceeds limit");
+				throw new ArchiveException(0x0000001A0308L);
 			}
 			outputStream.write(extension);
 			extensionBytes = extension.length;
@@ -909,7 +910,7 @@ public final class TarArchiveOutputStream extends OutputStream {
 			} catch (IOException ex) {
 				e.addSuppressed(ex);
 			}
-			throw e;
+			throw ArchiveException.propagate(0x0000001A03ADL, e);
 		}
 	}
 
@@ -936,7 +937,7 @@ public final class TarArchiveOutputStream extends OutputStream {
 			case GZIP -> new GZIPOutputStream(outputStream);
 			case BZIP2_STREAM -> new BZip2OutputStream(outputStream, level);
 			case XZ -> new XZOutputStream(outputStream, level);
-			default -> throw new IOException("Unsupported TAR compression framing: " + framing);
+			default -> throw new ArchiveException(0x0000001A0335L, framing);
 		};
 	}
 
@@ -958,7 +959,7 @@ public final class TarArchiveOutputStream extends OutputStream {
 	private static boolean writePath(final byte[] header, @Nonnull final String path, final Charset charset)
 			throws IOException {
 		if (path.isEmpty() || path.startsWith("/") || path.endsWith("/") || path.indexOf('\0') >= 0) {
-			throw new IOException("Expected a normalized relative entry path: " + path);
+			throw new ArchiveException(0x0000001A023EL, path);
 		}
 		byte[] full = encode(path, charset);
 		if (full.length <= TarGlobals.NAME_BYTES) {
@@ -995,7 +996,7 @@ public final class TarArchiveOutputStream extends OutputStream {
 	 */
 	static byte[] linkField(final String linkTarget, final Charset charset) throws IOException {
 		if (StringUtils.isEmpty(linkTarget)) {
-			throw new IOException("Missing TAR link target");
+			throw new ArchiveException(0x0000001A02B8L);
 		}
 		byte[] target = encode(linkTarget, charset);
 		return target.length <= TarGlobals.LINK_NAME_BYTES ? target : null;
@@ -1021,7 +1022,7 @@ public final class TarArchiveOutputStream extends OutputStream {
 		encoded.get(bytes);
 		for (byte b : bytes) {
 			if (b == 0) {
-				throw new IOException("Encoded TAR path contains a NUL byte");
+				throw new ArchiveException(0x0000001A0236L);
 			}
 		}
 		return bytes;
@@ -1114,10 +1115,10 @@ public final class TarArchiveOutputStream extends OutputStream {
 	                           final String key, @Nonnull final String value) throws IOException {
 		int available = TarGlobals.MAX_PAX_BODY - body.size();
 		if (value.isEmpty()) {
-			throw new IOException("Empty PAX " + key);
+			throw new ArchiveException(0x0000001A0235L, key);
 		}
 		if (value.length() > available) {
-			throw new IOException("PAX extension body exceeds limit");
+			throw new ArchiveException(0x0000001A02D8L);
 		}
 		byte[] bytes = encode(value, StandardCharsets.UTF_8);
 		// Space, equals sign, and newline each occupy one byte. The keys are ASCII.
@@ -1127,7 +1128,7 @@ public final class TarArchiveOutputStream extends OutputStream {
 			length = fixed + Integer.toString(length).length();
 		}
 		if (length > available) {
-			throw new IOException("PAX extension body exceeds limit");
+			throw new ArchiveException(0x0000001A02D8L);
 		}
 		body.writeBytes((length + " " + key + "=").getBytes(StandardCharsets.US_ASCII));
 		body.writeBytes(bytes);
@@ -1163,7 +1164,7 @@ public final class TarArchiveOutputStream extends OutputStream {
 	                           final byte[] target) throws IOException {
 		byte[] header = new byte[TarGlobals.LENGTH];
 		if (!writePath(header, entryPath, charset)) {
-			throw new IOException("Path exceeds ustar name and prefix fields: " + entryPath);
+			throw new ArchiveException(0x0000001A02DEL, entryPath);
 		}
 		finishHeader(header, size, lastModified, unixMode, memberType, target);
 		return header;
@@ -1193,7 +1194,7 @@ public final class TarArchiveOutputStream extends OutputStream {
 			throws IOException {
 		int type = unixMode & TarGlobals.UNIX_TYPE_BIT_MASK;
 		if (unixMode != -1 && (unixMode < 0 || unixMode > 0xFFFF || (type != 0 && type != memberType.unixType))) {
-			throw new IOException("Mode does not match TAR entry type: " + unixMode);
+			throw new ArchiveException(0x0000001A02C8L, unixMode);
 		}
 
 		writeOctal(header, 100, 8, unixMode == -1 ? memberType.defaultMode : unixMode & TarGlobals.UNIX_MODE_BIT_MASK);
@@ -1253,7 +1254,7 @@ public final class TarArchiveOutputStream extends OutputStream {
 			throws IOException {
 		String digits = Long.toOctalString(value);
 		if (value < 0 || digits.length() >= width) {
-			throw new IOException("Value does not fit ustar field at offset " + offset + ": " + value);
+			throw new ArchiveException(0x0000001A0348L, offset, value);
 		}
 		int end = offset + width - 1;
 		int start = end - digits.length();
@@ -1392,11 +1393,11 @@ public final class TarArchiveOutputStream extends OutputStream {
 		private TarVolumeWriter(@Nonnull final TarOptions options, final Charset charset,
 		                        final CompressionFraming archiveFraming) throws IOException {
 			if (options.getSplitLength() <= 0) {
-				throw new IOException("Missing TAR volume output configuration");
+				throw new ArchiveException(0x0000001A02BCL);
 			}
 			if (options.getSplitType() != TarOptions.SplitType.STREAM && !options.isSplitFirst()
 					&& archiveFraming != CompressionFraming.RAW) {
-				throw new IOException("Compressed GNU and PAX volumes require splitFirst");
+				throw new ArchiveException(0x0000001A021AL);
 			}
 			this.charset = charset;
 			this.options = options;
@@ -1466,7 +1467,7 @@ public final class TarArchiveOutputStream extends OutputStream {
 				} catch (IOException cleanup) {
 					failure.addSuppressed(cleanup);
 				}
-				throw failure;
+				throw ArchiveException.propagate(0x0000001A03A5L, failure);
 			}
 		}
 
@@ -1511,7 +1512,7 @@ public final class TarArchiveOutputStream extends OutputStream {
 					fragment /= 2;
 				}
 				if (fragment <= 0) {
-					throw new IOException("TAR volume size is too small for " + this.framing + ": " + limit);
+					throw new ArchiveException(0x0000001A0318L, this.framing, limit);
 				}
 				prefixStart += fragment;
 			}

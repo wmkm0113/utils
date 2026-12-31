@@ -1,0 +1,32 @@
+{
+  "groupId": "org.nervousync",
+  "bundle": "utils-config",
+  "alias": {
+    "en": "en-US",
+    "zh": "zh-CN"
+  },
+  "messages": {
+    "en-US": {
+      "Execute_Begin_Test": {
+        "pattern": "Starting execute class {0} method: {1}"
+      },
+      "Execute_End_Test": {
+        "pattern": "Execute class {0} method: {1} finished"
+      },
+      "Scan_Field_Result": {
+        "pattern": "Scanning class: {0} password field mapping: {1}"
+      }
+    },
+    "zh-CN": {
+      "Execute_Begin_Test": {
+        "pattern": "开始执行测试类 {0} 的 {1} 方法"
+      },
+      "Execute_End_Test": {
+        "pattern": "执行测试类 {0} 的 {1} 方法结束"
+      },
+      "Scan_Field_Result": {
+        "pattern": "扫描类：{0} 密码属性映射表：{1}"
+      }
+    }
+  }
+}

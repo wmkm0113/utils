@@ -17,6 +17,7 @@
 
 package org.nervousync.archive.zip;
 
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -465,8 +466,9 @@ final class LZMA2CodecTest {
         Broken parent=new Broken();
         LZMA2OutputStream output=new LZMA2OutputStream(parent,1);
         output.write(42);
-        IOException failure=assertThrows(IOException.class,output::close);
-        assertEquals("write",failure.getMessage());
+        ArchiveException failure = assertThrows(ArchiveException.class, output::close);
+        assertEquals(0x0000001A03A8L, failure.getErrorCode());
+        assertEquals("write", failure.getCause().getMessage());
         assertEquals(1,failure.getSuppressed().length);
         assertEquals(1,parent.closes);
         output.close();

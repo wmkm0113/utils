@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+    <entry key="Request_HTTP_Method">HTTP请求类型：{0}</entry>
+    <entry key="Request_Resolve_Domain">解析域名：{0}，IP地址：{1}</entry>
+    <entry key="Request_Read_Certificate">读取域名：{0}的服务器证书信息，使用Base64编码：{1}</entry>
+    <entry key="Request_Content_Length">响应信息长度：{0}</entry>
+    <entry key="Request_Content_Info">响应信息长度：{0}，内容：{1}</entry>
+    <entry key="SNMP_Init_Result">初始化成功：{0}</entry>
+    <entry key="SNMP_Add_Result">添加监控主机成功：{0}</entry>
+    <entry key="SNMP_Record_Data">唯一识别代码：{0}，当前时间：{1}</entry>
+    <entry key="SNMP_Record_Info">数据Key：{0}，数据值：{1}</entry>
+    <entry key="Execute_Begin_Test">开始执行测试类 {0} 的 {1} 方法</entry>
+    <entry key="Execute_End_Test">执行测试类 {0} 的 {1} 方法结束</entry>
+</properties>

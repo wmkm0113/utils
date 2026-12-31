@@ -202,7 +202,7 @@ public final class ZipArchiveOutputStream extends OutputStream {
 		this.destination = Objects.requireNonNull(destination, "destination");
 		this.zipOptions = Objects.requireNonNull(zipOptions, "zipOptions");
 		if (zipOptions.isSplitArchive()) {
-			throw new IOException("A single output stream cannot publish ZIP volumes");
+			throw new ArchiveException(0x0000001A0201L);
 		}
 		this.archivePath = Globals.DEFAULT_VALUE_STRING;
 		this.templatePath = null;
@@ -239,7 +239,7 @@ public final class ZipArchiveOutputStream extends OutputStream {
 	public void writeEntry(@Nonnull final ArchiveEntry entry, @Nonnull final InputStream input) throws IOException {
 		this.ensureOpen();
 		if (this.archiveOptions == null) {
-			throw new IOException("Writing entries requires archive options");
+			throw new ArchiveException(0x0000001A0349L);
 		}
 		Objects.requireNonNull(entry, "entry");
 		Objects.requireNonNull(input, "input");
@@ -249,7 +249,7 @@ public final class ZipArchiveOutputStream extends OutputStream {
 			this.entryHeaders.add(header);
 		} catch (IOException | RuntimeException failure) {
 			this.closed = true;
-			throw failure;
+			throw ArchiveException.propagate(0x0000001A03ACL, failure);
 		}
 	}
 
@@ -408,7 +408,7 @@ public final class ZipArchiveOutputStream extends OutputStream {
 				this.destination.flush();
 			} catch (IOException | RuntimeException failure) {
 				this.closed = true;
-				throw failure;
+				throw ArchiveException.propagate(0x0000001A03A9L, failure);
 			}
 		}
 	}
@@ -437,8 +437,10 @@ public final class ZipArchiveOutputStream extends OutputStream {
 			if (this.destination == null) {
 				this.dataFile.close();
 			} else {
-				this.destination.flush();
+				this.flush();
 			}
+		} catch (IOException e) {
+			throw ArchiveException.propagate(0x0000001A03AAL, e);
 		} finally {
 			this.closed = true;
 		}
@@ -476,7 +478,7 @@ public final class ZipArchiveOutputStream extends OutputStream {
 						this.zipOptions, new EndCentralDirectoryRecord());
 			} catch (IOException | RuntimeException failure) {
 				this.closed = true;
-				throw failure;
+				throw ArchiveException.propagate(0x0000001A03A8L, failure);
 			}
 		}
 		this.closeTarget();
@@ -688,7 +690,7 @@ public final class ZipArchiveOutputStream extends OutputStream {
 			} catch (IOException ex) {
 				e.addSuppressed(ex);
 			}
-			throw e;
+			throw ArchiveException.propagate(0x0000001A03B4L, e);
 		}
 
 		this.dataFile = splitFile;
@@ -731,7 +733,7 @@ public final class ZipArchiveOutputStream extends OutputStream {
 				this.destination.write(buffer, offset, length);
 			} catch (IOException | RuntimeException failure) {
 				this.closed = true;
-				throw failure;
+				throw ArchiveException.propagate(0x0000001A03A7L, failure);
 			}
 		}
 		if (this.processingCentralDirectory && this.centralDirectoryStartDisk == Globals.DEFAULT_VALUE_LONG) {

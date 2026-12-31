@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+    <entry key="Collection_Is_Empty">检查集合类型：{0}，集合为空：{1}</entry>
+    <entry key="Collection_Length">检查集合类型：{0}，集合长度：{1}</entry>
+    <entry key="Location_Calculate_Distance">计算两地距离为：{0} 米</entry>
+    <entry key="Location_Convert_GCJ02">转换坐标为GCJ02座标系，经度：{0}，纬度：{1}</entry>
+    <entry key="Location_Convert_BD09">转换坐标为BD09座标系，经度：{0}，纬度：{1}</entry>
+    <entry key="Crypto_Key_Length">{0}密钥：{1}</entry>
+    <entry key="Encrypt_Result">{0}/{1}/{2}加密结果：{3}</entry>
+    <entry key="Decrypt_Result">{0}/{1}/{2}解密结果：{3}</entry>
+    <entry key="Signature_Result">随机字符串：{0} 使用{1}签名结果：{2}</entry>
+    <entry key="System_Info">操作系统：{0}，版本号：{1}，用户名：{2}，用户目录：{3}，工作目录：{4}，唯一识别代码：{5}</entry>
+    <entry key="System_Java_Info">Java版本：{0}，主版本号：{1}，Java路径：{2}，临时目录：{3}</entry>
+    <entry key="System_Adaptor">适配器{0}的{1}地址：</entry>
+    <entry key="System_Adaptor_IP_Info">IP地址：{0}，保留地址：{1}，回环地址：{2}，链路本地地址：{3}</entry>
+    <entry key="String_Encode">{0}编码结果：{1}</entry>
+    <entry key="String_Decode">{0}解码验证结果：{1}</entry>
+    <entry key="Operate_System">Windows: {0}, Unix: {1}, Linux: {2}, MacOS: {3}, MacOSX: {4}, OS2: {5}, Solaris: {6}, SunOS: {7}, MPEiX: {8}, HPUX: {9}, AIX: {10}, OS390: {11}, FreeBSD: {12}, Irix: {13}, DigitalUnix: {14}, Netware: {15}, OSF1: {16}, OpenVMS: {17}</entry>
+    <entry key="Execute_Begin_Test">开始执行测试类 {0} 的 {1} 方法</entry>
+    <entry key="Execute_End_Test">执行测试类 {0} 的 {1} 方法结束</entry>
+    <entry key="Raw_Data_Bytes">原始数据字节：{0}</entry>
+</properties>

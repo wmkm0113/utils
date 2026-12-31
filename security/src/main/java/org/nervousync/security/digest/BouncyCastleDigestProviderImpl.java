@@ -90,7 +90,7 @@ public final class BouncyCastleDigestProviderImpl implements DigestProvider {
 		 */
 		DigestAdapterImpl(@Nonnull final CipherConfig cipherConfig) throws CryptoException {
 			if (StringUtils.isEmpty(cipherConfig.algorithm())) {
-				throw new CryptoException(0x00000015000DL);
+				throw new CryptoException(0x000000150010L);
 			}
 			this.macMode = cipherConfig.algorithm().toUpperCase(Locale.ROOT).contains("HMAC");
 			if (this.macMode) {
@@ -137,7 +137,7 @@ public final class BouncyCastleDigestProviderImpl implements DigestProvider {
 					return this.digest.digest();
 				}
 			} catch (Exception e) {
-				throw new CryptoException(0x000000150001L, e);
+				throw new CryptoException(0x000000150011L, e);
 			} finally {
 				this.reset();
 			}
@@ -148,7 +148,7 @@ public final class BouncyCastleDigestProviderImpl implements DigestProvider {
 			try {
 				return Arrays.equals(this.macMode ? this.finishHmac() : this.digest.digest(), signature);
 			} catch (Exception e) {
-				throw new CryptoException(0x000000150001L, e);
+				throw new CryptoException(0x000000150012L, e);
 			} finally {
 				this.reset();
 			}
@@ -194,7 +194,7 @@ public final class BouncyCastleDigestProviderImpl implements DigestProvider {
 
 		private MessageDigest initDigest(final String algorithm) throws CryptoException {
 			if (StringUtils.isEmpty(algorithm)) {
-				throw new CryptoException(0x00000015000DL, algorithm);
+				throw new CryptoException(0x000000150010L);
 			}
 			return switch (algorithm.toUpperCase(Locale.ROOT)) {
 				case "MD5" -> new MD5.Digest();

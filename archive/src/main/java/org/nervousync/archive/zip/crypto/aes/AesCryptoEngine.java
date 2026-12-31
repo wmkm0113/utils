@@ -132,10 +132,10 @@ public final class AesCryptoEngine extends CryptoEngine {
 	 */
 	public byte[] calculateAuthentication() throws IOException {
 		if (!this.finished) {
-			throw new IOException("AES crypto engine has not finished");
+			throw new ArchiveException(0x0000001A0203L);
 		}
 		if (this.closed) {
-			throw new IOException("AES crypto engine closed");
+			throw new ArchiveException(0x0000001A0202L);
 		}
 		return this.authentication.clone();
 	}
@@ -162,7 +162,7 @@ public final class AesCryptoEngine extends CryptoEngine {
 		byte[] fullMac = this.macBasedPRF.finish();
 		try {
 			if (fullMac.length < ZipGlobals.AES_AUTH_LENGTH) {
-				throw new IOException("Invalid HMAC-SHA1 result length");
+				throw new ArchiveException(0x0000001A0262L);
 			}
 			RawUtils.clear(this.authentication);
 			this.authentication = Arrays.copyOf(fullMac, ZipGlobals.AES_AUTH_LENGTH);

@@ -17,6 +17,7 @@
 
 package org.nervousync.compress.impl;
 
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.archive.ArchiveEntry;
 import org.nervousync.archive.ArchiveFile;
 import org.nervousync.archive.core.ResourceReader;
@@ -46,7 +47,7 @@ public final class EnhanceCompressOperatorImpl implements CompressOperator {
 			ResourceReader resourceReader = archiveFile.openReader(entry).orElseThrow();
 			return resourceReader.openStream();
 		} catch (Exception e) {
-			throw (e instanceof IOException) ? (IOException) e : new IOException(e);
+			throw ArchiveException.propagate(0x0000001A039BL, e);
 		}
 	}
 
@@ -59,7 +60,7 @@ public final class EnhanceCompressOperatorImpl implements CompressOperator {
 			ResourceReader resourceReader = archiveFile.openReader(entry).orElseThrow();
 			return IOUtils.readBytes(resourceReader.openStream());
 		} catch (Exception e) {
-			throw (e instanceof IOException) ? (IOException) e : new IOException(e);
+			throw ArchiveException.wrap(0x0000001A039CL, e);
 		}
 	}
 
@@ -70,7 +71,7 @@ public final class EnhanceCompressOperatorImpl implements CompressOperator {
 						     ZipOptions.newBuilder().build())) {
 			return archiveFile.entry(targetPath.getEntryPath()).map(ArchiveEntry::getCompressedSize).orElseThrow();
 		} catch (Exception e) {
-			throw (e instanceof IOException) ? (IOException) e : new IOException(e);
+			throw ArchiveException.wrap(0x0000001A039DL, e);
 		}
 	}
 
@@ -81,7 +82,7 @@ public final class EnhanceCompressOperatorImpl implements CompressOperator {
 						     ZipOptions.newBuilder().build())) {
 			return archiveFile.entry(targetPath.getEntryPath()).isPresent();
 		} catch (Exception e) {
-			throw (e instanceof IOException) ? (IOException) e : new IOException(e);
+			throw ArchiveException.wrap(0x0000001A039EL, e);
 		}
 	}
 }

@@ -18,6 +18,7 @@
 package org.nervousync.archive.tar;
 
 import jakarta.annotation.Nonnull;
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.archive.enumerations.CompressionFraming;
 import org.nervousync.commons.Globals;
 import org.nervousync.exceptions.builder.BuilderException;
@@ -155,7 +156,7 @@ public final class TarOptions {
 				volumeName += ".bz2";
 				break;
 			default:
-				throw new IOException("Unsupported TAR compression framing: " + this.framing);
+				throw new ArchiveException(0x0000001A0335L, this.framing);
 		}
 		if (this.splitArchive) {
 			if (number < 1 || number > 999999) {

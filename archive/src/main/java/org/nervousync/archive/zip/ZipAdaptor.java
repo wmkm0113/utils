@@ -272,7 +272,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 				for (GeneralFileHeader fileHeader : this.centralDirectory.getFileHeaders()) {
 					String entryPath = fileHeader.getEntryPath();
 					if (StringUtils.isEmpty(entryPath)) {
-						throw new ArchiveException(0x0000001A0001L);
+						throw new ArchiveException(0x0000001A0101L);
 					}
 
 					int nameCharacters = entryPath.codePointCount(0, entryPath.length());
@@ -316,7 +316,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 				} catch (Exception ex) {
 					e.addSuppressed(ex);
 				}
-				throw e;
+				throw ArchiveException.propagate(0x0000001A03AEL, e);
 			}
 		} else {
 			this.centralDirectory = new CentralDirectory(zipOptions.getDuplicatePolicy());
@@ -380,7 +380,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 				this.publishStagedVolumes(publishFiles, originalVolumes, outputDirectory.resolve("backup"));
 			} catch (IOException | RuntimeException | Error e) {
 				preserveRecovery = true;
-				throw e;
+				throw ArchiveException.propagate(0x0000001A03B6L, e);
 			}
 			finished = true;
 		} finally {
@@ -444,7 +444,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 	@Nonnull
 	public Optional<ResourceWriter> openWriter(final String entryPath, final String comment) throws IOException {
 		if (OpenMode.READ == this.openMode()) {
-			throw new ArchiveException(0x0000001A0002L);
+			throw new ArchiveException(0x0000001A0102L);
 		}
 		this.ensureActive();
 		String path = checkedEntryPath(entryPath);
@@ -472,7 +472,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 				writer.write(filePath);
 				writer.finish();
 			} catch (Exception e) {
-				throw (e instanceof IOException) ? (IOException) e : new IOException(e);
+				throw ArchiveException.propagate(0x0000001A0396L, e);
 			}
 		}
 	}
@@ -1022,7 +1022,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 					options.isVerify() && ZipAdaptor.verifyCRC(fileHeader));
 		} catch (IOException | RuntimeException e) {
 			IOUtils.closeStream(inputStream);
-			throw e;
+			throw ArchiveException.propagate(0x0000001A03B7L, e);
 		}
 	}
 
@@ -1187,7 +1187,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 				if (strict) {
 					throw new ArchiveException(0x0000001A001EL);
 				} else {
-					LOGGER.warn("Zip64_End_Central_Directory_Protection_Structure_Invalid");
+					LOGGER.warn("Zip64_End_Of_Directory_Protection_Invalid");
 				}
 			}
 			int hashEnd = 28 + hashLength;
@@ -1229,7 +1229,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 	                                                 final InputStream input, final ArchiveOptions options,
 	                                                 final ZipOptions zipOptions) throws IOException {
 		if (entry.getEntryType() != EntryType.FILE || entry.getUncompressedSize() < -1L) {
-			throw new IOException("Expected a regular ZIP file with a non-negative size or -1");
+			throw new ArchiveException(0x0000001A0243L);
 		}
 		String path = checkedEntryPath(entry.getEntryPath());
 		Path payload = Files.createTempFile("nervousync-zip-entry-", ".tmp");
@@ -1292,7 +1292,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 					try (ResourceReader reader = adaptor.openReader(fileHeader)) {
 						reader.extract(target, options);
 					} catch (Exception e) {
-						throw (e instanceof IOException) ? (IOException) e : new IOException(e);
+						throw ArchiveException.propagate(0x0000001A0397L, e);
 					}
 					break;
 				case SYMBOLIC_LINK:
@@ -1300,7 +1300,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 						try (ResourceReader reader = adaptor.openReader(fileHeader)) {
 							adaptor.createLink(target, root, reader, fileHeader, options);
 						} catch (Exception e) {
-							throw (e instanceof IOException) ? (IOException) e : new IOException(e);
+							throw ArchiveException.propagate(0x0000001A0397L, e);
 						}
 					} else {
 						if (skipUnsafeEntry(options, 0x0000001A0038L, fileHeader.getEntryPath())) {
@@ -1324,7 +1324,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 			throw e;
 		} catch (IOException e) {
 			if (!options.isContinueOnError()) {
-				throw e;
+				throw ArchiveException.propagate(0x0000001A0397L, e);
 			}
 		}
 	}
@@ -1368,7 +1368,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 				if (options.getUnsafePolicy() == UnsafePolicy.SKIP) {
 					continue;
 				}
-				throw e;
+				throw ArchiveException.propagate(0x0000001A0397L, e);
 			}
 
 			try {
@@ -1382,7 +1382,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 						try (ResourceReader reader = this.openReader(fileHeader)) {
 							reader.extract(target, options);
 						} catch (Exception e) {
-							throw (e instanceof IOException) ? (IOException) e : new IOException(e);
+							throw ArchiveException.propagate(0x0000001A0397L, e);
 						}
 						break;
 					case SYMBOLIC_LINK:
@@ -1395,7 +1395,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 						try (ResourceReader reader = this.openReader(fileHeader)) {
 							this.createLink(target, root, reader, fileHeader, options);
 						} catch (Exception e) {
-							throw (e instanceof IOException) ? (IOException) e : new IOException(e);
+							throw ArchiveException.propagate(0x0000001A0397L, e);
 						}
 						break;
 					case HARD_LINK:
@@ -1412,7 +1412,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 				throw e;
 			} catch (IOException e) {
 				if (!options.isContinueOnError()) {
-					throw e;
+					throw ArchiveException.propagate(0x0000001A0397L, e);
 				}
 			}
 		}
@@ -1425,7 +1425,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 				EntryMetaData.applyDosAttributes(entry.getKey(), entry.getValue(), options);
 			} catch (IOException e) {
 				if (!options.isContinueOnError()) {
-					throw e;
+					throw ArchiveException.propagate(0x0000001A0397L, e);
 				}
 			}
 		}
@@ -1434,7 +1434,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 	@Override
 	public void renameEntry(final String sourcePath, final String targetPath) throws IOException {
 		if (this.openMode() != OpenMode.EDIT) {
-			throw new ArchiveException(0x0000001A0003L);
+			throw new ArchiveException(0x0000001A0103L);
 		}
 		this.ensureActive();
 		String source = checkedEntryPath(sourcePath);
@@ -1445,7 +1445,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 		}
 		GeneralFileHeader header = this.centralDirectory.header(source);
 		if (header == null || header.entryType() != EntryType.FILE) {
-			throw new IOException("Expected an indexed regular ZIP entry: " + source);
+			throw new ArchiveException(0x0000001A0246L, source);
 		}
 		if (source.equals(target)) {
 			return;
@@ -1453,16 +1453,16 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 		if (target.endsWith(ZipGlobals.DEFAULT_ZIP_PAGE_SEPARATOR)
 				|| target.contains("//") || target.equals(".") || target.contains("/./")
 				|| target.startsWith("./") || target.endsWith("/.")) {
-			throw new IOException("Expected a ZIP file path: " + target);
+			throw new ArchiveException(0x0000001A023CL, target);
 		}
 		if (this.zip64EndCentralDirectory != null && this.zip64EndCentralDirectory.getProtection() != null) {
-			throw new IOException("Renaming entries with a protected ZIP central directory is unsupported");
+			throw new ArchiveException(0x0000001A02E9L);
 		}
 		this.ensureRenamePathAvailable(source);
 		this.ensureRenamePathAvailable(target);
 		if (this.newEntries.containsKey(source) || this.registerWriters.containsKey(source)
 				|| this.removeEntries.contains(header.getEntryPath())) {
-			throw new IOException("ZIP entry has pending edits: " + source);
+			throw new ArchiveException(0x0000001A0363L, source);
 		}
 		for (String removedPath : this.removeEntries) {
 			String path = safePath(removedPath);
@@ -1470,35 +1470,35 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 			if (removedHeader != null && removedHeader.entryType() == EntryType.DIRECTORY) {
 				String prefix = padding(path);
 				if (target.startsWith(prefix)) {
-					throw new IOException("ZIP rename destination is inside a directory pending removal: " + target);
+					throw new ArchiveException(0x0000001A0371L, target);
 				}
 			}
 		}
 		for (String existing : this.entries.keySet()) {
 			if (renamePathsConflict(existing, target)) {
-				throw new IOException("ZIP rename destination conflicts with an indexed entry: " + target);
+				throw new ArchiveException(0x0000001A036FL, target);
 			}
 		}
 		for (String pending : this.newEntries.keySet()) {
 			if (renamePathsConflict(pending, target)) {
-				throw new IOException("ZIP rename destination conflicts with a pending entry: " + target);
+				throw new ArchiveException(0x0000001A036DL, target);
 			}
 		}
 		for (String pending : this.registerWriters.keySet()) {
 			if (renamePathsConflict(pending, target)) {
-				throw new IOException("ZIP rename destination conflicts with a pending writer: " + target);
+				throw new ArchiveException(0x0000001A036EL, target);
 			}
 		}
 		for (GeneralFileHeader member : this.centralDirectory.entryHeaders()) {
 			String linkTarget = member.hardLinkTarget(this.options.getCharset());
 			if (linkTarget != null && source.equals(safePath(linkTarget))) {
-				throw new IOException("ZIP entry is the target of an archived hard link: " + source);
+				throw new ArchiveException(0x0000001A0364L, source);
 			}
 		}
 		Charset charset = header.utf8Encoded() ? StandardCharsets.UTF_8 : this.options.getCharset();
 		int length = charset.newEncoder().encode(CharBuffer.wrap(target)).remaining();
 		if (length > ZipGlobals.ZIP_16_LIMIT || target.length() > this.options.getArchiveLimit().getMaxNameCharacters()) {
-			throw new IOException("ZIP rename destination exceeds the entry name limit: " + target);
+			throw new ArchiveException(0x0000001A0370L, target);
 		}
 		this.renamedEntries.put(header.getEntryPath(), target);
 	}
@@ -1517,19 +1517,19 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 	 */
 	private void renameTree(final String source, final String target) throws IOException {
 		if (!target.endsWith(ZipGlobals.DEFAULT_ZIP_PAGE_SEPARATOR)) {
-			throw new IOException("Expected a directory destination ending in /");
+			throw new ArchiveException(0x0000001A023DL);
 		}
 		for (String root : List.of(source, target)) {
 			if (root.contains("//") || (ZipGlobals.DEFAULT_ZIP_PAGE_SEPARATOR + root).contains("/./")) {
-				throw new IOException("Invalid ZIP directory path: " + root);
+				throw new ArchiveException(0x0000001A028CL, root);
 			}
 			this.ensureRenamePathAvailable(root);
 		}
 		if (this.zip64EndCentralDirectory != null && this.zip64EndCentralDirectory.getProtection() != null) {
-			throw new IOException("Protected ZIP central directory");
+			throw new ArchiveException(0x0000001A02E2L);
 		}
 		if (!source.equals(target) && (target.startsWith(source) || source.startsWith(target))) {
-			throw new IOException("Overlapping ZIP directory paths");
+			throw new ArchiveException(0x0000001A02D7L);
 		}
 		for (Collection<String> paths : List.of(this.newEntries.keySet(),
 				this.registerWriters.keySet(), this.removeEntries, this.renamedEntries.keySet(),
@@ -1539,7 +1539,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 				if (path.startsWith(source) || path.startsWith(target)
 						|| source.startsWith(prefix)
 						|| target.startsWith(prefix)) {
-					throw new IOException("Pending edit overlaps ZIP directory: " + path);
+					throw new ArchiveException(0x0000001A02E1L, path);
 				}
 			}
 		}
@@ -1549,12 +1549,12 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 			String path = safePath(header.getEntryPath());
 			String link = header.hardLinkTarget(this.options.getCharset());
 			if (link != null && safePath(link).startsWith(source)) {
-				throw new IOException("Directory contains an archived hard-link target: " + link);
+				throw new ArchiveException(0x0000001A0228L, link);
 			}
 			if (!path.startsWith(source)) {
 				if (path.startsWith(target) || renamePathsConflict(path, target)
 						|| path.equals(source.substring(0, source.length() - 1))) {
-					throw new IOException("Conflicting ZIP entry: " + path);
+					throw new ArchiveException(0x0000001A021CL, path);
 				}
 				continue;
 			}
@@ -1565,12 +1565,12 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 					|| (ZipGlobals.DEFAULT_ZIP_PAGE_SEPARATOR + destination + ZipGlobals.DEFAULT_ZIP_PAGE_SEPARATOR).contains("/./")
 					|| charset.newEncoder().encode(CharBuffer.wrap(destination)).remaining() > ZipGlobals.ZIP_16_LIMIT
 					|| destination.length() > this.options.getArchiveLimit().getMaxNameCharacters()) {
-				throw new IOException("Invalid or duplicate ZIP destination: " + destination);
+				throw new ArchiveException(0x0000001A029CL, destination);
 			}
 			planned.put(header.getEntryPath(), destination);
 		}
 		if (planned.isEmpty()) {
-			throw new IOException("Missing ZIP directory: " + source);
+			throw new ArchiveException(0x0000001A02BEL, source);
 		}
 		if (!source.equals(target)) {
 			this.renamedEntries.putAll(planned);
@@ -1592,12 +1592,12 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 	private void ensureRenamePathAvailable(final String path) throws IOException {
 		for (String root : this.reservedTreeRoots) {
 			if (path.startsWith(root) || root.startsWith(padding(path))) {
-				throw new IOException("Path overlaps a staged directory rename: " + path);
+				throw new ArchiveException(0x0000001A02E0L, path);
 			}
 		}
 		for (Map.Entry<String, String> rename : this.renamedEntries.entrySet()) {
 			if (renamePathsConflict(safePath(rename.getKey()), path) || renamePathsConflict(rename.getValue(), path)) {
-				throw new IOException("ZIP entry conflicts with a pending rename: " + path);
+				throw new ArchiveException(0x0000001A035FL, path);
 			}
 		}
 	}
@@ -1625,7 +1625,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 	@Override
 	public void remove(final ArchiveEntry archiveEntry) throws IOException {
 		if (OpenMode.EDIT != this.openMode()) {
-			throw new ArchiveException(0x0000001A0003L);
+			throw new ArchiveException(0x0000001A0103L);
 		}
 		this.ensureActive();
 		this.ensureRenamePathAvailable(safePath(archiveEntry.getEntryPath()));
@@ -1633,7 +1633,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 			String prefix = padding(safePath(archiveEntry.getEntryPath()));
 			for (Map.Entry<String, String> rename : this.renamedEntries.entrySet()) {
 				if (safePath(rename.getKey()).startsWith(prefix) || rename.getValue().startsWith(prefix)) {
-					throw new IOException("ZIP directory contains a pending rename: " + prefix);
+					throw new ArchiveException(0x0000001A035EL, prefix);
 				}
 			}
 		}
@@ -1656,7 +1656,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 		}
 
 		if (OpenMode.READ == this.openMode()) {
-			throw new ArchiveException(0x0000001A0002L);
+			throw new ArchiveException(0x0000001A0102L);
 		}
 
 		if (this.state != SessionState.ACTIVE) {
@@ -1698,17 +1698,17 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 			this.renamedEntries.clear();
 		} catch (IOException | RuntimeException e) {
 			this.state = SessionState.FAILED;
-			throw e;
+			throw ArchiveException.propagate(0x0000001A03A3L, e);
 		}
 	}
 
 	@Override
 	public void rollback() throws IOException {
 		if (OpenMode.READ == this.openMode()) {
-			throw new ArchiveException(0x0000001A0002L);
+			throw new ArchiveException(0x0000001A0102L);
 		}
 		if (this.state == SessionState.COMMITTED) {
-			throw new IOException("Archive has already been committed");
+			throw new ArchiveException(0x0000001A0208L);
 		}
 
 		this.state = SessionState.ROLLED_BACK;
@@ -1731,7 +1731,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 			try {
 				this.closePendingWriters();
 			} catch (IOException | RuntimeException e) {
-				failure = (e instanceof IOException) ? (IOException) e : new IOException(e);
+				failure = ArchiveException.wrap(0x0000001A0398L, e);
 			}
 
 			try {
@@ -1739,7 +1739,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 				this.deleteUncommittedTarget();
 			} catch (IOException | RuntimeException e) {
 				if (failure == null) {
-					failure = (e instanceof IOException) ? (IOException) e : new IOException(e);
+					failure = ArchiveException.wrap(0x0000001A0398L, e);
 				} else {
 					failure.addSuppressed(e);
 				}
@@ -1749,7 +1749,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 				this.deleteWorkspace();
 			} catch (IOException | RuntimeException e) {
 				if (failure == null) {
-					failure = (e instanceof IOException) ? (IOException) e : new IOException(e);
+					failure = ArchiveException.wrap(0x0000001A0398L, e);
 				} else {
 					failure.addSuppressed(e);
 				}
@@ -1768,7 +1768,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 		}
 
 		if (failure != null) {
-			throw failure;
+			throw ArchiveException.wrap(0x0000001A0398L, failure);
 		}
 	}
 
@@ -1902,7 +1902,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 			throw e;
 		} catch (IOException e) {
 			if (!options.isContinueOnError()) {
-				throw e;
+				throw ArchiveException.propagate(0x0000001A03B8L, e);
 			}
 		}
 	}
@@ -2127,7 +2127,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 
 		byte[] commentBytes = endCentralDirectoryRecord.getCommentBytes();
 		if (commentBytes.length > ZipGlobals.ZIP_16_LIMIT) {
-			throw new IOException("ZIP archive comment exceeds 65535 bytes");
+			throw new ArchiveException(0x0000001A035BL);
 		}
 
 		final long endOfCentralDirectoryLength = 22L + commentBytes.length;
@@ -2147,7 +2147,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 			case AUTO -> required;
 			case NEVER -> {
 				if (required) {
-					throw new IOException("ZIP64 is required, but Zip64Mode is NEVER");
+					throw new ArchiveException(0x0000001A0375L);
 				}
 				yield false;
 			}
@@ -2196,7 +2196,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 
 			byte[] recordBytes = record.toByteArray(protection);
 			if (recordBytes.length != length) {
-				throw new IOException("Unexpected ZIP64 EOCD record length");
+				throw new ArchiveException(0x0000001A032BL);
 			}
 
 			outputStream.write(recordBytes);
@@ -3196,7 +3196,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 	@Nonnull
 	private static String checkedEntryPath(final String entryPath) throws IOException {
 		if (entryPath == null || StringUtils.isEmpty(entryPath.trim())) {
-			throw new ArchiveException(0x0000001A0001L);
+			throw new ArchiveException(0x0000001A0101L);
 		}
 		String path = StringUtils.replace(entryPath.trim(), "\\", ZipGlobals.DEFAULT_ZIP_PAGE_SEPARATOR);
 		validateEntryPath(path);
@@ -3269,7 +3269,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 				if (mode.useCertificate()) {
 					StrongDecryptionHeader sourceHeader = this.centralDecryptionHeader;
 					if (sourceHeader == null || sourceHeader.recipients() == null) {
-						throw new IOException("Missing source recipient metadata");
+						throw new ArchiveException(0x0000001A02C3L);
 					}
 					StrongKey.verifyRecipients(sourceHeader.recipients(), this.zipOptions.getCentralDirectoryRecipients());
 					optionsBuilder.centralDirectoryCrypto(protection.getAlgorithm(), protection.getKeyBitLength(),
@@ -3280,7 +3280,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 				}
 
 				if (StrongKey.writeFlags(protection.getAlgorithm(), mode) != protection.getFlags()) {
-					throw new IOException("Rewriting this source wrapping profile requires an explicit re-encryption policy");
+					throw new ArchiveException(0x0000001A02EAL);
 				}
 			}
 
@@ -3307,7 +3307,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 			return;
 		}
 		if (!Files.isRegularFile(target, LinkOption.NOFOLLOW_LINKS) || Files.size(target) != 0L) {
-			throw new IOException("Unexpected ZIP placeholder: " + target);
+			throw new ArchiveException(0x0000001A0329L, target);
 		}
 		Files.deleteIfExists(target);
 	}
@@ -3338,7 +3338,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 		String entryKey = StringUtils.replace(archiveEntry.getEntryPath(),
 				"\\", ZipGlobals.DEFAULT_ZIP_PAGE_SEPARATOR);
 		if (StringUtils.isEmpty(entryKey)) {
-			throw new ArchiveException(0x0000001A0001L);
+			throw new ArchiveException(0x0000001A0101L);
 		}
 		if (this.entries.containsKey(entryKey)) {
 			switch (this.zipOptions.getDuplicatePolicy()) {
@@ -3489,10 +3489,8 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 				throw new ArchiveException(0x0000001A0032L);
 			}
 			return outputStream.toString(options.getCharset());
-		} catch (IOException e) {
-			throw e;
 		} catch (Exception e) {
-			throw new IOException(e);
+			throw ArchiveException.wrap(0x0000001A0399L, e);
 		}
 	}
 
@@ -3800,7 +3798,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 			return !skipUnsafeEntry(options, 0x0000001A0036L, header.getEntryPath());
 		}
 		if (!attrs.isRegularFile()) {
-			throw new IOException("Hard-link source is not a regular file: " + source);
+			throw new ArchiveException(0x0000001A024DL, source);
 		}
 		return this.publishLink(root, target, source, false, header, options);
 	}
@@ -3845,7 +3843,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 				throw e;
 			} catch (IOException e) {
 				if (!options.isContinueOnError()) {
-					throw e;
+					throw ArchiveException.propagate(0x0000001A03B9L, e);
 				}
 				available.put(target, false);
 			}
@@ -3865,7 +3863,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 
 			boolean cycle = pending.containsKey(current) && !available.containsKey(current);
 			if (cycle && !options.isContinueOnError()) {
-				throw new IOException("Cyclic ZIP hard-link dependency: " + current);
+				throw new ArchiveException(0x0000001A0224L, current);
 			}
 
 			boolean sourceAvailable = !cycle && available.getOrDefault(current, true);
@@ -3880,7 +3878,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 						throw e;
 					} catch (IOException e) {
 						if (!options.isContinueOnError()) {
-							throw e;
+							throw ArchiveException.propagate(0x0000001A03B9L, e);
 						}
 						sourceAvailable = false;
 					}
@@ -3956,7 +3954,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 						Files.move(temporary, target, StandardCopyOption.REPLACE_EXISTING);
 					} catch (IOException replacementFailure) {
 						replacementFailure.addSuppressed(atomicFailure);
-						throw replacementFailure;
+						throw ArchiveException.propagate(0x0000001A03BAL, replacementFailure);
 					}
 				}
 				return true;
@@ -3964,7 +3962,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 				Files.deleteIfExists(temporary);
 			}
 		}
-		throw new IOException("Unable to stage ZIP link: " + target);
+		throw new ArchiveException(0x0000001A0326L, target);
 	}
 
 	/**
@@ -4051,7 +4049,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 		Charset encoding = fileHeader.utf8Encoded() ? StandardCharsets.UTF_8 : charset;
 		int nameLength = fileHeader.getEntryPath().getBytes(encoding).length;
 		if (nameLength == 0 || nameLength > 0xFFFF) {
-			throw new IOException("Invalid ZIP entry name length: " + nameLength);
+			throw new ArchiveException(0x0000001A028FL, nameLength);
 		}
 
 		List<ExtraDataRecord> centralExtras =
@@ -4068,7 +4066,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 		for (ExtraDataRecord record : centralExtras) {
 			int length = record.dataBytes().length;
 			if (length > 0xFFFF - extraLength - 4) {
-				throw new IOException("ZIP central extra fields exceed 65535 bytes");
+				throw new ArchiveException(0x0000001A035CL);
 			}
 			extraLength += 4 + length;
 		}
@@ -4463,7 +4461,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 				writer.abort();
 				writer.close();
 			} catch (IOException | RuntimeException e) {
-				IOException ex = (e instanceof IOException) ? (IOException) e : new IOException(e);
+				IOException ex = ArchiveException.wrap(0x0000001A039AL, e);
 				if (failure == null) {
 					failure = ex;
 				} else {
@@ -4473,7 +4471,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 		}
 
 		if (failure != null) {
-			throw failure;
+			throw ArchiveException.wrap(0x0000001A039AL, failure);
 		}
 
 		this.registerWriters.clear();
@@ -4509,7 +4507,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 
 		if (!Objects.equals(root.getParent(), expectedParent)
 				|| !root.getFileName().toString().startsWith(".nervousync-zip-")) {
-			throw new IOException("Unexpected ZIP workspace: " + root);
+			throw new ArchiveException(0x0000001A032AL, root);
 		}
 
 		if (Files.exists(root, LinkOption.NOFOLLOW_LINKS)) {
@@ -4537,7 +4535,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 		public FileVisitResult postVisitDirectory(@Nonnull Path directory, IOException failure)
 				throws IOException {
 			if (failure != null) {
-				throw failure;
+				throw ArchiveException.propagate(0x0000001A03BBL, failure);
 			}
 
 			Files.delete(directory);
@@ -4733,7 +4731,7 @@ public final class ZipAdaptor extends ArchiveAdaptor {
 			}
 
 			if (failure != null) {
-				throw failure;
+				throw ArchiveException.propagate(0x0000001A03B5L, failure);
 			}
 		}
 

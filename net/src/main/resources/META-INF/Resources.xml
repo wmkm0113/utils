@@ -18,14 +18,12 @@
 
 <!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
 <properties>
-    <entry key="Unknown_Http_Method">Unknown HTTP request method</entry>
-    <entry key="Unknown_Path_Restful_Service_Method">Unknown Restful service request path</entry>
-    <entry key="Parse_Certificate_Error">An exception occurred while parsing the certificate store</entry>
+    <entry key="Parse_Certificate_Error">Failed to load the certificate store or initialize the key manager.</entry>
     <entry key="Init_Trust_Manager_Certificate_Error">An exception occurred while initializing the trust certificate manager</entry>
     <entry key="NotFound_X509TrustManager_Certificate_Error">No x509 trust certificate manager found</entry>
-    <entry key="Service_Config_Error">Unknown parameter name or path parameter value is null! </entry>
+    <entry key="Service_Config_Error">A path parameter name or value is missing.</entry>
     <entry key="Service_Method_Error">Method not supported! Method type: {0}</entry>
-    <entry key="Service_Invoke_Error">Invoke service error! Error message: {0}</entry>
+    <entry key="Service_Invoke_Error">Service request failed: {0}</entry>
     <entry key="SNMP_Parameter_Invalid_Error">Invalid arguments for SNMP operator</entry>
     <entry key="Upload_File_Not_Found_Error">Uploaded file not found</entry>
     <entry key="Entity_List_Empty_Debug">The list of request parameters is empty</entry>
@@ -46,5 +44,13 @@
     <entry key="Size_Write_Files_Debug">Write file size: {0}</entry>
     <entry key="Merge_Files_Error">An error occurs when merging file data</entry>
     <entry key="Read_Block_Files_Debug">Current block index: {0}, read length: {1}</entry>
-    <entry key="Read_Files_Error">An error occurs when reading file data</entry>
+    <entry key="Read_Trust_Certificates_Error">Failed to read certificates from the trust store.</entry>
+    <entry key="Service_Execution_Error">An exception occurred while invoking the service.</entry>
+    <entry key="Request_Resolve_IP_Count">Resolve domain {0} receive address count {1}</entry>
+    <entry key="Accept_Data_Types">Accept data types: {0}</entry>
+    <entry key="Service_Request_Path_Debug">Service request path: {0}</entry>
+    <entry key="Service_Request_Header_Debug">Request headers: {0}</entry>
+    <entry key="Service_Request_Query_Parameters_Debug">Request query parameters: {0}</entry>
+    <entry key="Service_Request_Matrix_Parameters_Debug">Request matrix parameters: {0}</entry>
+    <entry key="Archive_SMB_Staging_Cleanup_Error">Archive published but SMB staging cleanup failed.</entry>
 </properties>

@@ -17,6 +17,7 @@
 
 package org.nervousync.archive.zip;
 
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -150,8 +151,9 @@ final class LZMACodecTest {
             @Override public void close() throws IOException { this.closes++; throw new IOException("close failure"); }
         }
         Broken broken = new Broken(); LZMAOutputStream output = LZMAOutputStream.raw(broken, 0, true); output.write(new byte[100]);
-        IOException failure = assertThrows(IOException.class, output::close);
-        assertEquals("write failure", failure.getMessage()); assertEquals(1, failure.getSuppressed().length);
+        ArchiveException failure = assertThrows(ArchiveException.class, output::close);
+        assertEquals(0x0000001A03A8L, failure.getErrorCode());
+        assertEquals("write failure", failure.getCause().getMessage()); assertEquals(1, failure.getSuppressed().length);
         assertEquals(1, broken.closes); output.close();
     }
 
@@ -179,7 +181,8 @@ final class LZMACodecTest {
         ByteArrayOutputStream packed = new ByteArrayOutputStream();
         try (LZMAOutputStream output = LZMAOutputStream.raw(packed, 0, true)) { output.write(new byte[1000]); }
         for (int offset = 0; offset < packed.size(); offset++) for (int bit = 0; bit < 8; bit++) {
-            byte[] damaged = packed.toByteArray(); damaged[offset] ^= 1 << bit;
+            byte[] damaged = packed.toByteArray();
+	        damaged[offset] = (byte) (damaged[offset] ^ 1 << bit);
             try (InputStream input = LZMAInputStream.raw(new ByteArrayInputStream(damaged), 93, 65536, 1000, true, 65536)) {
                 assertEquals(1000, input.readAllBytes().length);
             } catch (IOException expected) { /* A corrupt stream must fail with an I/O error. */ }

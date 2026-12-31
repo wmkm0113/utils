@@ -27,6 +27,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * <h2 class="en-US">Internationalization Message Resources Define</h2>
@@ -72,7 +73,7 @@ public final class MessageResource {
 		this.codeKeysMap = new HashMap<>();
 		this.aliasCodeMap = new HashMap<>();
 		this.resourcesMap = new HashMap<>();
-		this.cachedFormaterMap = new HashMap<>();
+		this.cachedFormaterMap = new ConcurrentHashMap<>();
 	}
 
 	/**
@@ -139,23 +140,26 @@ public final class MessageResource {
 	 */
 	public String findMessage(final String messageKey, final String languageCode,
 	                          final String defaultLanguage, final Object... collections) {
-		if (LocaleUtils.isEmpty(languageCode)) {
-			return Globals.DEFAULT_VALUE_STRING;
+		// Use the same resolved locale for the pattern and its named arguments.
+		for (String requested : new String[]{languageCode, defaultLanguage, "en-US"}) {
+			if (LocaleUtils.isEmpty(requested)) {
+				continue;
+			}
+			String locale = this.resourcesMap.containsKey(identifyKey(messageKey, requested))
+					? requested : this.aliasCodeMap.getOrDefault(requested, requested);
+			String key = identifyKey(messageKey, locale);
+			BundleMessage message = this.resourcesMap.get(key);
+			if (message != null && LocaleUtils.notBlank(message.getPattern())) {
+				MessageFormat formatter = this.cachedFormaterMap.computeIfAbsent(key,
+						ignored -> new MessageFormat(message.getPattern(), LocaleUtils.parseLocale(locale)));
+				return format(message, formatter.clone(), collections);
+			}
 		}
-		MessageFormat messageFormat = this.retrieveFormatter(messageKey, languageCode);
-		if (messageFormat == null) {
-			messageFormat = this.retrieveFormatter(messageKey, defaultLanguage);
-		}
-		if (messageFormat == null) {
-			return Globals.DEFAULT_VALUE_STRING;
-		}
-		BundleMessage bundleMessage = this.resourcesMap.get(identifyKey(messageKey, languageCode));
-		if (bundleMessage == null && this.aliasCodeMap.containsKey(languageCode)) {
-			bundleMessage = this.resourcesMap.get(identifyKey(messageKey, this.aliasCodeMap.get(languageCode)));
-		}
-		if (bundleMessage == null) {
-			return Globals.DEFAULT_VALUE_STRING;
-		}
+		return Globals.DEFAULT_VALUE_STRING;
+	}
+
+	private static String format(final BundleMessage bundleMessage, final MessageFormat messageFormat,
+	                             final Object[] collections) {
 		if (bundleMessage.getArguments() == null || bundleMessage.getArguments().isEmpty()) {
 			return messageFormat.format(collections);
 		} else {
@@ -166,36 +170,6 @@ public final class MessageResource {
 				index++;
 			}
 			return messageFormat.format(argumentsMap);
-		}
-	}
-
-	/**
-	 * <h3 class="en-US">Retrieve message formatter instance</h3>
-	 * <h3 class="zh-CN">读取信息格式化器实例对象</h3>
-	 *
-	 * @param messageKey   <span class="en-US">Message identify key</span>
-	 *                     <span class="zh-CN">信息识别键值</span>
-	 * @param languageCode <span class="en-US">Language code</span>
-	 *                     <span class="zh-CN">语言代码</span>
-	 * @return <span class="en-US">Retrieved message formatter instance or <code>null</code> if argument messageKey is <code>null</code> or empty string</span>
-	 * <span class="zh-CN">读取的信息格式化器实例对象，如果参数 messageKey 未找到或为空字符串，则返回 <code>null</code></span>
-	 */
-	private MessageFormat retrieveFormatter(final String messageKey, final String languageCode) {
-		if (LocaleUtils.isEmpty(messageKey)) {
-			return null;
-		}
-		String identifyKey = identifyKey(messageKey, languageCode);
-		if (this.resourcesMap.containsKey(identifyKey)) {
-			if (!this.cachedFormaterMap.containsKey(identifyKey)) {
-				BundleMessage bundleMessage = this.resourcesMap.get(identifyKey);
-				this.cachedFormaterMap.put(identifyKey,
-						new MessageFormat(bundleMessage.getPattern(), LocaleUtils.parseLocale(languageCode)));
-			}
-			return this.cachedFormaterMap.get(identifyKey);
-		} else {
-			return Optional.ofNullable(this.aliasCodeMap.get(languageCode))
-					.map(aliasCode -> this.retrieveFormatter(messageKey, aliasCode))
-					.orElse(null);
 		}
 	}
 

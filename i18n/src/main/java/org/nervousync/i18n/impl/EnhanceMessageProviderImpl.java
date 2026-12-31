@@ -26,14 +26,14 @@ import org.nervousync.i18n.MessageAgent;
 import org.nervousync.i18n.MessageProvider;
 import org.nervousync.utils.commons.ClassUtils;
 import org.nervousync.utils.i18n.LocaleUtils;
+import org.nervousync.utils.i18n.MultilingualUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
-import java.net.URLDecoder;
-import java.nio.charset.Charset;
+import java.security.CodeSource;
 import java.util.*;
 
 /**
@@ -86,11 +86,13 @@ public final class EnhanceMessageProviderImpl implements MessageProvider {
 	}
 
 	@Override
+	@Nonnull
 	public MessageAgent newAgent(final String groupId, final String bundle) {
-		return this.newAgent(this.bundleKey(groupId, bundle));
+		return this.newAgent(MultilingualUtils.bundleKey(groupId, bundle));
 	}
 
 	@Override
+	@Nonnull
 	public MessageAgent newAgent(final Class<?> clazz) {
 		return this.newAgent(this.bundleKey(clazz));
 	}
@@ -103,7 +105,7 @@ public final class EnhanceMessageProviderImpl implements MessageProvider {
 				LOGGER.error("Load bundle resource error! Resource path: {}", url.getPath());
 				return;
 			}
-			String bundleKey = this.bundleKey(bundleResource.getGroupId(), bundleResource.getBundle());
+			String bundleKey = MultilingualUtils.bundleKey(bundleResource.getGroupId(), bundleResource.getBundle());
 			MessageResource messageResource =
 					this.registeredResources.getOrDefault(bundleKey, new MessageResource());
 			messageResource.updateResource(bundleResource);
@@ -129,9 +131,10 @@ public final class EnhanceMessageProviderImpl implements MessageProvider {
 
 	@Override
 	public void removeBundle(@Nonnull final String groupId, @Nonnull final String bundle) {
-		String bundleKey = this.bundleKey(groupId, bundle);
+		String bundleKey = MultilingualUtils.bundleKey(groupId, bundle);
 		if (LocaleUtils.notBlank(bundleKey)) {
 			this.registeredResources.remove(bundleKey);
+			this.identifyKeyMap.values().removeIf(bundleKey::equals);
 		}
 	}
 
@@ -144,30 +147,9 @@ public final class EnhanceMessageProviderImpl implements MessageProvider {
 	 * @return <span class="en-US">Multilingual message agent instance object</span>
 	 * <span class="zh-CN">国际化信息代理实例对象</span>
 	 */
+	@Nonnull
 	private MessageAgent newAgent(final String bundleKey) {
-		if (LocaleUtils.isEmpty(bundleKey) || DEFAULT_BUNDLE_KEY.equalsIgnoreCase(bundleKey)) {
-			return new EnhanceMessageAgentImpl(null, this.registeredResources.get(DEFAULT_BUNDLE_KEY));
-		}
-		return new EnhanceMessageAgentImpl(this.registeredResources.get(bundleKey),
-				this.registeredResources.get(DEFAULT_BUNDLE_KEY));
-	}
-
-	/**
-	 * <h3 class="en-US">Retrieve resource identify key by given class</h3>
-	 * <h3 class="zh-CN">根据给定的类查找资源唯一识别码</h3>
-	 *
-	 * @param groupId <span class="en-US">Resource group id</span>
-	 *                <span class="zh-CN">资源的组ID</span>
-	 * @param bundle  <span class="en-US">Resource bundle</span>
-	 *                <span class="zh-CN">资源的标识</span>
-	 * @return <span class="en-US">Resource identify key</span>
-	 * <span class="zh-CN">资源唯一识别码</span>
-	 */
-	private String bundleKey(final String groupId, final String bundle) {
-		if (LocaleUtils.isEmpty(groupId) || LocaleUtils.isEmpty(bundle)) {
-			return Globals.DEFAULT_VALUE_STRING;
-		}
-		return groupId + ":" + bundle;
+		return new EnhanceMessageAgentImpl(bundleKey);
 	}
 
 	/**
@@ -178,57 +160,59 @@ public final class EnhanceMessageProviderImpl implements MessageProvider {
 	 *              <span class="zh-CN">类实例对象</span>
 	 */
 	private String bundleKey(@Nonnull final Class<?> clazz) {
-		String jarPath =
-				URLDecoder.decode(
-						Objects.requireNonNull(clazz, "clazz").getProtectionDomain()
-								.getCodeSource().getLocation().getFile(),
-						Charset.defaultCharset());
-		return this.identifyKeyMap.getOrDefault(jarPath, Globals.DEFAULT_VALUE_STRING);
+		CodeSource source = Objects.requireNonNull(clazz, "clazz").getProtectionDomain().getCodeSource();
+		if (source == null || source.getLocation() == null) {
+			return Globals.DEFAULT_VALUE_STRING;
+		}
+		// Keep the encoded URL path, as in registerBundle (spaces, '+' and non-ASCII paths).
+		return this.identifyKeyMap.getOrDefault(source.getLocation().getPath(), Globals.DEFAULT_VALUE_STRING);
 	}
 
-	private static final class EnhanceMessageAgentImpl extends MessageAgent {
+	private final class EnhanceMessageAgentImpl extends MessageAgent {
+		private final String bundleKey;
 
-		/**
-		 * <span class="en-US">Resource information instance object</span>
-		 * <span class="zh-CN">资源信息实例对象</span>
-		 */
-		private final MessageResource messageResource;
-		/**
-		 * <span class="en-US">Default resource information instance object</span>
-		 * <span class="zh-CN">默认的资源信息实例对象</span>
-		 */
-		private final MessageResource defaultResource;
-
-		EnhanceMessageAgentImpl(final MessageResource messageResource, final MessageResource defaultResource) {
-			this.messageResource = messageResource;
-			this.defaultResource = defaultResource;
+		EnhanceMessageAgentImpl(final String bundleKey) {
+			this.bundleKey = bundleKey;
 		}
 
 		@Override
 		public String errorMessage(final long errorCode, final String languageCode, final Object... collections) {
-			String messageKey = Globals.DEFAULT_VALUE_STRING;
-			if (this.messageResource != null) {
-				messageKey = this.messageResource.errorKey(errorCode);
+			String owner = BundleLookup.errorOwner(this.bundleKey, registeredResources.keySet(),
+					candidate -> registeredResources.containsKey(candidate)
+							&& !registeredResources.get(candidate).errorKey(errorCode).isEmpty());
+			MessageResource resource = registeredResources.get(owner);
+			if (resource == null || resource.errorKey(errorCode).isEmpty()) {
+				resource = registeredResources.get(DEFAULT_BUNDLE_KEY);
 			}
-			if (LocaleUtils.isEmpty(messageKey)) {
-				messageKey = this.defaultResource.errorKey(errorCode);
+			if (resource == null || resource.errorKey(errorCode).isEmpty()) {
+				return unknownError(errorCode);
 			}
-			if (LocaleUtils.isEmpty(messageKey)) {
-				return MessageResource.identifyKey(errorCode, languageCode);
+			try {
+				String message = resource.findMessage(resource.errorKey(errorCode), languageCode,
+						LocaleUtils.defaultLanguage(), collections);
+				return LocaleUtils.notBlank(message) ? message : unknownError(errorCode);
+			} catch (IllegalArgumentException e) {
+				return unknownError(errorCode);
 			}
-			return this.findMessage(messageKey, languageCode, collections);
 		}
 
 		@Override
 		public String findMessage(final String messageKey, final String languageCode, final Object... collections) {
-			String message = Globals.DEFAULT_VALUE_STRING;
-			if (this.messageResource != null) {
-				message = this.messageResource.findMessage(messageKey, languageCode, LocaleUtils.defaultLanguage(), collections);
+			String message = this.lookup(this.bundleKey, messageKey, languageCode, collections);
+			if (LocaleUtils.isEmpty(message) && BundleLookup.usesCommons(this.bundleKey, registeredResources.keySet())) {
+				message = this.lookup(BundleLookup.COMMONS, messageKey, languageCode, collections);
 			}
-			if (LocaleUtils.isEmpty(message) && this.defaultResource != null) {
-				message = this.defaultResource.findMessage(messageKey, languageCode, LocaleUtils.defaultLanguage(), collections);
+			if (LocaleUtils.isEmpty(message) && !DEFAULT_BUNDLE_KEY.equals(this.bundleKey)) {
+				message = this.lookup(DEFAULT_BUNDLE_KEY, messageKey, languageCode, collections);
 			}
 			return LocaleUtils.isEmpty(message) ? MessageResource.identifyKey(messageKey, languageCode) : message;
+		}
+
+		private String lookup(final String owner, final String messageKey, final String languageCode,
+		                      final Object[] collections) {
+			MessageResource resource = registeredResources.get(owner);
+			return resource == null ? Globals.DEFAULT_VALUE_STRING
+					: resource.findMessage(messageKey, languageCode, LocaleUtils.defaultLanguage(), collections);
 		}
 	}
 }

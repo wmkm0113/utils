@@ -18,6 +18,7 @@
 package org.nervousync.archive.tar.resource;
 
 import jakarta.annotation.Nonnull;
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.archive.ArchiveEntry;
 import org.nervousync.archive.core.ResourceWriter;
 import org.nervousync.archive.enumerations.CompressionFraming;
@@ -154,7 +155,7 @@ public final class TarEntryResourceWriter implements ResourceWriter {
 			input.transferTo(stream);
 		} catch (IOException failure) {
 			this.discardAfterFailure(failure);
-			throw failure;
+			throw ArchiveException.propagate(0x0000001A03A7L, failure);
 		}
 	}
 
@@ -169,7 +170,7 @@ public final class TarEntryResourceWriter implements ResourceWriter {
 	 */
 	public void writeHardLink(final ArchiveEntry target) throws IOException {
 		if (target == null || target.getEntryType() != EntryType.FILE) {
-			throw new IOException("Expected a regular TAR hard link target for " + this.entryPath);
+			throw new ArchiveException(0x0000001A0242L, this.entryPath);
 		}
 
 		ArchiveEntry entry;
@@ -185,7 +186,7 @@ public final class TarEntryResourceWriter implements ResourceWriter {
 					.uncompressedSize(0L)
 					.build();
 		} catch (BuilderException e) {
-			throw new IOException("Invalid TAR hard link: " + this.entryPath, e);
+			throw new ArchiveException(0x0000001A027EL, e, this.entryPath);
 		}
 
 		this.begin(entry.getLastModified(), false);
@@ -207,7 +208,7 @@ public final class TarEntryResourceWriter implements ResourceWriter {
 	@Override
 	public OutputStream openStream(@Nonnull final ArchiveEntry entry) throws IOException {
 		if (entry.getEntryType() != EntryType.FILE) {
-			throw new IOException("Expected a regular TAR file: " + this.entryPath);
+			throw new ArchiveException(0x0000001A0241L, this.entryPath);
 		}
 		OutputStream stream = this.begin(entry.getLastModified(), true);
 		this.metadata = entry;
@@ -256,7 +257,7 @@ public final class TarEntryResourceWriter implements ResourceWriter {
 	 */
 	private OutputStream begin(final Instant timestamp, final boolean regularFile) throws IOException {
 		if (this.state != State.NEW) {
-			throw new IOException("TAR entry stream cannot be reopened: " + this.entryPath);
+			throw new ArchiveException(0x0000001A0302L, this.entryPath);
 		}
 		OutputStream destination = Files.newOutputStream(this.payload);
 		CompressionFraming framing =
@@ -267,7 +268,7 @@ public final class TarEntryResourceWriter implements ResourceWriter {
 				case BZIP2_STREAM -> new BZip2OutputStream(destination, this.tarOptions.getCompressionLevel());
 				case GZIP -> new GZIPOutputStream(destination);
 				case XZ -> new XZOutputStream(destination, this.tarOptions.getCompressionLevel());
-				default -> throw new IOException("Unsupported TAR member compression: " + framing);
+				default -> throw new ArchiveException(0x0000001A033AL, framing);
 			};
 
 			this.output = new FilterOutputStream(stored) {
@@ -293,7 +294,7 @@ public final class TarEntryResourceWriter implements ResourceWriter {
 			} catch (IOException ex) {
 				e.addSuppressed(ex);
 			}
-			throw e;
+			throw ArchiveException.propagate(0x0000001A03AFL, e);
 		}
 		this.modified = timestamp;
 		this.state = State.OPEN;
@@ -313,14 +314,14 @@ public final class TarEntryResourceWriter implements ResourceWriter {
 			return;
 		}
 		if (this.state != State.OPEN) {
-			throw new IOException("TAR entry has no active stream: " + this.entryPath);
+			throw new ArchiveException(0x0000001A02FDL, this.entryPath);
 		}
 		try {
 			this.output.close();
 			this.state = State.FINISHED;
 		} catch (IOException failure) {
 			this.discardAfterFailure(failure);
-			throw failure;
+			throw ArchiveException.propagate(0x0000001A03A8L, failure);
 		}
 	}
 
@@ -411,7 +412,7 @@ public final class TarEntryResourceWriter implements ResourceWriter {
 	 */
 	public Path finishedPayload() throws IOException {
 		if (this.state != State.FINISHED) {
-			throw new IOException("TAR entry is unfinished: " + this.entryPath);
+			throw new ArchiveException(0x0000001A02FEL, this.entryPath);
 		}
 		return this.payload;
 	}

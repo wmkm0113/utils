@@ -129,7 +129,7 @@ public final class DefaultBeanConverterImpl implements BeanConverter {
 	}
 
 	@Override
-	public <T> T streamToObject(@Nonnull final InputStream inputStream, final StringType stringType,
+	public <T> T streamToObject(@Nonnull final InputStream inputStream, @Nonnull final StringType stringType,
 	                            final String encoding, final String filter, @Nonnull final Class<T> beanClass,
 	                            final String... schemaPaths) {
 		Objects.requireNonNull(inputStream, "inputStream");
@@ -209,10 +209,5 @@ public final class DefaultBeanConverterImpl implements BeanConverter {
 			}
 		}
 		return new HashMap<>();
-	}
-
-	@Override
-	public String mdToHtml(final String markdown) {
-		return Globals.DEFAULT_VALUE_STRING;
 	}
 }

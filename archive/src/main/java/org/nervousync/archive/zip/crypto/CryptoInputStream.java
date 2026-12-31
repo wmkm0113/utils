@@ -18,6 +18,7 @@
 package org.nervousync.archive.zip.crypto;
 
 import jakarta.annotation.Nonnull;
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.archive.zip.io.AbstractFilterInputStream;
 import org.nervousync.commons.Globals;
 import org.nervousync.utils.commons.RawUtils;
@@ -188,7 +189,7 @@ public abstract class CryptoInputStream<T extends CryptoEngine> extends Abstract
 
 	@Override
 	public synchronized void reset() throws IOException {
-		throw new IOException("Current stream does not support reset");
+		throw new ArchiveException(0x0000001A0223L);
 	}
 
 	/**
@@ -200,7 +201,7 @@ public abstract class CryptoInputStream<T extends CryptoEngine> extends Abstract
 	 */
 	private void ensureOpen() throws IOException {
 		if (this.closed) {
-			throw new IOException("Stream closed");
+			throw new ArchiveException(0x0000001A0051L);
 		}
 	}
 }

@@ -229,7 +229,7 @@ public final class GeneX509TrustManager implements X509TrustManager {
 						.ifPresent(certificate -> certificates.put(alias, certificate));
 			}
 		} catch (Exception e) {
-			throw new CertInfoException(0x000000160001L, e);
+			throw new CertInfoException(0x000000160003L, e);
 		}
 		return certificates;
 	}

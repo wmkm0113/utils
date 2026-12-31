@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+    <entry key="enhance.i18n.provider.title">增强国际化适配器</entry>
+    <entry key="enhance.i18n.provider.description">本适配器使用 ICU4j 实现国际化功能，资源文件为 JSON 文件</entry>
+</properties>

@@ -1,5 +1,6 @@
 package org.nervousync.archive.tar;
 
+import jakarta.annotation.Nonnull;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream;
 import org.junit.jupiter.api.Test;
@@ -38,7 +39,7 @@ class TarArchiveInputStreamTest {
 			var source = new FilterInputStream(new ByteArrayInputStream(archive(mode))) {
 				boolean closed;
 				int consumed;
-				@Override public synchronized int read(byte[] b, int off, int len) throws IOException {
+				@Override public synchronized int read(@Nonnull byte[] b, int off, int len) throws IOException {
 					int n = super.read(b, off, Math.min(len, 7));
 					if (n > 0) consumed += n;
 					return n;

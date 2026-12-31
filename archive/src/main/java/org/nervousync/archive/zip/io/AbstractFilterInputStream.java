@@ -17,6 +17,7 @@
 
 package org.nervousync.archive.zip.io;
 
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.commons.Globals;
 
 import java.io.FilterInputStream;
@@ -79,7 +80,7 @@ public abstract class AbstractFilterInputStream extends FilterInputStream {
 				readLength = this.read(buffer, 0, buffer.length);
 			} while (readLength >= 0);
 		} catch (IOException e) {
-			throw new IOException("Failed to drain input stream during close", e);
+			throw new ArchiveException(0x0000001A0050L, e);
 		} finally {
 			this.closed = true;
 			super.close();

@@ -82,7 +82,7 @@ public final class TripleDESEncryptionProvider implements EncryptionProvider {
 	public byte[] deriveKey(final byte[] material, final int keyBitLength) throws CryptoException {
 		Objects.requireNonNull(material, "material");
 		if (keyBitLength != TRIPLE_DES_112_BITS && keyBitLength != TRIPLE_DES_168_BITS) {
-			throw new CryptoException(0x0000001B0004L);
+			throw new CryptoException(0x000000150014L, "TripleDES");
 		}
 
 		byte[] derivedMaterial = null;
@@ -142,8 +142,11 @@ public final class TripleDESEncryptionProvider implements EncryptionProvider {
 
 	private static void validate(final byte[] key, final byte[] iv) throws CryptoException {
 
-		if (key == null || key.length != DESEDE_KEY_BYTES || iv == null || iv.length != BLOCK_SIZE) {
-			throw new CryptoException(0x0000001B0004L);
+		if (key == null || key.length != DESEDE_KEY_BYTES) {
+			throw new CryptoException(0x000000150014L, "TripleDES");
+		}
+		if (iv == null || iv.length != BLOCK_SIZE) {
+			throw new CryptoException(0x000000150015L);
 		}
 	}
 }

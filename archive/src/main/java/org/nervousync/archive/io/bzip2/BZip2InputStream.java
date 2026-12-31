@@ -17,6 +17,7 @@
 package org.nervousync.archive.io.bzip2;
 
 import jakarta.annotation.Nonnull;
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.security.crc.CRCAdaptor;
 import org.nervousync.tree.huffman.HuffmanTree;
 import org.nervousync.utils.security.DigestUtils;
@@ -308,11 +309,11 @@ public final class BZip2InputStream extends InputStream {
 	 */
 	private void readHeader(final int first) throws IOException {
 		if (first != 'B' || this.readSourceByte() != 'Z' || this.readSourceByte() != 'h') {
-			throw new IOException("Invalid BZip2 stream header");
+			throw new ArchiveException(0x0000001A025DL);
 		}
 		// 第四个字节为字符 1～9，指定 RLE1 编码后、BWT 处理的块大小上限。
 		int size = this.readSourceByte() - '0';
-		if (size < 1 || size > 9) throw new IOException("Invalid BZip2 block size");
+		if (size < 1 || size > 9) throw new ArchiveException(0x0000001A025AL);
 		this.blockCapacity = size * 100000;
 		this.combinedCrc = 0;
 	}
@@ -388,7 +389,7 @@ public final class BZip2InputStream extends InputStream {
 						this.sameBytes = 1;
 					}
 					if (this.sameBytes == 4) {
-						if (this.rleRemaining == 0) throw new IOException("Missing BZip2 run length");
+						if (this.rleRemaining == 0) throw new ArchiveException(0x0000001A02B5L);
 						this.repeats = this.nextRleByte();
 						this.sameBytes = 0;
 					}
@@ -398,14 +399,14 @@ public final class BZip2InputStream extends InputStream {
 			this.crc.append(bytes, offset, count);
 			if (this.rleRemaining == 0 && this.repeats == 0) {
 				int actual = (int) this.crc.getValue();
-				if (actual != this.expectedBlockCrc) throw new IOException("BZip2 block CRC mismatch");
+				if (actual != this.expectedBlockCrc) throw new ArchiveException(0x0000001A0209L);
 				this.combinedCrc = Integer.rotateLeft(this.combinedCrc, 1) ^ actual;
 				this.blockActive = false;
 			}
 			return count;
 		} catch (IOException e) {
-			this.failure = e;
-			throw e;
+			this.failure = ArchiveException.propagate(0x0000001A03A6L, e);
+			throw this.failure;
 		}
 	}
 
@@ -435,7 +436,7 @@ public final class BZip2InputStream extends InputStream {
 		while (true) {
 			long magic = ((long) this.readBits(24) << 24) | this.readBits(24);
 			if (magic == END_MAGIC) {
-				if (this.readBits(32) != this.combinedCrc) throw new IOException("BZip2 stream CRC mismatch");
+				if (this.readBits(32) != this.combinedCrc) throw new ArchiveException(0x0000001A0210L);
 				this.bitCount = 0;
 				this.bitBuffer = 0;
 				if (this.concatenated) {
@@ -450,7 +451,7 @@ public final class BZip2InputStream extends InputStream {
 				this.inverse = null;
 				return false;
 			}
-			if (magic != BLOCK_MAGIC) throw new IOException("Invalid BZip2 block marker");
+			if (magic != BLOCK_MAGIC) throw new ArchiveException(0x0000001A0259L);
 			this.expectedBlockCrc = this.readBits(32);
 			this.randomized = this.readBits(1) != 0;
 			int originalPointer = this.readBits(24);
@@ -466,16 +467,16 @@ public final class BZip2InputStream extends InputStream {
 					}
 				}
 			}
-			if (used == 0) throw new IOException("Empty BZip2 block alphabet");
+			if (used == 0) throw new ArchiveException(0x0000001A0233L);
 			int tableCount = this.readBits(3), selectorCount = this.readBits(15);
 			if (tableCount < 2 || tableCount > 6 || selectorCount < 1 || selectorCount > MAX_SELECTORS) {
-				throw new IOException("Invalid BZip2 Huffman group counts");
+				throw new ArchiveException(0x0000001A0256L);
 			}
 			int[] selectors = new int[selectorCount], tableOrder = {0, 1, 2, 3, 4, 5};
 			for (int index = 0; index < selectorCount; index++) {
 				int position = 0;
 				while (this.readBits(1) != 0) {
-					if (++position >= tableCount) throw new IOException("Invalid BZip2 table selector");
+					if (++position >= tableCount) throw new ArchiveException(0x0000001A025EL);
 				}
 				int table = tableOrder[position];
 				System.arraycopy(tableOrder, 0, tableOrder, 1, position);
@@ -487,17 +488,17 @@ public final class BZip2InputStream extends InputStream {
 				int[] lengths = new int[used + 2];
 				int current = this.readBits(5);
 				for (int symbol = 0; symbol < lengths.length; symbol++) {
-					if (current < 1 || current > 20) throw new IOException("Invalid BZip2 code length");
+					if (current < 1 || current > 20) throw new ArchiveException(0x0000001A025BL);
 					while (this.readBits(1) != 0) {
 						current += this.readBits(1) == 0 ? 1 : -1;
-						if (current < 1 || current > 20) throw new IOException("Invalid BZip2 code length");
+						if (current < 1 || current > 20) throw new ArchiveException(0x0000001A025BL);
 					}
 					lengths[symbol] = current;
 				}
 				try {
 					tables[table] = HuffmanTree.canonicalCodes(lengths);
 				} catch (IllegalArgumentException e) {
-					throw new IOException("Invalid BZip2 Huffman table", e);
+					throw new ArchiveException(0x0000001A0257L, e);
 				}
 			}
 			if (this.lastColumn == null || this.lastColumn.length < this.blockCapacity) {
@@ -513,7 +514,7 @@ public final class BZip2InputStream extends InputStream {
 					do {
 						long expanded = (long) run + (long) (symbol + 1) * weight;
 						if (expanded > this.blockCapacity - count)
-							throw new IOException("BZip2 block exceeds size limit");
+							throw new ArchiveException(0x0000001A020AL);
 						run = (int) expanded;
 						weight <<= 1;
 						symbol = reader.next();
@@ -524,7 +525,7 @@ public final class BZip2InputStream extends InputStream {
 				} else {
 					int position = symbol - 1;
 					if (position >= used || count >= this.blockCapacity)
-						throw new IOException("Invalid BZip2 block data");
+						throw new ArchiveException(0x0000001A0258L);
 					int value = mtf[position];
 					System.arraycopy(mtf, 0, mtf, 1, position);
 					mtf[0] = value;
@@ -533,7 +534,7 @@ public final class BZip2InputStream extends InputStream {
 					symbol = reader.next();
 				}
 			}
-			if (count == 0 || originalPointer >= count) throw new IOException("Invalid BZip2 original pointer");
+			if (count == 0 || originalPointer >= count) throw new ArchiveException(0x0000001A025CL);
 			int[] starts = new int[256];
 			for (int value = 1; value < 256; value++) {
 				starts[value] = starts[value - 1] + frequencies[value - 1];
@@ -653,7 +654,7 @@ public final class BZip2InputStream extends InputStream {
 		 */
 		private int next() throws IOException {
 			if (this.remaining == 0) {
-				if (this.selector >= this.selectors.length) throw new IOException("Missing BZip2 table selector");
+				if (this.selector >= this.selectors.length) throw new ArchiveException(0x0000001A02B6L);
 				this.current = this.tables[this.selectors[this.selector++]];
 				this.remaining = 50;
 			}
@@ -663,7 +664,7 @@ public final class BZip2InputStream extends InputStream {
 			while (true) {
 				int symbol = this.current.getSymbol(code, length);
 				if (symbol >= 0) return symbol;
-				if (++length > this.current.getMaxLength()) throw new IOException("Invalid BZip2 Huffman code");
+				if (++length > this.current.getMaxLength()) throw new ArchiveException(0x0000001A0255L);
 				code = (code << 1) | BZip2InputStream.this.readBits(1);
 			}
 		}
@@ -782,7 +783,7 @@ public final class BZip2InputStream extends InputStream {
 	 *                     <span class="zh-CN">流已关闭或此前已经失败</span>
 	 */
 	private void ensureOpen() throws IOException {
-		if (this.closed) throw new IOException("BZip2 input stream is closed");
-		if (this.failure != null) throw new IOException("BZip2 input stream has failed", this.failure);
+		if (this.closed) throw new ArchiveException(0x0000001A020CL);
+		if (this.failure != null) throw new ArchiveException(0x0000001A020BL, this.failure);
 	}
 }

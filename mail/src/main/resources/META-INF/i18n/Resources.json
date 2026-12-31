@@ -1,6 +1,6 @@
 {
   "groupId": "org.nervousync",
-  "bundle": "utils",
+  "bundle": "utils-mail",
   "alias": {
     "en": "en-US",
     "zh": "zh-CN"
@@ -9,7 +9,15 @@
     "0x0000000E0001": "EMail_Address_Not_Valid",
     "0x0000000E0002": "Receive_Protocol_Unknown",
     "0x0000000E0003": "Send_Config_Error",
-    "0x0000000E0004": "Receive_Config_Error"
+    "0x0000000E0004": "Receive_Config_Error",
+    "0x0000000E0005": "Mail_Attachment_Not_Found",
+    "0x0000000E0006": "Mail_Inline_Resource_Error",
+    "0x0000000E0007": "Mail_Signing_Error",
+    "0x0000000E0008": "Mail_Recipients_Required",
+    "0x0000000E0009": "Mail_Storage_Path_Error",
+    "0x0000000E000A": "Mail_Host_Required",
+    "0x0000000E000B": "Mail_Key_Store_Error",
+    "0x0000000E000C": "Mail_Signing_Key_Error"
   },
   "messages": {
     "en-US": {
@@ -17,16 +25,16 @@
         "pattern": "E-mail address is not valid"
       },
       "Receive_Protocol_Unknown": {
-        "pattern": "Unknown receive protocol"
+        "pattern": "Unknown mail protocol."
       },
       "Send_Config_Error": {
-        "pattern": "An error occurs when sending email configure"
+        "pattern": "The outgoing mail server configuration is missing or invalid."
       },
       "Receive_Config_Error": {
-        "pattern": "An error occurs when receiving email configure"
+        "pattern": "The incoming mail server configuration is missing or invalid."
       },
       "Initialize_Client_Error": {
-        "pattern": "Initialize mail client error! "
+        "pattern": "Initialize mail client error!"
       },
       "Folders_Mail_Error": {
         "pattern": "An error occurs when reading email folder"
@@ -45,6 +53,30 @@
       },
       "Verify_Signature_Mail_Error": {
         "pattern": "An error occurs when validating email digital signature"
+      },
+      "Mail_Attachment_Not_Found": {
+        "pattern": "The mail attachment could not be found."
+      },
+      "Mail_Inline_Resource_Error": {
+        "pattern": "Failed to load an inline mail resource."
+      },
+      "Mail_Signing_Error": {
+        "pattern": "Failed to sign the email."
+      },
+      "Mail_Recipients_Required": {
+        "pattern": "At least one recipient is required."
+      },
+      "Mail_Storage_Path_Error": {
+        "pattern": "The mail storage directory is empty or could not be created."
+      },
+      "Mail_Host_Required": {
+        "pattern": "A mail server host name is required."
+      },
+      "Mail_Key_Store_Error": {
+        "pattern": "Failed to load or initialize the mail key store."
+      },
+      "Mail_Signing_Key_Error": {
+        "pattern": "Failed to access the signing certificate or private key for the configured alias."
       }
     },
     "zh-CN": {
@@ -52,13 +84,13 @@
         "pattern": "不是有效的电子邮件地址"
       },
       "Receive_Protocol_Unknown": {
-        "pattern": "未知的邮件协议"
+        "pattern": "未知的邮件协议。"
       },
       "Send_Config_Error": {
-        "pattern": "发送邮件服务器配置信息出错"
+        "pattern": "发件服务器配置缺失或无效。"
       },
       "Receive_Config_Error": {
-        "pattern": "接收邮件服务器配置信息出错"
+        "pattern": "收件服务器配置缺失或无效。"
       },
       "Initialize_Client_Error": {
         "pattern": "初始化电子邮件客户端出错"
@@ -80,6 +112,30 @@
       },
       "Verify_Signature_Mail_Error": {
         "pattern": "验证电子邮件数字签名出错"
+      },
+      "Mail_Attachment_Not_Found": {
+        "pattern": "找不到邮件附件。"
+      },
+      "Mail_Inline_Resource_Error": {
+        "pattern": "加载邮件内嵌资源失败。"
+      },
+      "Mail_Signing_Error": {
+        "pattern": "邮件签名失败。"
+      },
+      "Mail_Recipients_Required": {
+        "pattern": "收件人列表不能为空。"
+      },
+      "Mail_Storage_Path_Error": {
+        "pattern": "邮件存储目录为空或创建失败。"
+      },
+      "Mail_Host_Required": {
+        "pattern": "邮件服务器主机名不能为空。"
+      },
+      "Mail_Key_Store_Error": {
+        "pattern": "加载或初始化邮件密钥库失败。"
+      },
+      "Mail_Signing_Key_Error": {
+        "pattern": "无法读取指定别名对应的邮件签名证书或私钥。"
       }
     }
   }

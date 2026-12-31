@@ -1,6 +1,6 @@
 {
   "groupId": "org.nervousync",
-  "bundle": "utils",
+  "bundle": "utils-net",
   "alias": {
     "en": "en-US",
     "zh": "zh-CN"
@@ -12,9 +12,6 @@
       },
       "Request_Resolve_Domain": {
         "pattern": "Resolve domain: {0}, IP address: {1}"
-      },
-      "Request_Resolve_IP_Count": {
-        "pattern": "Resolve domain {0} receive address count {1}"
       },
       "Request_Read_Certificate": {
         "pattern": "Read domain: {0} SSL certificate, using Base64 encoded: {1}"
@@ -36,6 +33,12 @@
       },
       "SNMP_Record_Info": {
         "pattern": "Data Key: {0}, value: {1}"
+      },
+      "Execute_Begin_Test": {
+        "pattern": "Starting execute class {0} method: {1}"
+      },
+      "Execute_End_Test": {
+        "pattern": "Execute class {0} method: {1} finished"
       }
     },
     "zh-CN": {
@@ -44,9 +47,6 @@
       },
       "Request_Resolve_Domain": {
         "pattern": "解析域名：{0}，IP地址：{1}"
-      },
-      "Request_Resolve_IP_Count": {
-        "pattern": "解析域名：{0}， 收到的地址数量：{1}"
       },
       "Request_Read_Certificate": {
         "pattern": "读取域名：{0}的服务器证书信息，使用Base64编码：{1}"
@@ -68,6 +68,12 @@
       },
       "SNMP_Record_Info": {
         "pattern": "数据Key：{0}，数据值：{1}"
+      },
+      "Execute_Begin_Test": {
+        "pattern": "开始执行测试类 {0} 的 {1} 方法"
+      },
+      "Execute_End_Test": {
+        "pattern": "执行测试类 {0} 的 {1} 方法结束"
       }
     }
   }

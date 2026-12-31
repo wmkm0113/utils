@@ -124,4 +124,45 @@ public class ArchiveException extends IOException {
 	public final int hashCode() {
 		return this.getMessage().hashCode();
 	}
+
+	/**
+	 * <span class="en-US">Attach an operation code to an I/O failure without replacing an existing archive code.</span>
+	 * <span class="zh-CN">为输入输出故障附加操作错误码，保留已有归档异常及其错误码。</span>
+	 *
+	 * @param errorCode operation error code / 操作错误码
+	 * @param cause original failure / 原始异常
+	 * @return archive failure / 归档异常
+	 */
+	public static ArchiveException wrap(final long errorCode, final Throwable cause) {
+		if (cause instanceof ArchiveException) {
+			return (ArchiveException) cause;
+		}
+		ArchiveException exception = new ArchiveException(errorCode, cause);
+		for (Throwable suppressed : cause.getSuppressed()) {
+			exception.addSuppressed(suppressed);
+		}
+		return exception;
+	}
+
+	/**
+	 * <span class="en-US">Translate a checked failure after cleanup and rethrow unchecked failures unchanged.</span>
+	 * <span class="zh-CN">清理后转换受检异常，保留原有运行时异常和错误。</span>
+	 *
+	 * @param errorCode operation error code / 操作错误码
+	 * @param cause original failure / 原始异常
+	 * @return archive failure or an existing specialized exception / 归档异常或已有的专用异常
+	 */
+	public static IOException propagate(final long errorCode, final Throwable cause) {
+		if (cause instanceof RuntimeException) {
+			throw (RuntimeException) cause;
+		}
+		if (cause instanceof Error) {
+			throw (Error) cause;
+		}
+		// EOF, cancellation and codec-specific signals are part of the stream contract.
+		if (cause instanceof IOException && cause.getClass() != IOException.class) {
+			return (IOException) cause;
+		}
+		return wrap(errorCode, cause);
+	}
 }

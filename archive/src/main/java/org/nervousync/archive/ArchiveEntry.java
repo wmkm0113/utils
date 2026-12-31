@@ -19,6 +19,7 @@ package org.nervousync.archive;
 
 import jakarta.annotation.Nonnull;
 import org.codehaus.plexus.util.StringUtils;
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.archive.enumerations.EntryType;
 import org.nervousync.archive.zip.models.EntryTimes;
 import org.nervousync.archive.zip.models.header.FileHeader;
@@ -156,7 +157,7 @@ public final class ArchiveEntry {
 					.dosAttributes(header.dosAttributes())
 					.build();
 		} catch (final BuilderException e) {
-			throw new IOException("Invalid ZIP entry metadata", e);
+			throw new ArchiveException(0x0000001A028DL, e);
 		}
 	}
 
@@ -197,7 +198,7 @@ public final class ArchiveEntry {
 		} else if (basic.isRegularFile()) {
 			entryType = EntryType.FILE;
 		} else {
-			throw new IOException("Unsupported source file type: " + path);
+			throw new ArchiveException(0x0000001A0346L, path);
 		}
 
 		final Builder builder = newBuilder()
@@ -256,7 +257,7 @@ public final class ArchiveEntry {
 		try {
 			return builder.build();
 		} catch (final BuilderException e) {
-			throw new IOException("Invalid archive entry for source: " + path, e);
+			throw new ArchiveException(0x0000001A0296L, e, path);
 		}
 	}
 
@@ -583,7 +584,7 @@ public final class ArchiveEntry {
 		@Nonnull
 		public ArchiveEntry build() throws BuilderException {
 			if (StringUtils.isBlank(this.entryPath)) {
-				throw new BuilderException(0x0000001A0001L);
+				throw new BuilderException(0x0000001A0101L);
 			}
 			Objects.requireNonNull(this.lastModified, "lastModified");
 

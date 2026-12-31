@@ -20,6 +20,7 @@ package org.nervousync.test.image;
 import com.google.zxing.BarcodeFormat;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.nervousync.beans.image.CodeOptions;
 import org.nervousync.beans.image.MarkOptions;
 import org.nervousync.test.BaseTest;
@@ -29,13 +30,18 @@ import org.nervousync.utils.image.ImageUtils;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class CodeTest extends BaseTest {
 
 	@Test
 	@Order(10)
-	public void qrCode() {
+	public void qrCode(@TempDir final Path directory) throws IOException {
 		String text = StringUtils.randomString(64);
 		CodeOptions codeOptions = CodeOptions.newBuilder(BarcodeFormat.QR_CODE)
 				.markIcon(MarkOptions.MarkLocation.CENTER, "src/test/resources/Logo.png", 1f)
@@ -44,6 +50,10 @@ public class CodeTest extends BaseTest {
 		Optional.ofNullable(CodeUtils.generate(text, codeOptions))
 				.map(bufferedImage -> ImageUtils.processImage(bufferedImage, 50, 50, null))
 				.ifPresent(bufferedImage -> this.printImage(bufferedImage, "  "));
+
+		Path file = directory.resolve("qrCode.png");
+		assertTrue(CodeUtils.generate(text, codeOptions, file.toString()));
+		Files.delete(file);
 	}
 
 	@Test

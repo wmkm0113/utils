@@ -1,11 +1,22 @@
 {
   "groupId": "org.nervousync",
-  "bundle": "utils",
+  "bundle": "utils-commons",
   "alias": {
     "en": "en-US",
     "zh": "zh-CN"
   },
   "errors": {
+    "0x000000FF0001": "Parameter_Invalid_Error",
+    "0x000000FF0002": "Not_Support_Encoding_Error",
+    "0x0000001B0005": "Invalid_Key_Strength_AES_Zip_Error",
+    "0x0000001B0006": "Invalid_Password_Zip_Error",
+    "0x0000001B0008": "Invalid_Derived_Key_Zip_Error",
+    "0x0000001B000D": "Wrong_Password_Zip_Error",
+    "0x0000001B0019": "CRC_Failed_Zip_Error",
+    "0x0000001B004A": "Unknown_Compress_Type_Zip_Error",
+    "0x0000001B004C": "Need_Password_Zip_Error",
+    "0x0000001B0053": "Convert_Object_To_Array_Error",
+    "0x0000001B0054": "Convert_Array_To_Object_Error",
     "0x000000150001": "Length_Not_Enough_Crypto_Error",
     "0x000000150002": "Append_Data_Crypto_Error",
     "0x000000150003": "Mode_Invalid_Crypto_Error",
@@ -23,6 +34,8 @@
     "0x0000000C0002": "Not_Support_Type_Location_Error",
     "0x0000001A0001": "Null_Network_Interface_Error",
     "0x0000001A0002": "Retrieve_Network_Interface_Error",
+    "0x0000001A0003": "Unknown_Http_Method",
+    "0x0000001A0004": "Unknown_Path_Restful_Service_Method",
     "0x000000AE0001": "Office_Ext_Name_Invalid",
     "0x000000AE0002": "Office_Excel_File_Not_Exists",
     "0x000000130001": "Out_Of_Index_Raw_Error",
@@ -31,21 +44,15 @@
     "0x000000130004": "Data_Bits_Invalid_Raw_Error",
     "0x000000130005": "Data_Size_Invalid_Raw_Error",
     "0x000000130006": "Data_Size_Unknown_Raw_Error",
-    "0x000000FF0001": "Parameter_Invalid_Error",
-    "0x000000FF0002": "Not_Support_Encoding_Error",
     "0x0000001B0001": "Not_Supported_Encryption_Mode_Zip_Error",
     "0x0000001B0002": "Not_Initialized_AES_Engine_Zip_Error",
     "0x0000001B0003": "Input_Buffer_Too_Short_Zip_Error",
     "0x0000001B0004": "Invalid_Key_Length_AES_Zip_Error",
-    "0x0000001B0005": "Invalid_Key_Strength_AES_Zip_Error",
-    "0x0000001B0006": "Invalid_Password_Zip_Error",
     "0x0000001B0007": "Invalid_Derived_Password_Verifier_Zip_Error",
-    "0x0000001B0008": "Invalid_Derived_Key_Zip_Error",
     "0x0000001B0009": "Invalid_Salt_Length_Zip_Error",
     "0x0000001B000A": "Init_Crypto_Zip_Error",
     "0x0000001B000B": "Decrypt_Crypto_Zip_Error",
     "0x0000001B000C": "Encrypt_Crypto_Zip_Error",
-    "0x0000001B000D": "Wrong_Password_Zip_Error",
     "0x0000001B000E": "Null_Local_File_Header_Zip_Error",
     "0x0000001B000F": "Null_General_File_Header_Zip_Error",
     "0x0000001B0010": "Invalid_AES_Extra_Data_Zip_Error",
@@ -57,7 +64,6 @@
     "0x0000001B0016": "Null_File_Name_Zip_Error",
     "0x0000001B0017": "Write_Local_File_Header_Zip_Error",
     "0x0000001B0018": "Not_Allow_Update_Files_Zip_Error",
-    "0x0000001B0019": "CRC_Failed_Zip_Error",
     "0x0000001B001A": "Read_Access_Failed_Zip_Error",
     "0x0000001B001B": "Null_Path_Zip_Error",
     "0x0000001B001C": "Exists_Path_Zip_Error",
@@ -103,33 +109,31 @@
     "0x0000001B0047": "Write_Header_Zip_Error",
     "0x0000001B0048": "Write_Zip64_Header_Zip_Error",
     "0x0000001B0049": "Read_Entry_Zip_Error",
-    "0x0000001B004A": "Unknown_Compress_Type_Zip_Error",
     "0x0000001B004B": "Invalid_Compress_Level_Zip_Error",
-    "0x0000001B004C": "Need_Password_Zip_Error",
     "0x0000001B004D": "Copy_Data_Zip_Error",
     "0x0000001B004E": "Invalid_CRC_Check_Zip_Error",
     "0x0000001B0050": "Invalid_Decryptor_Zip_Error",
     "0x0000001B0051": "Invalid_Local_Header_Signature_Zip_Error",
     "0x0000001B0052": "Not_Found_Header_Zip_Error",
-    "0x0000001B0053": "Convert_Object_To_Array_Error",
-    "0x0000001B0054": "Convert_Array_To_Object_Error",
     "0x0000001B0055": "Read_AES_Bytes_Zip_Error",
     "0x0000001B0056": "Invalid_Buffer_Size_Zip_Error",
     "0x0000001B0057": "Min_Split_Size_Zip_Error",
     "0x0000001B0058": "Open_Split_File_Zip_Error",
     "0x0000001D0001": "Code_Size_Invalid",
-    "0x0000001D0002": "Mark_File_Not_Found"
+    "0x0000001D0002": "Mark_File_Not_Found",
+    "0x00000015000E": "Not_Support_Update_Operate",
+    "0x00000015000F": "Adaptor_Mode_Invalid",
+    "0x000000150010": "Algorithm_Required",
+    "0x000000150011": "Digest_Finish_Error",
+    "0x000000150012": "Digest_Verify_Error",
+    "0x000000150013": "Invalid_MAC_Key",
+    "0x000000150014": "Invalid_Algorithm_Key",
+    "0x000000150015": "Invalid_Initialization_Vector"
   },
   "messages": {
     "en-US": {
-      "Execute_Begin_Test": {
-        "pattern": "Starting execute class {0} method: {1}"
-      },
-      "Execute_End_Test": {
-        "pattern": "Execute class {0} method: {1} finished"
-      },
       "System_Information": {
-        "pattern": "Current operate system name: {0}, version: {1}, current user name: {2}, user home directory path: {3}, current user work directory path: {4}, JDK version: {5}, JDK major version: {6}, Java home directory: {7}, Java tmp directory path: {8}"
+        "pattern": "Current operate system name: {0}, version: {1}, current username: {2}, user home directory path: {3}, current user work directory path: {4}, JDK version: {5}, JDK major version: {6}, Java home directory: {7}, Java tmp directory path: {8}"
       },
       "Null_Network_Interface_Error": {
         "pattern": "The network interface instance object is null"
@@ -138,7 +142,7 @@
         "pattern": "Error getting network interface instance object"
       },
       "Length_Not_Enough_Crypto_Error": {
-        "pattern": "Data length is not enough"
+        "pattern": "Input is null or the requested byte range is invalid."
       },
       "Append_Data_Crypto_Error": {
         "pattern": "Error appending data"
@@ -162,10 +166,10 @@
         "pattern": "Validate signature error"
       },
       "Init_Key_Crypto_Error": {
-        "pattern": "Generate key data error"
+        "pattern": "Failed to generate or convert the key."
       },
       "Init_Signature_Crypto_Error": {
-        "pattern": "Initialize signer instance error"
+        "pattern": "Failed to initialize signing or signature verification."
       },
       "Init_Cipher_Crypto_Error": {
         "pattern": "Initialize encryptor/decryptor instance error"
@@ -261,7 +265,7 @@
         "pattern": "Output buffer size is too small"
       },
       "Finished_Encryptor_AES_Zip_Error": {
-        "pattern": "AES encryptor was in finished state"
+        "pattern": "The AES encryptor has already finished."
       },
       "Null_Input_File_Zip_Error": {
         "pattern": "Input file is null or not exists"
@@ -279,7 +283,7 @@
         "pattern": "Write local file header data error"
       },
       "Not_Allow_Update_Files_Zip_Error": {
-        "pattern": "Current file is split archive, ZIP format not support update file to split archive"
+        "pattern": "Updating entries in a split ZIP archive is not supported."
       },
       "CRC_Failed_Zip_Error": {
         "pattern": "CRC check failed"
@@ -327,7 +331,7 @@
         "pattern": "Read folder data error! Folder path: {0}"
       },
       "Invalid_Output_Folder_Zip_Error": {
-        "pattern": "Invalid output folder path! Folder path: {0}"
+        "pattern": "Invalid or inaccessible output folder: {0}"
       },
       "Read_Extra_Data_Zip_Error": {
         "pattern": "Read extra data records error!"
@@ -345,7 +349,7 @@
         "pattern": "Invalid signature for Zip64 end central directory record"
       },
       "Read_Central_Directory_Zip_Error": {
-        "pattern": "Read central directory data error! "
+        "pattern": "Read central directory data error!"
       },
       "Entry_Central_Directory_Not_Found_Zip_Error": {
         "pattern": "Expected central directory entry not found! Index: {0}"
@@ -378,16 +382,16 @@
         "pattern": "Unsupported compression type!"
       },
       "Invalid_Compress_Level_Zip_Error": {
-        "pattern": "Invalid compression level. compression level dor deflate should be in the range of 0-9"
+        "pattern": "The DEFLATE compression level must be between 0 and 9."
       },
       "Need_Password_Zip_Error": {
-        "pattern": "Need password for encrypt!"
+        "pattern": "A password is required for encryption."
       },
       "Copy_Data_Zip_Error": {
-        "pattern": "Copy data error! "
+        "pattern": "Copy data error!"
       },
       "Invalid_CRC_Check_Zip_Error": {
-        "pattern": "Zip file process crc check error! "
+        "pattern": "Zip file process crc check error!"
       },
       "Invalid_Decryptor_Zip_Error": {
         "pattern": "Invalid decryptor when trying to calculate compressed size for AES encrypted file: {0}"
@@ -408,7 +412,7 @@
         "pattern": "Split length less than minimum allowed split length of {0} bytes"
       },
       "Open_Split_File_Zip_Error": {
-        "pattern": "Check buffer size and start next split file error! "
+        "pattern": "Failed to check the buffer or open the next split part."
       },
       "Extract_File_Zip_Error": {
         "pattern": "Extract zip file error"
@@ -417,13 +421,13 @@
         "pattern": "Entry path is null or empty string"
       },
       "Entry_Path_Not_Directory_Zip_Error": {
-        "pattern": "Entry path: {0} is not directory entry!"
+        "pattern": "The entry is not a directory: {0}"
       },
       "Null_Remove_Entry_Path_Zip_Error": {
         "pattern": "Remove entry path arrays is null"
       },
       "Invalid_File_Zip_Error": {
-        "pattern": "Invalid zip file! "
+        "pattern": "Invalid zip file!"
       },
       "Null_End_Central_Directory_Zip_Error": {
         "pattern": "End of central directory is null!"
@@ -432,13 +436,13 @@
         "pattern": "Comment length exceeds maximum length"
       },
       "Write_Comment_Zip_Error": {
-        "pattern": "Write comment information error! "
+        "pattern": "Write comment information error!"
       },
       "Not_Split_File_Zip_Error": {
         "pattern": "Archive not a split zip file"
       },
       "Merge_Split_File_Zip_Error": {
-        "pattern": "Merge split zip file error! "
+        "pattern": "Merge split zip file error!"
       },
       "Null_Output_Stream_Zip_Error": {
         "pattern": "Output stream parameters is null, cannot finalize zip file"
@@ -450,16 +454,16 @@
         "pattern": "Target file is null"
       },
       "Process_File_Attribute_ReadOnly_Zip_Error": {
-        "pattern": "Process file read only attribute error! "
+        "pattern": "Process file read only attribute error!"
       },
       "Process_File_Attribute_Last_Modify_Zip_Error": {
-        "pattern": "Process file last modify time attribute error! "
+        "pattern": "Process file last modify time attribute error!"
       },
       "Code_Size_Invalid": {
         "pattern": "Barcode/QR code size invalid"
       },
       "Mark_File_Not_Found": {
-        "pattern": "Icon mark file not found"
+        "pattern": "The watermark file is missing or unreadable."
       },
       "Parameter_Invalid_Error": {
         "pattern": "Invalid arguments"
@@ -479,14 +483,8 @@
       "Config_Snowflake_Error": {
         "pattern": "Snowflake config: reference time: {0}, deviceId: {1}, instanceId: {2}"
       },
-      "Generate_Snowflake_Debug": {
-        "pattern": "Last time: {0}, reference time: {1}, Device ID: {2}, instanceId: {3}, sequenceIndex: {4}"
-      },
       "Config_ULID_Error": {
         "pattern": "Universally Unique Lexicographically Sortable Identifier config: reference time: {0}"
-      },
-      "Generate_ULID_Debug": {
-        "pattern": "Last time: {0}, reference time: {1}, sequenceIndex: {2}"
       },
       "Go_Back_Time_UUID_Debug": {
         "pattern": "System time going backwards! (got value {0}, last {1})"
@@ -605,9 +603,6 @@
       "Override_Config_Register_Security_Warn": {
         "pattern": "Algorithm name: {0} is already registered, overwriting existing configuration"
       },
-      "Calculate_Value_Security_Error": {
-        "pattern": "An error occurs when calculate {0} value"
-      },
       "Calculate_Digits_Security_Error": {
         "pattern": "An error occurs when calculate digest value"
       },
@@ -619,45 +614,6 @@
       },
       "Retrieve_Network_Interface_System_Error": {
         "pattern": "An error occurs when reading local network interface information"
-      },
-      "nano.id.generator.name": {
-        "pattern": "Nano ID"
-      },
-      "snowflake.id.generator.name": {
-        "pattern": "Snowflake ID"
-      },
-      "version1.cuid.id.generator.name": {
-        "pattern": "Secure, collision-resistant ids optimized for horizontal scaling and performance. Next generation UUIDs. Version 1"
-      },
-      "version2.cuid.id.generator.name": {
-        "pattern": "Secure, collision-resistant ids optimized for horizontal scaling and performance. Next generation UUIDs. Version 2"
-      },
-      "ulid.id.generator.name": {
-        "pattern": "Universally Unique Lexicographically Sortable Identifier"
-      },
-      "version1.uuid.id.generator.name": {
-        "pattern": "Universally Unique Identifier Version 1"
-      },
-      "version2.uuid.id.generator.name": {
-        "pattern": "Universally Unique Identifier Version 2"
-      },
-      "version3.uuid.id.generator.name": {
-        "pattern": "Universally Unique Identifier Version 3"
-      },
-      "version4.uuid.id.generator.name": {
-        "pattern": "Universally Unique Identifier Version 4"
-      },
-      "version5.uuid.id.generator.name": {
-        "pattern": "Universally Unique Identifier Version 5"
-      },
-      "version6.uuid.id.generator.name": {
-        "pattern": "Universally Unique Identifier Version 6"
-      },
-      "version7.uuid.id.generator.name": {
-        "pattern": "Universally Unique Identifier Version 7"
-      },
-      "spark.id.generator.name": {
-        "pattern": "Fast, sortable, compact unique IDs"
       },
       "Office_Ext_Name_Invalid": {
         "pattern": "Unknown file ext name: {0}"
@@ -673,15 +629,78 @@
       },
       "MBean_Object_Register_Error": {
         "pattern": "Register MBean object to JMX manager failed!"
+      },
+      "Unknown_Http_Method": {
+        "pattern": "Unknown HTTP request method"
+      },
+      "Unknown_Path_Restful_Service_Method": {
+        "pattern": "Unknown Restful service request path"
+      },
+      "Not_Support_Update_Operate": {
+        "pattern": "This adapter does not support update()."
+      },
+      "Adaptor_Mode_Invalid": {
+        "pattern": "The adapter mode is incompatible with this operation."
+      },
+      "Algorithm_Required": {
+        "pattern": "An algorithm name is required."
+      },
+      "Digest_Finish_Error": {
+        "pattern": "Failed to compute the digest or MAC."
+      },
+      "Digest_Verify_Error": {
+        "pattern": "Failed to verify the digest or MAC."
+      },
+      "Invalid_MAC_Key": {
+        "pattern": "The MAC key is missing or invalid."
+      },
+      "Invalid_Algorithm_Key": {
+        "pattern": "The key or key length is invalid for {0}."
+      },
+      "Invalid_Initialization_Vector": {
+        "pattern": "The initialization vector is missing or has an invalid length."
+      },
+      "Load_Schema_Mapping_Error": {
+        "pattern": "An error occurs when load schema mapping"
+      },
+      "Register_Bean_Config_Count_Debug": {
+        "pattern": "Registered bean config count: {0}"
+      },
+      "Data_Map_Debug": {
+        "pattern": "Data Map: {0}"
+      },
+      "Convert_String_Error": {
+        "pattern": "An error occurred while converting the instance object to a string"
+      },
+      "Parse_Empty_String_Error": {
+        "pattern": "Cannot parse empty string"
+      },
+      "Parse_String_Error": {
+        "pattern": "Error parsing empty string"
+      },
+      "Parse_File_Error": {
+        "pattern": "Error parsing file"
+      },
+      "JavaBean_Property_Mapping_Existed_Warn": {
+        "pattern": "JavaBean property mapping existed! Bean class: {0}, field: {1}"
+      },
+      "Load_Schemas_Error": {
+        "pattern": "Error reading schema file"
+      },
+      "Resolving_Schema_Debug": {
+        "pattern": "Resolving TYPE: {0}, NAMESPACE_URI: {1}, PUBLIC_ID: {2}, SYSTEM_ID: {3}, BASE_URI: {4}"
+      },
+      "Init_Key_Pair_Generator_Error": {
+        "pattern": "Initialize key pair generator failed"
+      },
+      "default.i18n.provider.title": {
+        "pattern": "Default internationalization provider"
+      },
+      "default.i18n.provider.description": {
+        "pattern": "Current provider using java.text.MessageFormat implement i18n resource information, message resource files is properties file"
       }
     },
     "zh-CN": {
-      "Execute_Begin_Test": {
-        "pattern": "开始执行测试类 {0} 的 {1} 方法"
-      },
-      "Execute_End_Test": {
-        "pattern": "执行测试类 {0} 的 {1} 方法结束"
-      },
       "System_Information": {
         "pattern": "当前操作系统名称：{0}，版本号：{1}，当前用户：{2}，用户主目录地址：{3}，当前用户工作目录地址：{4}，JDK版本：{5}，JDK主版本号：{6}，Java目录地址：{7}，Java临时文件目录地址：{8}"
       },
@@ -692,7 +711,7 @@
         "pattern": "获取网络接口实例对象时出错"
       },
       "Length_Not_Enough_Crypto_Error": {
-        "pattern": "数据长度不够"
+        "pattern": "输入数据为空或指定的字节范围无效。"
       },
       "Append_Data_Crypto_Error": {
         "pattern": "添加数据出现异常"
@@ -716,10 +735,10 @@
         "pattern": "验证数据签名时出现异常"
       },
       "Init_Key_Crypto_Error": {
-        "pattern": "生成密钥数据出现异常"
+        "pattern": "生成或转换密钥失败。"
       },
       "Init_Signature_Crypto_Error": {
-        "pattern": "初始化数字签名实例对象出现异常"
+        "pattern": "初始化签名或验签操作失败。"
       },
       "Init_Cipher_Crypto_Error": {
         "pattern": "初始化加密解密实例对象出现异常"
@@ -815,7 +834,7 @@
         "pattern": "输出缓冲区太小"
       },
       "Finished_Encryptor_AES_Zip_Error": {
-        "pattern": "AES加密器已经处于完成状态"
+        "pattern": "AES 加密器已完成处理。"
       },
       "Null_Input_File_Zip_Error": {
         "pattern": "输入文件为空或不存在"
@@ -833,7 +852,7 @@
         "pattern": "写入本地文件头时出现异常"
       },
       "Not_Allow_Update_Files_Zip_Error": {
-        "pattern": "当前文件是分割文件，ZIP格式不支持更新文件操作"
+        "pattern": "不支持更新分卷 ZIP 归档中的条目。"
       },
       "CRC_Failed_Zip_Error": {
         "pattern": "CRC检查未通过"
@@ -881,7 +900,7 @@
         "pattern": "读取文件夹信息出错！文件夹路径：{0}"
       },
       "Invalid_Output_Folder_Zip_Error": {
-        "pattern": "输出文件夹出错！文件夹路径：{0}"
+        "pattern": "输出目录无效或无法访问：{0}"
       },
       "Read_Extra_Data_Zip_Error": {
         "pattern": "读取扩展信息数据出错！"
@@ -932,10 +951,10 @@
         "pattern": "不支持的压缩方式！"
       },
       "Invalid_Compress_Level_Zip_Error": {
-        "pattern": "非法的压缩等级。压缩级别应该在0-9的范围内。"
+        "pattern": "DEFLATE 压缩等级必须在 0 到 9 之间。"
       },
       "Need_Password_Zip_Error": {
-        "pattern": "需要设置密码用于数据加密！"
+        "pattern": "加密时必须提供密码。"
       },
       "Copy_Data_Zip_Error": {
         "pattern": "拷贝数据出错！"
@@ -962,7 +981,7 @@
         "pattern": "分卷大小小于允许的最小分卷大小：{0} bytes"
       },
       "Open_Split_File_Zip_Error": {
-        "pattern": "检查缓冲区大小及打开下一个分卷文件出错！"
+        "pattern": "检查缓冲区或打开下一分卷失败。"
       },
       "Extract_File_Zip_Error": {
         "pattern": "解压缩ZIP文件出错！"
@@ -971,7 +990,7 @@
         "pattern": "压缩实体路径为空或空字符串"
       },
       "Entry_Path_Not_Directory_Zip_Error": {
-        "pattern": "压缩实体路径：{0} 不是目录！"
+        "pattern": "指定的条目不是目录：{0}"
       },
       "Null_Remove_Entry_Path_Zip_Error": {
         "pattern": "要删除的压缩实体路径数组为空"
@@ -1013,7 +1032,7 @@
         "pattern": "条形码/二维码尺寸错误"
       },
       "Mark_File_Not_Found": {
-        "pattern": "水印文件未找到"
+        "pattern": "水印文件不存在或无法读取。"
       },
       "Parameter_Invalid_Error": {
         "pattern": "参数非法"
@@ -1033,14 +1052,8 @@
       "Config_Snowflake_Error": {
         "pattern": "雪花算法配置信息：起始时间戳：{0}，节点的机器ID：{1}，节点的实例ID：{2}"
       },
-      "Generate_Snowflake_Debug": {
-        "pattern": "上次生成ID的时间：{0}，起始时间戳：{1}，节点的机器ID：{2}，节点的实例ID：{3}，序列索引：{4}"
-      },
       "Config_ULID_Error": {
         "pattern": "通用唯一字典排序标识符配置信息：起始时间戳：{0}"
-      },
-      "Generate_ULID_Debug": {
-        "pattern": "上次生成ID的时间：{0}，起始时间戳：{1}，序列索引：{2}"
       },
       "Go_Back_Time_UUID_Debug": {
         "pattern": "系统时间回滚！（当前时间：{0}，上次生成ID的时间：{1}）"
@@ -1159,9 +1172,6 @@
       "Override_Config_Register_Security_Warn": {
         "pattern": "算法{0}已注册，覆盖现有配置"
       },
-      "Calculate_Value_Security_Error": {
-        "pattern": "计算{0}值出错"
-      },
       "Calculate_Digits_Security_Error": {
         "pattern": "计算摘要值出错"
       },
@@ -1173,45 +1183,6 @@
       },
       "Retrieve_Network_Interface_System_Error": {
         "pattern": "读取本地网络接口信息出错"
-      },
-      "nano.id.generator.name": {
-        "pattern": "简短识别码"
-      },
-      "snowflake.id.generator.name": {
-        "pattern": "雪花算法生成识别码"
-      },
-      "version1.cuid.id.generator.name": {
-        "pattern": "高性能、可预测且适用于分布式环境的唯一标识符 版本1"
-      },
-      "version2.cuid.id.generator.name": {
-        "pattern": "高性能、可预测且适用于分布式环境的唯一标识符 版本2"
-      },
-      "ulid.id.generator.name": {
-        "pattern": "通用唯一字典排序标识符"
-      },
-      "version1.uuid.id.generator.name": {
-        "pattern": "通用唯一识别码 版本1"
-      },
-      "version2.uuid.id.generator.name": {
-        "pattern": "通用唯一识别码 版本2"
-      },
-      "version3.uuid.id.generator.name": {
-        "pattern": "通用唯一识别码 版本3"
-      },
-      "version4.uuid.id.generator.name": {
-        "pattern": "通用唯一识别码 版本4"
-      },
-      "version5.uuid.id.generator.name": {
-        "pattern": "通用唯一识别码 版本5"
-      },
-      "version6.uuid.id.generator.name": {
-        "pattern": "通用唯一识别码 版本6"
-      },
-      "version7.uuid.id.generator.name": {
-        "pattern": "通用唯一识别码 版本7"
-      },
-      "spark.id.generator.name": {
-        "pattern": "快速、可排序、简短的唯一识别码"
       },
       "Office_Ext_Name_Invalid": {
         "pattern": "未知的文件扩展名：{0}"
@@ -1227,6 +1198,75 @@
       },
       "MBean_Object_Register_Error": {
         "pattern": "注册MBean对象到JMX管理器出错！"
+      },
+      "Unknown_Http_Method": {
+        "pattern": "未定义的HTTP请求方法"
+      },
+      "Unknown_Path_Restful_Service_Method": {
+        "pattern": "未知的Restful服务请求地址"
+      },
+      "Not_Support_Update_Operate": {
+        "pattern": "当前适配器不支持 update() 操作。"
+      },
+      "Adaptor_Mode_Invalid": {
+        "pattern": "当前适配器模式与此操作不兼容。"
+      },
+      "Algorithm_Required": {
+        "pattern": "算法名称不能为空。"
+      },
+      "Digest_Finish_Error": {
+        "pattern": "计算摘要或消息认证码失败。"
+      },
+      "Digest_Verify_Error": {
+        "pattern": "验证摘要或消息认证码失败。"
+      },
+      "Invalid_MAC_Key": {
+        "pattern": "消息认证码密钥缺失或无效。"
+      },
+      "Invalid_Algorithm_Key": {
+        "pattern": "{0} 的密钥或密钥长度无效。"
+      },
+      "Invalid_Initialization_Vector": {
+        "pattern": "初始化向量缺失或长度无效。"
+      },
+      "Load_Schema_Mapping_Error": {
+        "pattern": "加载资源描述文件映射表出错"
+      },
+      "Register_Bean_Config_Count_Debug": {
+        "pattern": "已注册的JavaBean配置数量：{0}"
+      },
+      "Data_Map_Debug": {
+        "pattern": "数据映射表：{0}"
+      },
+      "Convert_String_Error": {
+        "pattern": "转换实例对象为字符串时出现错误"
+      },
+      "Parse_Empty_String_Error": {
+        "pattern": "无法解析空字符串"
+      },
+      "Parse_String_Error": {
+        "pattern": "解析空字符串时出错"
+      },
+      "Parse_File_Error": {
+        "pattern": "解析文件时出错"
+      },
+      "JavaBean_Property_Mapping_Existed_Warn": {
+        "pattern": "JavaBean属性映射信息已存在！Bean类名：{0}，属性名：{1}"
+      },
+      "Load_Schemas_Error": {
+        "pattern": "读取资源描述文件出错"
+      },
+      "Resolving_Schema_Debug": {
+        "pattern": "正在解析类型：{0}，NAMESPACE_URI：{1}，PUBLIC_ID：{2}，SYSTEM_ID：{3}。 BASE_URI：{4}"
+      },
+      "Init_Key_Pair_Generator_Error": {
+        "pattern": "初始化密钥对生成器出错"
+      },
+      "default.i18n.provider.title": {
+        "pattern": "默认国际化适配器"
+      },
+      "default.i18n.provider.description": {
+        "pattern": "本适配器使用 java.text.MessageFormat 实现国际化功能，资源文件为 Java 的 properties 文件"
       }
     }
   }

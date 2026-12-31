@@ -34,4 +34,6 @@
     <entry key="Secure_Name_Empty_Error">Secure name is empty</entry>
     <entry key="Key_Bytes_Empty_Error">Secure key data is empty</entry>
     <entry key="Init_Crypto_Error">An error occurs when initializing encryptor</entry>
+    <entry key="Random_Key_Generate_OTP_Error">An error occurs when generate OTP key</entry>
+    <entry key="Process_Signature_Data_OTP_Error">Generate OTP code error</entry>
 </properties>

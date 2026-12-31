@@ -396,9 +396,7 @@ public final class OfficeUtils {
 					default -> throw new DataInvalidException(0x000000AE0001L, fileExtName);
 				};
 			} catch (IOException e) {
-				if (LOGGER.isDebugEnabled()) {
-					LOGGER.debug("Stack_Message_Error", e);
-				}
+				throw new DataInvalidException(0x000000AE0003L, e, filePath);
 			}
 		}
 		throw new DataInvalidException(0x000000AE0002L, filePath);

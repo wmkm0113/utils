@@ -90,12 +90,13 @@ public final class CodeUtils {
 			return Boolean.FALSE;
 		}
 
-		try {
-			int index = savePath.lastIndexOf(Globals.DEFAULT_PAGE_SEPARATOR);
-			String homePath = savePath.substring(0, index);
-			FileUtils.makeDir(homePath);
-			return CodeUtils.generate(contents, codeOptions, new FileOutputStream(savePath));
-		} catch (FileNotFoundException e) {
+		File file = new File(savePath);
+		if (file.getParent() != null) {
+			FileUtils.makeDir(file.getParent());
+		}
+		try (OutputStream outputStream = new FileOutputStream(file)) {
+			return CodeUtils.generate(contents, codeOptions, outputStream);
+		} catch (IOException e) {
 			if (LOGGER.isDebugEnabled()) {
 				LOGGER.debug("Stack_Message_Error", e);
 			}

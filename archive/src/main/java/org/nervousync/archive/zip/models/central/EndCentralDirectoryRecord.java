@@ -17,6 +17,7 @@
 
 package org.nervousync.archive.zip.models.central;
 
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.archive.commons.ZipGlobals;
 
 import java.io.IOException;
@@ -262,18 +263,18 @@ public final class EndCentralDirectoryRecord {
 				|| this.centralDirectoryStartDisk > ZipGlobals.ZIP_16_LIMIT
 				|| this.entriesOnThisDisk < 0 || this.entriesOnThisDisk > ZipGlobals.ZIP_16_LIMIT
 				|| this.totalEntries < 0 || this.totalEntries > ZipGlobals.ZIP_16_LIMIT) {
-			throw new IOException("EOCD disk or entry count exceeds its 16-bit field");
+			throw new ArchiveException(0x0000001A0230L);
 		}
 
 		if (this.centralDirectorySize < 0L || this.centralDirectorySize > ZipGlobals.ZIP_64_LIMIT
 				|| this.centralDirectoryOffset < 0L
 				|| this.centralDirectoryOffset > ZipGlobals.ZIP_64_LIMIT) {
-			throw new IOException("EOCD central directory size or offset exceeds its 32-bit field");
+			throw new ArchiveException(0x0000001A022FL);
 		}
 
 		byte[] comment = this.getCommentBytes();
 		if (comment.length > ZipGlobals.ZIP_16_LIMIT) {
-			throw new IOException("ZIP archive comment exceeds 65535 bytes");
+			throw new ArchiveException(0x0000001A035BL);
 		}
 
 		ByteBuffer buffer = ByteBuffer.allocate(22 + comment.length).order(ByteOrder.LITTLE_ENDIAN);

@@ -1,0 +1,26 @@
+{
+  "groupId": "org.nervousync",
+  "bundle": "utils-i18n",
+  "alias": {
+    "en": "en-US",
+    "zh": "zh-CN"
+  },
+  "messages": {
+    "en-US": {
+      "enhance.i18n.provider.title": {
+        "pattern": "Enhance internationalization provider"
+      },
+      "enhance.i18n.provider.description": {
+        "pattern": "Current provider using ICU4j implement i18n resource information, message resource files is JSON file"
+      }
+    },
+    "zh-CN": {
+      "enhance.i18n.provider.title": {
+        "pattern": "增强国际化适配器"
+      },
+      "enhance.i18n.provider.description": {
+        "pattern": "本适配器使用 ICU4j 实现国际化功能，资源文件为 JSON 文件"
+      }
+    }
+  }
+}

@@ -70,7 +70,7 @@ public final class DigestAdaptorImpl extends CryptoAdaptor {
 	 */
 	public DigestAdaptorImpl(@Nonnull final CipherConfig cipherConfig) {
 		if (StringUtils.isEmpty(Objects.requireNonNull(cipherConfig, "cipherConfig").algorithm())) {
-			throw new CryptoException(0x00000015000DL);
+			throw new CryptoException(0x000000150010L);
 		}
 		this.macMode = cipherConfig.algorithm().toUpperCase(Locale.ROOT).contains("HMAC");
 		if (this.macMode) {
@@ -110,7 +110,7 @@ public final class DigestAdaptorImpl extends CryptoAdaptor {
 				return this.digest.digest();
 			}
 		} catch (Exception e) {
-			throw new CryptoException(0x000000150001L, e);
+			throw new CryptoException(0x000000150011L, e);
 		} finally {
 			this.reset();
 		}
@@ -121,7 +121,7 @@ public final class DigestAdaptorImpl extends CryptoAdaptor {
 		try {
 			return Arrays.equals(this.macMode ? this.hmac.doFinal() : this.digest.digest(), signature);
 		} catch (Exception e) {
-			throw new CryptoException(0x000000150001L, e);
+			throw new CryptoException(0x000000150012L, e);
 		} finally {
 			this.reset();
 		}
@@ -183,7 +183,9 @@ public final class DigestAdaptorImpl extends CryptoAdaptor {
 			SecretKey key = new SecretKeySpec(keyBytes, algorithm);
 			this.hmac = Mac.getInstance(algorithm);
 			this.hmac.init(key);
-		} catch (NoSuchAlgorithmException | InvalidKeyException e) {
+		} catch (InvalidKeyException | IllegalArgumentException e) {
+			throw new CryptoException(0x000000150013L, e);
+		} catch (NoSuchAlgorithmException e) {
 			throw new CryptoException(0x00000015000DL, e, algorithm);
 		}
 	}

@@ -18,6 +18,7 @@
 package org.nervousync.archive.io.xz;
 
 import jakarta.annotation.Nonnull;
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.archive.enumerations.xz.XZCheck;
 import org.nervousync.archive.io.counting.CountingInputStream;
 import org.nervousync.archive.io.lzma.LZMA2InputStream;
@@ -212,7 +213,7 @@ public final class XZInputStream extends InputStream {
 				first = this.input.read();
 			}
 			if (padding != 0) {
-				throw new IOException("XZ Stream Padding is not a multiple of four");
+				throw new ArchiveException(0x0000001A0353L);
 			}
 			if (first == -1) {
 				this.finished = true;
@@ -220,18 +221,18 @@ public final class XZInputStream extends InputStream {
 			}
 		}
 		if (first != 0xFD) {
-			throw new IOException("Missing XZ Stream Header");
+			throw new ArchiveException(0x0000001A02BDL);
 		}
 		byte[] header = new byte[12];
 		header[0] = (byte) first;
 		XZCodec.readFully(this.input, header, 1, 11);
 		if (header[1] != '7' || header[2] != 'z' || header[3] != 'X'
 				|| header[4] != 'Z' || header[5] != 0) {
-			throw new IOException("Invalid XZ Header magic");
+			throw new ArchiveException(0x0000001A0284L);
 		}
 		XZCodec.verifyCrc(header, 6, 2, 8);
 		if (header[6] != 0 || (header[7] & 0xF0) != 0) {
-			throw new IOException("Unsupported XZ Stream Flags");
+			throw new ArchiveException(0x0000001A033DL);
 		}
 		this.checkType = XZCheck.from(header[7] & 15);
 		this.index = new XZCodec.Index();
@@ -251,30 +252,30 @@ public final class XZInputStream extends InputStream {
 		XZCodec.verifyCrc(header, 0, header.length - 4, header.length - 4);
 		int flags = header[1] & 255;
 		if ((flags & 0x3C) != 0 || (flags & 3) != 0) {
-			throw new IOException("Unsupported XZ Block Flags or filter chain");
+			throw new ArchiveException(0x0000001A033CL);
 		}
 		ByteArrayInputStream fields = new ByteArrayInputStream(header, 2, header.length - 6);
 		this.expectedCompressed = (flags & 0x40) == 0 ? -1 : XZCodec.readVli(fields);
 		this.expectedUncompressed = (flags & 0x80) == 0 ? -1 : XZCodec.readVli(fields);
 		if (this.expectedCompressed == 0) {
-			throw new IOException("XZ Compressed Size must be nonzero");
+			throw new ArchiveException(0x0000001A034EL);
 		}
 		long filter = XZCodec.readVli(fields);
 		long properties = XZCodec.readVli(fields);
 		if (filter != 0x21 || properties != 1) {
-			throw new IOException("Only a single XZ LZMA2 filter is supported");
+			throw new ArchiveException(0x0000001A02D4L);
 		}
 		int property = XZCodec.readByte(fields);
 		if (property > 40) {
-			throw new IOException("Invalid XZ LZMA2 dictionary property");
+			throw new ArchiveException(0x0000001A0286L);
 		}
 		long dictionary = property == 40 ? 0xFFFFFFFFL : (2L | (property & 1)) << (property / 2 + 11);
 		if (dictionary > this.maxDictionary) {
-			throw new IOException("XZ dictionary exceeds configured bound");
+			throw new ArchiveException(0x0000001A0355L);
 		}
 		while (fields.available() != 0) {
 			if (XZCodec.readByte(fields) != 0) {
-				throw new IOException("Nonzero XZ Block Header Padding");
+				throw new ArchiveException(0x0000001A02CEL);
 			}
 		}
 		this.blockInput = new CountingInputStream(this.input, this.expectedCompressed);
@@ -290,18 +291,18 @@ public final class XZInputStream extends InputStream {
 	private void endBlock() throws IOException {
 		if ((this.expectedCompressed >= 0 && this.expectedCompressed != this.blockInput.getCount())
 				|| (this.expectedUncompressed >= 0 && this.expectedUncompressed != this.blockSize)) {
-			throw new IOException("XZ Block size mismatch");
+			throw new ArchiveException(0x0000001A034DL);
 		}
 		int padding = (int) (-this.blockInput.getCount() & 3);
 		for (int index = 0; index < padding; index++) {
 			if (XZCodec.readByte(this.input) != 0) {
-				throw new IOException("Nonzero XZ Block Padding");
+				throw new ArchiveException(0x0000001A02CFL);
 			}
 		}
 		byte[] stored = new byte[this.checkType.getSize()];
 		XZCodec.readFully(this.input, stored, 0, stored.length);
 		if (!MessageDigest.isEqual(stored, this.check.finish())) {
-			throw new IOException("XZ Block Check mismatch");
+			throw new ArchiveException(0x0000001A034CL);
 		}
 		long unpadded = RawUtils.add(this.blockHeaderSize, RawUtils.add(this.blockInput.getCount(), stored.length));
 		this.index.addRecord(unpadded, this.blockSize);
@@ -322,7 +323,7 @@ public final class XZInputStream extends InputStream {
 		CheckedInputStream fields = new CheckedInputStream(counted, crc);
 		long records = XZCodec.readVli(fields);
 		if (records != this.index.records) {
-			throw new IOException("XZ Index record count mismatch");
+			throw new ArchiveException(0x0000001A0352L);
 		}
 		XZCodec.Index declared = new XZCodec.Index();
 		for (long record = 0; record < records; record++) {
@@ -330,7 +331,7 @@ public final class XZInputStream extends InputStream {
 		}
 		while (((counted.getCount() + 1) & 3) != 0) {
 			if (XZCodec.readByte(fields) != 0) {
-				throw new IOException("Nonzero XZ Index Padding");
+				throw new ArchiveException(0x0000001A02D0L);
 			}
 		}
 		byte[] stored = new byte[4];
@@ -338,7 +339,7 @@ public final class XZInputStream extends InputStream {
 
 //		if (crc.getValue() != XZCodec.littleEndian(stored, 0, 4)) {
 		if (crc.getValue() != RawUtils.readUnsignedInt(stored, 0, ByteOrder.LITTLE_ENDIAN)) {
-			throw new IOException("XZ Index CRC32 mismatch");
+			throw new ArchiveException(0x0000001A0350L);
 		}
 		this.index.verify(declared);
 		long indexSize = counted.getCount() + 5;
@@ -348,7 +349,7 @@ public final class XZInputStream extends InputStream {
 		long backwardSize = (RawUtils.readUnsignedInt(footer, 4, ByteOrder.LITTLE_ENDIAN) + 1L) * 4L;
 		if (backwardSize != indexSize || footer[8] != 0 || (footer[9] & 255) != this.checkType.getCode()
 				|| footer[10] != 'Y' || footer[11] != 'Z') {
-			throw new IOException("XZ Footer does not match Stream");
+			throw new ArchiveException(0x0000001A034FL);
 		}
 		RawUtils.check(this.index.blocksSize, RawUtils.add(indexSize, 24));
 		this.streamOpen = false;
@@ -365,7 +366,7 @@ public final class XZInputStream extends InputStream {
 	 */
 	private void ensureOpen() throws IOException {
 		if (this.closed) {
-			throw new IOException("XZ input closed");
+			throw new ArchiveException(0x0000001A0356L);
 		}
 		if (this.failure != null) {
 			throw this.failure;
@@ -424,15 +425,15 @@ public final class XZInputStream extends InputStream {
 				}
 				this.blockSize = RawUtils.add(this.blockSize, count);
 				if (this.expectedUncompressed >= 0 && this.blockSize > this.expectedUncompressed) {
-					throw new IOException("XZ output exceeds declared Block size");
+					throw new ArchiveException(0x0000001A0359L);
 				}
 				this.check.update(bytes, offset, count);
 				return count;
 			}
 			return -1;
 		} catch (IOException error) {
-			this.failure = error;
-			throw error;
+			this.failure = ArchiveException.propagate(0x0000001A03A6L, error);
+			throw this.failure;
 		}
 	}
 

@@ -30,8 +30,8 @@
     <name>Nervousync Java Utility Commons</name>
     <properties>
         <jaxb.version>4.0.9</jaxb.version>
-        <jakarta.xml.binding.version>4.1.0-M1</jakarta.xml.binding.version>
-        <yasson.version>3.1.0-M1</yasson.version>
+        <jakarta.xml.binding.version>4.1.0-M2</jakarta.xml.binding.version>
+        <yasson.version>3.1.0-M3</yasson.version>
     </properties>
     <dependencies>
         <dependency>

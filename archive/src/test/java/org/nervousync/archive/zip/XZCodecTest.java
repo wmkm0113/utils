@@ -16,6 +16,7 @@
  */
 package org.nervousync.archive.zip;
 
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -522,8 +523,9 @@ final class XZCodecTest {
         XZOutputStream output = new XZOutputStream(parent, 5);
         output.write(1);
         parent.fail = true;
-        IOException error = assertThrows(IOException.class, output::close);
-        assertEquals("write", error.getMessage());
+        ArchiveException error = assertThrows(ArchiveException.class, output::close);
+        assertEquals(0x0000001A03A8L, error.getErrorCode());
+        assertEquals("write", error.getCause().getMessage());
         assertEquals("close", error.getSuppressed()[0].getMessage());
         assertEquals(1, parent.closes);
         output.close();

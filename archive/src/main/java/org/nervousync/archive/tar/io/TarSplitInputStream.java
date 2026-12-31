@@ -159,7 +159,7 @@ public final class TarSplitInputStream extends InputStream {
 					e.addSuppressed(ex);
 				}
 			}
-			throw e;
+			throw ArchiveException.propagate(0x0000001A03AEL, e);
 		}
 	}
 
@@ -222,7 +222,7 @@ public final class TarSplitInputStream extends InputStream {
 	 */
 	private void ensureOpen() throws IOException {
 		if (this.closed) {
-			throw new IOException("Stream closed");
+			throw new ArchiveException(0x0000001A02EFL);
 		}
 	}
 
@@ -322,7 +322,7 @@ public final class TarSplitInputStream extends InputStream {
 		@Override
 		protected int readData(@Nonnull final byte[] buffer, final int offset, final int length) throws IOException {
 			if (this.failure != null) {
-				throw new IOException("TAR stream failed", this.failure);
+				throw new ArchiveException(0x0000001A0317L, this.failure);
 			}
 
 			try {
@@ -364,8 +364,8 @@ public final class TarSplitInputStream extends InputStream {
 				}
 				return (readLength == 0L) ? -1 : readLength;
 			} catch (IOException e) {
-				this.failure = e;
-				throw e;
+				this.failure = ArchiveException.propagate(0x0000001A03A6L, e);
+				throw this.failure;
 			}
 		}
 
@@ -394,7 +394,7 @@ public final class TarSplitInputStream extends InputStream {
 		@Override
 		protected void ensureOpen() throws IOException {
 			if (this.closed) {
-				throw new IOException("Stream closed");
+				throw new ArchiveException(0x0000001A02EFL);
 			}
 		}
 
@@ -489,10 +489,10 @@ public final class TarSplitInputStream extends InputStream {
 					return;
 				}
 				if (name == null || name.isEmpty() || offsetText == null || sizeText == null) {
-					throw new IOException("Incomplete GNU PAX continuation metadata");
+					throw new ArchiveException(0x0000001A0251L);
 				}
 				if (records.keySet().stream().anyMatch(key -> !key.startsWith("GNU.volume."))) {
-					throw new IOException("Mixed PAX global metadata on a continuation is not supported");
+					throw new ArchiveException(0x0000001A02C7L);
 				}
 
 				long entryOffset = TarAdaptor.parsePaxNumber(offsetText);
@@ -516,7 +516,7 @@ public final class TarSplitInputStream extends InputStream {
 						? part.getSize()
 						: TarAdaptor.parsePaxNumber(partSize);
 				if (part.getKind() != HeaderBlock.Kind.FILE || effectiveSize != remaining) {
-					throw new IOException("Unexpected PAX continuation header for " + name + " at entry offset " + entryOffset);
+					throw new ArchiveException(0x0000001A0327L, name, entryOffset);
 				}
 				this.bufferPos = Globals.DEFAULT_VALUE_INT;
 				return;
@@ -537,7 +537,7 @@ public final class TarSplitInputStream extends InputStream {
 		@Nonnull
 		private byte[] readPaxBody(final long size) throws IOException {
 			if (size < 0 || size > TarGlobals.MAX_PAX_BODY) {
-				throw new IOException("PAX metadata exceeds limit: " + size);
+				throw new ArchiveException(0x0000001A02D9L, size);
 			}
 			int paddedLength = (int) size + (int) ((TarGlobals.LENGTH - size % TarGlobals.LENGTH) % TarGlobals.LENGTH);
 			byte[] body = new byte[paddedLength];
@@ -653,7 +653,7 @@ public final class TarSplitInputStream extends InputStream {
 						e.addSuppressed(ex);
 					}
 				}
-				throw e;
+				throw ArchiveException.propagate(0x0000001A039BL, e);
 			}
 		}
 	}
@@ -795,7 +795,7 @@ public final class TarSplitInputStream extends InputStream {
 		 */
 		private void requireNoOpenFile() throws IOException {
 			if (this.hasOpenFileData()) {
-				throw new IOException("Missing " + this.splitType + " continuation header");
+				throw new ArchiveException(0x0000001A02B4L, this.splitType);
 			}
 		}
 
@@ -813,7 +813,7 @@ public final class TarSplitInputStream extends InputStream {
 					|| continuation.getEntryOffset() != this.total - this.remaining
 					|| continuation.getSize() != this.remaining
 					|| !continuation.continuesName(this.gnuContinuationName())) {
-				throw new IOException("Wrong GNU continuation at entry offset " + continuation.getEntryOffset());
+				throw new ArchiveException(0x0000001A034AL, continuation.getEntryOffset());
 			}
 		}
 
@@ -867,7 +867,7 @@ public final class TarSplitInputStream extends InputStream {
 		 */
 		private void validate(final String name, final long offset, final long size) throws IOException {
 			if (!this.hasOpenFileData()) {
-				throw new IOException("Wrong PAX continuation: " + name + " at " + offset);
+				throw new ArchiveException(0x0000001A034BL, name, offset);
 			}
 			String effectiveName;
 			if (this.path != null) {
@@ -878,7 +878,7 @@ public final class TarSplitInputStream extends InputStream {
 				effectiveName = this.member.path(this.charset);
 			}
 			if (size != this.remaining || offset != this.total - this.remaining || !name.equals(effectiveName)) {
-				throw new IOException("Wrong PAX continuation: " + name + " at " + offset);
+				throw new ArchiveException(0x0000001A034BL, name, offset);
 			}
 		}
 
@@ -951,12 +951,12 @@ public final class TarSplitInputStream extends InputStream {
 			boolean hasPendingName = this.pendingName != null;
 			switch (this.member.getKind()) {
 				case CONTINUATION:
-					throw new IOException("GNU continuation outside a volume switch");
+					throw new ArchiveException(0x0000001A0249L);
 				case GNU_SPARSE:
-					throw new IOException("Old GNU sparse layout is not supported");
+					throw new ArchiveException(0x0000001A02D3L);
 				case LONG_NAME:
 					if (this.total < 0 || this.total > TarGlobals.MAX_PAX_BODY) {
-						throw new IOException("GNU long name exceeds limit: " + this.total);
+						throw new ArchiveException(0x0000001A024AL, this.total);
 					}
 					this.pendingName = new byte[(int) this.total];
 					this.pendingNameLast = Globals.DEFAULT_VALUE_INT;
@@ -987,7 +987,7 @@ public final class TarSplitInputStream extends InputStream {
 				case PAX_GLOBAL:
 				case PAX_LOCAL:
 					if (this.total < 0 || this.total > TarGlobals.MAX_PAX_BODY) {
-						throw new IOException("PAX metadata exceeds limit: " + this.total);
+						throw new ArchiveException(0x0000001A02D9L, this.total);
 					}
 					this.metadata = new byte[(int) this.total];
 					if (this.total == 0) {

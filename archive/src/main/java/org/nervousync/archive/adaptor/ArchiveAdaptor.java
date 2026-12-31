@@ -160,7 +160,7 @@ public abstract class ArchiveAdaptor implements AutoCloseable {
 	 *                     <span class="zh-CN">归档格式、条目类型或待提交修改阻止重命名时抛出。</span>
 	 */
 	public void renameEntry(final String sourcePath, final String targetPath) throws IOException {
-		throw new IOException("Entry renaming is unsupported for this archive format");
+		throw new ArchiveException(0x0000001A0239L);
 	}
 
 	/**

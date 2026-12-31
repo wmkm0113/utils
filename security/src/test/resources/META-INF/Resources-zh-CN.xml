@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+    <entry key="OTP_Random_Key">生成的随机密钥：{0}</entry>
+    <entry key="OTP_Random_Key_Length">生成的长度为：{0} 的随机密钥：{1}</entry>
+    <entry key="Generate_Result_HOTP">生成的HOTP随机码：{0}，使用算法：{1}</entry>
+    <entry key="Generate_Result_TOTP">生成的TOTP随机码：{0}，使用算法：{1}</entry>
+    <entry key="Generate_Result_Fix_Time">计算的时钟偏移：{0}，随机码：{1}</entry>
+    <entry key="Generate_Result_TOTP_Fix_Time">生成的TOTP随机码：{0}，使用算法：{1}，时钟偏移：{2}</entry>
+    <entry key="Generate_Result_TOTP_Config">生成的TOTP随机码：{0}，使用算法：{1}，时钟偏移：{2}，时间步长：{3}</entry>
+    <entry key="Crypto_Key_Length">{0}密钥：{1}</entry>
+    <entry key="Encrypt_Result">{0}/{1}/{2}加密结果：{3}</entry>
+    <entry key="Decrypt_Result">{0}/{1}/{2}解密结果：{3}</entry>
+    <entry key="Signature_Result">随机字符串：{0} 使用{1}签名结果：{2}</entry>
+    <entry key="SM2_Encrypt_Result">SM2加密结果：{0}，数据格式：{1}</entry>
+    <entry key="Secure_Init_System_Result">系统配置初始化成功：{0}</entry>
+    <entry key="Secure_Init_Config_Result">安全配置初始化成功：{0}</entry>
+    <entry key="Secure_Remove_Result">安全配置移除成功：{0}</entry>
+    <entry key="Secure_Encrypt_Result">安全配置加密结果：{0}</entry>
+    <entry key="Secure_Decrypt_Result">安全配置解密结果：{0}</entry>
+    <entry key="Secure_Register_Status">安全配置注册状态：{0}</entry>
+    <entry key="Certificate_Result">Base64编码的 {0} 证书二进制数据：{1}</entry>
+    <entry key="Password_Encode">密码编码类型：{0}，编码结果：{1}</entry>
+    <entry key="Password_Verify">密码验证结果：{0}</entry>
+    <entry key="Password_Upgrade">密码需要升级：{0}</entry>
+    <entry key="Execute_Begin_Test">开始执行测试类 {0} 的 {1} 方法</entry>
+    <entry key="Execute_End_Test">执行测试类 {0} 的 {1} 方法结束</entry>
+</properties>

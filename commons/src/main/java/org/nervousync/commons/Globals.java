@@ -151,31 +151,6 @@ public final class Globals {
 	 */
 	public static final char DEFAULT_PACKAGE_SEPARATOR = '.';
 	/**
-	 * <span class="en-US">The constant value of email folder: INBOX</span>
-	 * <span class="zh-CN">收件箱电子邮件文件夹的默认值</span>
-	 */
-	public static final String DEFAULT_EMAIL_FOLDER_INBOX = "INBOX";
-	/**
-	 * <span class="en-US">The constant value of email folder: SPAM</span>
-	 * <span class="zh-CN">垃圾邮件电子邮件文件夹的默认值</span>
-	 */
-	public static final String DEFAULT_EMAIL_FOLDER_SPAM = "Spam";
-	/**
-	 * <span class="en-US">The constant value of email folder: DRAFTS</span>
-	 * <span class="zh-CN">草稿箱电子邮件文件夹的默认值</span>
-	 */
-	public static final String DEFAULT_EMAIL_FOLDER_DRAFTS = "Drafts";
-	/**
-	 * <span class="en-US">The constant value of email folder: TRASH</span>
-	 * <span class="zh-CN">垃圾箱电子邮件文件夹的默认值</span>
-	 */
-	public static final String DEFAULT_EMAIL_FOLDER_TRASH = "Trash";
-	/**
-	 * <span class="en-US">The constant value of email folder: SENT</span>
-	 * <span class="zh-CN">发件箱电子邮件文件夹的默认值</span>
-	 */
-	public static final String DEFAULT_EMAIL_FOLDER_SENT = "Sent";
-	/**
 	 * <span class="en-US">The constant value of default character encoding</span>
 	 * <span class="zh-CN">默认的字符集编码</span>
 	 */

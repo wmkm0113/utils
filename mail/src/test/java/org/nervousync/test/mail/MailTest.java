@@ -45,6 +45,31 @@ public final class MailTest extends BaseTest {
 	private static final String MAIL_CONTENT =
 			MultilingualUtils.newAgent(MailTest.class).findMessage("Mail_Content");
 
+	/**
+	 * <span class="en-US">The constant value of email folder: INBOX</span>
+	 * <span class="zh-CN">收件箱电子邮件文件夹的默认值</span>
+	 */
+	private static final String DEFAULT_EMAIL_FOLDER_INBOX = "INBOX";
+	/**
+	 * <span class="en-US">The constant value of email folder: SPAM</span>
+	 * <span class="zh-CN">垃圾邮件电子邮件文件夹的默认值</span>
+	 */
+	private static final String DEFAULT_EMAIL_FOLDER_SPAM = "Spam";
+	/**
+	 * <span class="en-US">The constant value of email folder: DRAFTS</span>
+	 * <span class="zh-CN">草稿箱电子邮件文件夹的默认值</span>
+	 */
+	private static final String DEFAULT_EMAIL_FOLDER_DRAFTS = "Drafts";
+	/**
+	 * <span class="en-US">The constant value of email folder: TRASH</span>
+	 * <span class="zh-CN">垃圾箱电子邮件文件夹的默认值</span>
+	 */
+	private static final String DEFAULT_EMAIL_FOLDER_TRASH = "Trash";
+	/**
+	 * <span class="en-US">The constant value of email folder: SENT</span>
+	 * <span class="zh-CN">发件箱电子邮件文件夹的默认值</span>
+	 */
+	private static final String DEFAULT_EMAIL_FOLDER_SENT = "Sent";
 	private static final String TMP_PATH;
 	private static final String STORE_PATH = Globals.DEFAULT_PAGE_SEPARATOR + "mailKeyStore.p12";
 	private static final String PASSWORD = "changeit";
@@ -205,20 +230,15 @@ public final class MailTest extends BaseTest {
 				.ifPresent(mailConfig -> {
 					MailClient mailAgent = MailUtils.client(mailConfig);
 					Assertions.assertNotNull(mailAgent);
-					mailAgent.mailUids(Globals.DEFAULT_EMAIL_FOLDER_INBOX)
-							.stream()
-							.filter(uid ->
-									Optional.ofNullable(mailAgent.readMail(Globals.DEFAULT_EMAIL_FOLDER_INBOX, uid))
-											.map(receiveObject -> MAIL_SUBJECT.equalsIgnoreCase(receiveObject.getSubject()))
-											.orElse(Boolean.FALSE))
+					mailAgent.mailUids(DEFAULT_EMAIL_FOLDER_INBOX, 0, 10)
 							.forEach(uid ->
-									Optional.ofNullable(mailAgent.readMail(Globals.DEFAULT_EMAIL_FOLDER_INBOX, uid, Boolean.TRUE))
+									Optional.ofNullable(mailAgent.readMail(DEFAULT_EMAIL_FOLDER_INBOX, uid, Boolean.TRUE))
 											.ifPresent(receiveObject -> {
 												this.logger.info("Mail_Info_UID", receiveObject.getUid());
 												this.logger.info("Mail_Info_Title", receiveObject.getSubject());
 												this.logger.info("Mail_Info_Content", receiveObject.getContent());
 												receiveObject.getAttachFiles().forEach(filePath -> {
-													this.logger.info(filePath);
+													this.logger.info("Mail_Attachment_Path", filePath);
 													FileUtils.removeFile(filePath);
 												});
 											}));
@@ -236,25 +256,20 @@ public final class MailTest extends BaseTest {
 				.ifPresent(mailConfig -> {
 					MailClient mailAgent = MailUtils.client(mailConfig);
 					Assertions.assertNotNull(mailAgent);
-					mailAgent.mailUids(Globals.DEFAULT_EMAIL_FOLDER_INBOX)
-							.stream()
-							.filter(uid ->
-									Optional.ofNullable(mailAgent.readMail(Globals.DEFAULT_EMAIL_FOLDER_INBOX, uid))
-											.map(receiveObject -> MAIL_SUBJECT.equalsIgnoreCase(receiveObject.getSubject()))
-											.orElse(Boolean.FALSE))
+					mailAgent.mailUids(DEFAULT_EMAIL_FOLDER_INBOX, 0, 10)
 							.forEach(uid -> {
 								this.logger.info("Mail_Flag_Read",
-										mailAgent.readMails(Globals.DEFAULT_EMAIL_FOLDER_INBOX, uid));
+										mailAgent.readMails(DEFAULT_EMAIL_FOLDER_INBOX, uid));
 								this.logger.info("Mail_Flag_UnRead",
-										mailAgent.unreadMails(Globals.DEFAULT_EMAIL_FOLDER_INBOX, uid));
+										mailAgent.unreadMails(DEFAULT_EMAIL_FOLDER_INBOX, uid));
 								this.logger.info("Mail_Flag_Reply",
-										mailAgent.answerMails(Globals.DEFAULT_EMAIL_FOLDER_INBOX, uid));
+										mailAgent.answerMails(DEFAULT_EMAIL_FOLDER_INBOX, uid));
 								this.logger.info("Mail_Flag_Flag",
-										mailAgent.flagMails(Globals.DEFAULT_EMAIL_FOLDER_INBOX, uid));
+										mailAgent.flagMails(DEFAULT_EMAIL_FOLDER_INBOX, uid));
 								this.logger.info("Mail_Flag_UnFlag",
-										mailAgent.unflagMails(Globals.DEFAULT_EMAIL_FOLDER_INBOX, uid));
+										mailAgent.unflagMails(DEFAULT_EMAIL_FOLDER_INBOX, uid));
 								this.logger.info("Mail_Flag_Delete",
-										mailAgent.deleteMails(Globals.DEFAULT_EMAIL_FOLDER_INBOX, uid));
+										mailAgent.deleteMails(DEFAULT_EMAIL_FOLDER_INBOX, uid));
 							});
 				});
 	}
@@ -270,15 +285,10 @@ public final class MailTest extends BaseTest {
 				.ifPresent(mailConfig -> {
 					MailClient mailAgent = MailUtils.client(mailConfig);
 					Assertions.assertNotNull(mailAgent);
-					mailAgent.mailUids(Globals.DEFAULT_EMAIL_FOLDER_TRASH)
-							.stream()
-							.filter(uid ->
-									Optional.ofNullable(mailAgent.readMail(Globals.DEFAULT_EMAIL_FOLDER_TRASH, uid))
-											.map(receiveObject -> MAIL_SUBJECT.equalsIgnoreCase(receiveObject.getSubject()))
-											.orElse(Boolean.FALSE))
+					mailAgent.mailUids(DEFAULT_EMAIL_FOLDER_TRASH, 0, 10)
 							.forEach(uid ->
 									this.logger.info("Mail_Recovery", uid,
-											mailAgent.recoverMails(Globals.DEFAULT_EMAIL_FOLDER_TRASH, uid)));
+											mailAgent.moveMails(DEFAULT_EMAIL_FOLDER_TRASH, DEFAULT_EMAIL_FOLDER_INBOX, uid)));
 				});
 	}
 
@@ -293,22 +303,17 @@ public final class MailTest extends BaseTest {
 				.ifPresent(mailConfig -> {
 					MailClient mailAgent = MailUtils.client(mailConfig);
 					Assertions.assertNotNull(mailAgent);
-					mailAgent.mailUids(Globals.DEFAULT_EMAIL_FOLDER_INBOX)
-							.stream()
-							.filter(uid ->
-									Optional.ofNullable(mailAgent.readMail(Globals.DEFAULT_EMAIL_FOLDER_INBOX, uid))
-											.map(receiveObject -> MAIL_SUBJECT.equalsIgnoreCase(receiveObject.getSubject()))
-											.orElse(Boolean.FALSE))
+					mailAgent.mailUids(DEFAULT_EMAIL_FOLDER_INBOX, 0, 10)
 							.forEach(uid ->
 									this.logger.info("Mail_Flag_Delete",
-											mailAgent.deleteMails(Globals.DEFAULT_EMAIL_FOLDER_INBOX, uid)));
-					mailAgent.mailUids(Globals.DEFAULT_EMAIL_FOLDER_TRASH).stream().filter(uid ->
-									Optional.ofNullable(mailAgent.readMail(Globals.DEFAULT_EMAIL_FOLDER_TRASH, uid))
+											mailAgent.deleteMails(DEFAULT_EMAIL_FOLDER_INBOX, uid)));
+					mailAgent.mailUids(DEFAULT_EMAIL_FOLDER_TRASH).stream().filter(uid ->
+									Optional.ofNullable(mailAgent.readMail(DEFAULT_EMAIL_FOLDER_TRASH, uid))
 											.map(receiveObject -> MAIL_SUBJECT.equalsIgnoreCase(receiveObject.getSubject()))
 											.orElse(Boolean.FALSE))
 							.forEach(uid ->
 									this.logger.info("Mail_Drop", uid,
-											mailAgent.deleteMails(Globals.DEFAULT_EMAIL_FOLDER_TRASH, uid)));
+											mailAgent.deleteMails(DEFAULT_EMAIL_FOLDER_TRASH, uid)));
 				});
 	}
 
@@ -323,11 +328,11 @@ public final class MailTest extends BaseTest {
 				.ifPresent(mailConfig -> {
 					MailClient mailAgent = MailUtils.client(mailConfig);
 					Assertions.assertNotNull(mailAgent);
-					this.logger.info("Inbox_Count", mailAgent.mailCount(Globals.DEFAULT_EMAIL_FOLDER_INBOX));
-					this.logger.info("Spam_Count: {}", mailAgent.mailCount(Globals.DEFAULT_EMAIL_FOLDER_SPAM));
-					this.logger.info("Drafts_Count: {}", mailAgent.mailCount(Globals.DEFAULT_EMAIL_FOLDER_DRAFTS));
-					this.logger.info("Send_Count: {}", mailAgent.mailCount(Globals.DEFAULT_EMAIL_FOLDER_SENT));
-					this.logger.info("Trash_Count: {}", mailAgent.mailCount(Globals.DEFAULT_EMAIL_FOLDER_TRASH));
+					this.logger.info("Inbox_Count", mailAgent.mailCount(DEFAULT_EMAIL_FOLDER_INBOX));
+					this.logger.info("Spam_Count", mailAgent.mailCount(DEFAULT_EMAIL_FOLDER_SPAM));
+					this.logger.info("Drafts_Count", mailAgent.mailCount(DEFAULT_EMAIL_FOLDER_DRAFTS));
+					this.logger.info("Sent_Count", mailAgent.mailCount(DEFAULT_EMAIL_FOLDER_SENT));
+					this.logger.info("Trash_Count", mailAgent.mailCount(DEFAULT_EMAIL_FOLDER_TRASH));
 				});
 	}
 

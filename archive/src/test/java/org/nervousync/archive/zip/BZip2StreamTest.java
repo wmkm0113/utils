@@ -17,6 +17,7 @@
 
 package org.nervousync.archive.zip;
 
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream;
 import org.apache.commons.compress.compressors.bzip2.BZip2CompressorOutputStream;
 import org.junit.jupiter.api.Test;
@@ -204,8 +205,9 @@ final class BZip2StreamTest {
 		Target target = new Target();
 		BZip2OutputStream out = output(target, 1);
 		out.write(1);
-		IOException error = assertThrows(IOException.class, out::close);
-		assertSame(target.failure, error);
+		ArchiveException error = assertThrows(ArchiveException.class, out::close);
+		assertEquals(0x0000001A03A8L, error.getErrorCode());
+		assertSame(target.failure, error.getCause());
 		assertArrayEquals(new Throwable[] {target.closeFailure}, error.getSuppressed());
 		out.close();
 		assertEquals(1, target.closes);
@@ -341,9 +343,11 @@ final class BZip2StreamTest {
 		Target target = new Target();
 		BZip2OutputStream out = output(target, 1);
 		out.write(1);
-		assertSame(target.failure, assertThrows(IOException.class, out::flush));
-		assertSame(target.failure, assertThrows(IOException.class, out::finish).getCause());
-		assertSame(target.failure, assertThrows(IOException.class, () -> out.write(2)).getCause());
+		ArchiveException first = assertThrows(ArchiveException.class, out::flush);
+		assertEquals(0x0000001A03A9L, first.getErrorCode());
+		assertSame(target.failure, first.getCause());
+		assertSame(first, assertThrows(ArchiveException.class, out::finish).getCause());
+		assertSame(first, assertThrows(ArchiveException.class, () -> out.write(2)).getCause());
 		out.close(); out.close();
 		assertEquals(1, target.closes);
 		assertThrows(IOException.class, out::flush);

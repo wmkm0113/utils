@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+    <entry key="Bean_Generate_Result">生成{0}结果：{1}</entry>
+    <entry key="Bean_Copy_Result">复制的{0}结果：{1}</entry>
+    <entry key="Bean_Result">{0}结果：{1}</entry>
+    <entry key="Component_Debug">类名：{0} 泛型类型：{1}</entry>
+    <entry key="Execute_Begin_Test">开始执行测试类 {0} 的 {1} 方法</entry>
+    <entry key="Execute_End_Test">执行测试类 {0} 的 {1} 方法结束</entry>
+</properties>

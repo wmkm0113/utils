@@ -72,6 +72,8 @@
         <module>commons</module>
         <module>id</module>
         <module>archive</module>
+        <module>markdown</module>
+        <module>i18n-maven-plugin</module>
     </modules>
     <properties>
         <maven.compiler.source>17</maven.compiler.source>
@@ -88,10 +90,11 @@
         <jakarta.annotation.version>3.0.0</jakarta.annotation.version>
         <jakarta.activation.version>2.2.0-M2</jakarta.activation.version>
         <jakarta.json.bind.version>3.1.0-M1</jakarta.json.bind.version>
-        <jackson.version>3.3.0</jackson.version>
+        <jackson.version>3.3.1</jackson.version>
         <junit.jupiter.version>6.1.3</junit.jupiter.version>
         <bcprov.version>1.87</bcprov.version>
         <asm.version>9.11.1</asm.version>
+        <commons-lang3.version>3.22.0</commons-lang3.version>
     </properties>
     <dependencyManagement>
         <dependencies>
@@ -171,17 +174,6 @@
             </dependency>
             <dependency>
                 <groupId>org.nervousync</groupId>
-                <artifactId>utils-zip</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>org.nervousync</groupId>
-                <artifactId>utils-test</artifactId>
-                <version>${project.version}</version>
-                <scope>test</scope>
-            </dependency>
-            <dependency>
-                <groupId>org.nervousync</groupId>
                 <artifactId>utils-all</artifactId>
                 <version>${project.version}</version>
             </dependency>
@@ -226,6 +218,25 @@
     </dependencyManagement>
     <build>
         <plugins>
+            <plugin>
+                <groupId>org.nervousync</groupId>
+                <artifactId>i18n-maven-plugin</artifactId>
+                <version>2.0.0-SNAPSHOT</version>
+                <configuration>
+                    <mappings>
+                        <en>en-US</en>
+                        <zh>zh-CN</zh>
+                    </mappings>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>generate-config</id>
+                        <goals>
+                            <goal>enhance</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>${maven.compiler.version}</version>

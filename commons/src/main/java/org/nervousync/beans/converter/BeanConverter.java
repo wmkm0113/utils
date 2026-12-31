@@ -130,15 +130,4 @@ public interface BeanConverter {
 	 */
 	Map<String, Object> streamToMap(@Nonnull final InputStream inputStream, @Nonnull final StringType stringType,
 	                                final String encoding);
-
-	/**
-	 * <h3 class="en-US">Convert Markdown string to HTML code</h3>
-	 * <h3 class="zh-CN">转换 Markdown 字符串为 HTML 代码</h3>
-	 *
-	 * @param markdown <span class="en-US">Markdown string</span>
-	 *                 <span class="zh-CN">Markdown字符串</span>
-	 * @return <span class="en-US">Converted HTML code</span>
-	 * <span class="zh-CN">转换后的HTML代码</span>
-	 */
-	String mdToHtml(final String markdown);
 }

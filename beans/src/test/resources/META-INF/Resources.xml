@@ -5,4 +5,6 @@
     <entry key="Bean_Copy_Result">Copied {0} result: {1}</entry>
     <entry key="Bean_Result">{0} result: {1}</entry>
     <entry key="Component_Debug">Class name: {0} component types: {1}</entry>
+    <entry key="Execute_Begin_Test">Starting execute class {0} method: {1}</entry>
+    <entry key="Execute_End_Test">Execute class {0} method: {1} finished</entry>
 </properties>

@@ -2,6 +2,7 @@ package org.nervousync.test.security;
 
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
+import org.nervousync.enumerations.security.EncodeType;
 import org.nervousync.exceptions.crypto.CryptoException;
 import org.nervousync.exceptions.utils.DataInvalidException;
 import org.nervousync.test.BaseTest;
@@ -188,7 +189,7 @@ public final class DigestTest extends BaseTest {
     @Order(10)
     public void MD5() throws CryptoException {
         digest(STANDARD_RESULTS.get("MD5"), data -> ConvertUtils.bytesToHex(DigestUtils.MD5(data)));
-        hmac(STANDARD_RESULTS.get("HmacMD5"), (key, data) -> ConvertUtils.bytesToHex(DigestUtils.HmacMD5(key, data)));
+        hmac(STANDARD_RESULTS.get("HmacMD5"), (key, data) -> DigestUtils.HmacMD5(key, data, EncodeType.HEX));
     }
 
     @Test
@@ -196,49 +197,49 @@ public final class DigestTest extends BaseTest {
     @Order(20)
     public void SHA1() throws CryptoException {
         digest(STANDARD_RESULTS.get("SHA1"), data -> ConvertUtils.bytesToHex(DigestUtils.SHA1(data)));
-        hmac(STANDARD_RESULTS.get("HmacSHA1"), (key, data) -> ConvertUtils.bytesToHex(DigestUtils.HmacSHA1(key, data)));
+        hmac(STANDARD_RESULTS.get("HmacSHA1"), (key, data) -> DigestUtils.HmacSHA1(key, data, EncodeType.HEX));
     }
 
     @Test
     @Order(30)
     public void SHA224() throws CryptoException {
         digest(STANDARD_RESULTS.get("SHA224"), data -> ConvertUtils.bytesToHex(DigestUtils.SHA224(data)));
-        hmac(STANDARD_RESULTS.get("HmacSHA224"), (key, data) -> ConvertUtils.bytesToHex(DigestUtils.HmacSHA224(key, data)));
+        hmac(STANDARD_RESULTS.get("HmacSHA224"), (key, data) -> DigestUtils.HmacSHA224(key, data, EncodeType.HEX));
     }
 
     @Test
     @Order(31)
     public void SHA256() throws CryptoException {
         digest(STANDARD_RESULTS.get("SHA256"), data -> ConvertUtils.bytesToHex(DigestUtils.SHA256(data)));
-        hmac(STANDARD_RESULTS.get("HmacSHA256"), (key, data) -> ConvertUtils.bytesToHex(DigestUtils.HmacSHA256(key, data)));
+        hmac(STANDARD_RESULTS.get("HmacSHA256"), (key, data) -> DigestUtils.HmacSHA256(key, data, EncodeType.HEX));
     }
 
     @Test
     @Order(32)
     public void SHA384() throws CryptoException {
         digest(STANDARD_RESULTS.get("SHA384"), data -> ConvertUtils.bytesToHex(DigestUtils.SHA384(data)));
-        hmac(STANDARD_RESULTS.get("HmacSHA384"), (key, data) -> ConvertUtils.bytesToHex(DigestUtils.HmacSHA384(key, data)));
+        hmac(STANDARD_RESULTS.get("HmacSHA384"), (key, data) -> DigestUtils.HmacSHA384(key, data, EncodeType.HEX));
     }
 
     @Test
     @Order(33)
     public void SHA512() throws CryptoException {
         digest(STANDARD_RESULTS.get("SHA512"), data -> ConvertUtils.bytesToHex(DigestUtils.SHA512(data)));
-        hmac(STANDARD_RESULTS.get("HmacSHA512"), (key, data) -> ConvertUtils.bytesToHex(DigestUtils.HmacSHA512(key, data)));
+        hmac(STANDARD_RESULTS.get("HmacSHA512"), (key, data) -> DigestUtils.HmacSHA512(key, data, EncodeType.HEX));
     }
 
     @Test
     @Order(34)
     public void SHA512_224() throws CryptoException {
         digest(STANDARD_RESULTS.get("SHA512_224"), data -> ConvertUtils.bytesToHex(DigestUtils.SHA512_224(data)));
-        hmac(STANDARD_RESULTS.get("HmacSHA512_224"), (key, data) -> ConvertUtils.bytesToHex(DigestUtils.HmacSHA512_224(key, data)));
+        hmac(STANDARD_RESULTS.get("HmacSHA512_224"), (key, data) -> DigestUtils.HmacSHA512_224(key, data, EncodeType.HEX));
     }
 
     @Test
     @Order(35)
     public void SHA512_256() throws CryptoException {
         digest(STANDARD_RESULTS.get("SHA512_256"), data -> ConvertUtils.bytesToHex(DigestUtils.SHA512_256(data)));
-        hmac(STANDARD_RESULTS.get("HmacSHA512_256"), (key, data) -> ConvertUtils.bytesToHex(DigestUtils.HmacSHA512_256(key, data)));
+        hmac(STANDARD_RESULTS.get("HmacSHA512_256"), (key, data) -> DigestUtils.HmacSHA512_256(key, data, EncodeType.HEX));
     }
 
     @FunctionalInterface

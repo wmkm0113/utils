@@ -1,0 +1,91 @@
+# utils-log4j
+
+[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml)
+
+**Java 17+** · `org.nervousync:utils-log4j:2.0.0-SNAPSHOT`
+
+用 Java 設定根日誌層級並覆寫指定套件的層級。本模組將 commons 日誌 SPI 連接至 Log4j 2，並提供 SLF4J 繫結。
+
+## 功能與入口
+
+| API 或元件 | 使用說明 |
+|---|---|
+| `LoggerUtils.initLoggerConfigure` | 設定根記錄器與主控台輸出，預設寫入標準輸出串流。 |
+| `LoggerUtils.newLogger` | 建立套件層級的規則，與根層級一起傳入。例如只對訂單處理套件啟用 DEBUG。 |
+| `initLoggerConfigure(basePath, …)` | 提供非空白的目錄路徑時，除了主控台，也會將日誌寫入該目錄的 `nervousync-log.log`。 |
+| `Log4jConfiguratorImpl` | 建立 Log4j 設定並更新目前的 LoggerContext，相同環境中的其他記錄器也會受到影響。 |
+
+## 安裝相依套件
+
+此版本為快照。先在儲存庫根目錄使用 JDK 17 或更新版本執行以下指令，將所需模組安裝至本機 Maven 儲存庫。
+
+```sh
+mvn -pl "log4j" -am install -DskipTests "-Dmaven.javadoc.skip=true"
+```
+
+直接相依的 Nervousync 模組有 [`utils-commons`](../commons/README_zh_TW.md)。
+
+### Maven
+
+```xml
+<dependencies>
+  <dependency>
+    <groupId>org.nervousync</groupId>
+    <artifactId>utils-log4j</artifactId>
+    <version>2.0.0-SNAPSHOT</version>
+  </dependency>
+</dependencies>
+```
+
+<details>
+<summary>Gradle (Kotlin DSL)</summary>
+
+```kotlin
+repositories {
+    mavenLocal()
+    mavenCentral()
+}
+
+dependencies {
+    implementation("org.nervousync:utils-log4j:2.0.0-SNAPSHOT")
+}
+```
+
+</details>
+
+## 只為一個套件啟用偵錯輸出
+
+`src/main/java/Demo.java` · UTF-8
+
+```java
+import org.nervousync.enumerations.logger.LogLevel;
+import org.nervousync.utils.logger.LoggerUtils;
+
+public class Demo {
+    public static void main(String[] args) throws Exception {
+        var rule = LoggerUtils.newLogger("example.orders", LogLevel.DEBUG);
+        LoggerUtils.initLoggerConfigure(LogLevel.INFO, rule);
+        var log = org.slf4j.LoggerFactory.getLogger("example.orders.Import");
+        System.out.println(log.isDebugEnabled());
+        log.debug("Order {} is ready", "A-42");
+    }
+}
+```
+
+在使用端專案中使用 Maven 3.9 或更新版本執行，編譯目標設為 Java 17 或更新版本。
+
+```sh
+mvn compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java "-Dexec.mainClass=Demo"
+```
+
+預期輸出 `true` 與一筆包含 `Order A-42 is ready` 的 DEBUG 日誌。根層級維持 INFO。
+
+## 整合注意事項
+
+請在啟動階段統一設定日誌。LoggerUtils 會選擇找到的第一個 LogConfigurator。若設定未生效，請檢查 `META-INF/services/org.nervousync.logger.LogConfigurator` 與實際的 SLF4J 繫結，避免並存多個後端。
+
+## 原始碼與相關指南
+
+[Log4jConfiguratorImpl](src/main/java/org/nervousync/logger/impl/Log4jConfiguratorImpl.java) · [LogConfigurator](../commons/src/main/java/org/nervousync/logger/LogConfigurator.java) · [LoggerUtils](../commons/src/main/java/org/nervousync/utils/logger/LoggerUtils.java) · [LogLevel](../commons/src/main/java/org/nervousync/enumerations/logger/LogLevel.java)
+
+[`utils-commons`](../commons/README_zh_TW.md) · [`utils-i18n`](../i18n/README_zh_TW.md)

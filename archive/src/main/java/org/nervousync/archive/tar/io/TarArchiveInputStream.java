@@ -18,6 +18,7 @@
 package org.nervousync.archive.tar.io;
 
 import jakarta.annotation.Nonnull;
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.archive.ArchiveEntry;
 import org.nervousync.archive.commons.TarGlobals;
 import org.nervousync.archive.enumerations.EntryType;
@@ -217,7 +218,7 @@ public final class TarArchiveInputStream extends ArchiveInputStream {
 			return entry;
 		} catch (IOException | RuntimeException e) {
 			this.failed = true;
-			throw e;
+			throw ArchiveException.propagate(0x0000001A03ABL, e);
 		}
 	}
 
@@ -236,14 +237,14 @@ public final class TarArchiveInputStream extends ArchiveInputStream {
 			return n;
 		} catch (IOException | RuntimeException e) {
 			this.failed = true;
-			throw e;
+			throw ArchiveException.propagate(0x0000001A03A6L, e);
 		}
 	}
 
 	@Override
 	protected void ensureOpen() throws IOException {
 		if (this.closed || this.failed) {
-			throw new IOException("TAR entry stream closed or failed");
+			throw new ArchiveException(0x0000001A0303L);
 		}
 	}
 
@@ -280,7 +281,7 @@ public final class TarArchiveInputStream extends ArchiveInputStream {
 
 			HeaderBlock block = new HeaderBlock(this.headerBuffer);
 			if (TarGlobals.LENGTH > Long.MAX_VALUE - this.position) {
-				throw new IOException("TAR logical offset overflow");
+				throw new ArchiveException(0x0000001A030EL);
 			}
 			this.position += TarGlobals.LENGTH;
 			if (block.getKind() == HeaderBlock.Kind.ZERO_BLOCK) {
@@ -291,7 +292,7 @@ public final class TarArchiveInputStream extends ArchiveInputStream {
 					count = this.inputStream.readNBytes(this.headerBuffer, 0, this.headerBuffer.length);
 					if (count != this.headerBuffer.length
 							|| new HeaderBlock(this.headerBuffer).getKind() != HeaderBlock.Kind.ZERO_BLOCK) {
-						throw new IOException("Missing second TAR end block");
+						throw new ArchiveException(0x0000001A02C2L);
 					}
 				}
 				return null;
@@ -309,12 +310,12 @@ public final class TarArchiveInputStream extends ArchiveInputStream {
 				case PAX_GLOBAL:
 					long bodySize = block.getSize();
 					if (bodySize > TarGlobals.MAX_PAX_BODY) {
-						throw new IOException("TAR extension body exceeds limit");
+						throw new ArchiveException(0x0000001A0306L);
 					}
 					long paddedLength = bodySize + ((TarGlobals.LENGTH - bodySize % TarGlobals.LENGTH) % TarGlobals.LENGTH);
 					if (paddedLength > Long.MAX_VALUE - this.position
 							|| TarGlobals.LENGTH + paddedLength > limit.getMaxHeaderBytes() - this.metadataBytes) {
-						throw new IOException("TAR extension metadata exceeds limit");
+						throw new ArchiveException(0x0000001A0308L);
 					}
 					byte[] body = this.inputStream.readNBytes((int) bodySize);
 					if (body.length != bodySize) {
@@ -331,11 +332,11 @@ public final class TarArchiveInputStream extends ArchiveInputStream {
 							end--;
 						}
 						if (end == 0) {
-							throw new IOException("Empty GNU long name or link");
+							throw new ArchiveException(0x0000001A0234L);
 						}
 						String value = this.options.getCharset().newDecoder().decode(ByteBuffer.wrap(body, 0, end)).toString();
 						if (value.indexOf('\0') >= 0) {
-							throw new IOException("Embedded NUL in GNU long name or link");
+							throw new ArchiveException(0x0000001A0231L);
 						}
 						this.localMapping.put(block.getKind() == HeaderBlock.Kind.LONG_NAME ? "path" : "linkpath", value);
 					} else {
@@ -347,7 +348,7 @@ public final class TarArchiveInputStream extends ArchiveInputStream {
 								continue;
 							}
 							if (value.indexOf('\0') >= 0) {
-								throw new IOException("Embedded NUL in PAX " + key);
+								throw new ArchiveException(0x0000001A0232L, key);
 							}
 							if (globalHeader && StringUtils.isEmpty(value)) {
 								targetMapping.remove(key);
@@ -374,7 +375,7 @@ public final class TarArchiveInputStream extends ArchiveInputStream {
 					type = EntryType.HARD_LINK;
 					break;
 				default:
-					throw new IOException("Unsupported TAR header: " + block.getKind());
+					throw new ArchiveException(0x0000001A0337L, block.getKind());
 			}
 
 			String path = this.localMapping.getOrDefault("path", this.globalMapping.get("path"));
@@ -395,7 +396,7 @@ public final class TarArchiveInputStream extends ArchiveInputStream {
 					linkTarget = block.linkName(this.options.getCharset());
 				}
 				if (linkTarget.length() > limit.getMaxNameCharacters() || size != 0) {
-					throw new IOException("Unsupported TAR link metadata: " + path);
+					throw new ArchiveException(0x0000001A0338L, path);
 				}
 			}
 
@@ -411,17 +412,17 @@ public final class TarArchiveInputStream extends ArchiveInputStream {
 
 			if (++this.entryCount > this.limit.getMaxEntries() || path.length() > this.limit.getMaxNameCharacters()
 					|| size > this.limit.getMaxEntryBytes() || size > this.limit.getMaxTotalBytes() - this.totalBytes) {
-				throw new IOException("TAR entry limit exceeded at " + path);
+				throw new ArchiveException(0x0000001A02FFL, path);
 			}
 
 			this.dataOffset = this.position;
 			this.padding = (TarGlobals.LENGTH - size % TarGlobals.LENGTH) % TarGlobals.LENGTH;
 			if (this.padding > Long.MAX_VALUE - size) {
-				throw new IOException("TAR logical offset overflow");
+				throw new ArchiveException(0x0000001A030EL);
 			}
 			long discardLength = size + this.padding;
 			if (discardLength > Long.MAX_VALUE - this.position) {
-				throw new IOException("TAR logical offset overflow");
+				throw new ArchiveException(0x0000001A030EL);
 			}
 			this.remaining = size;
 			this.totalBytes += size;
@@ -437,7 +438,7 @@ public final class TarArchiveInputStream extends ArchiveInputStream {
 						.linkTarget(linkTarget)
 						.build();
 			} catch (BuilderException e) {
-				throw new IOException("Invalid TAR entry: " + path, e);
+				throw new ArchiveException(0x0000001A027AL, e, path);
 			}
 		}
 	}
@@ -463,7 +464,7 @@ public final class TarArchiveInputStream extends ArchiveInputStream {
 				return fallback == null ? null : Instant.ofEpochSecond(fallback);
 			}
 			if (!StringUtils.matches(text, "[+-]?[0-9]+(?:\\.[0-9]+)?")) {
-				throw new IOException("Invalid PAX " + key);
+				throw new ArchiveException(0x0000001A026CL, key);
 			}
 			int point = text.indexOf('.');
 			long seconds = Long.parseLong(point < 0 ? text : text.substring(0, point));
@@ -483,7 +484,7 @@ public final class TarArchiveInputStream extends ArchiveInputStream {
 			}
 			return Instant.ofEpochSecond(seconds, text.charAt(0) == '-' ? -nanos : nanos);
 		} catch (DateTimeException | ArithmeticException | NumberFormatException exception) {
-			throw new IOException("TAR modification time out of range", exception);
+			throw new ArchiveException(0x0000001A0310L, exception);
 		}
 	}
 }

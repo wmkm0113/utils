@@ -18,6 +18,7 @@
 package org.nervousync.archive.data;
 
 import jakarta.annotation.Nonnull;
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.archive.DataFile;
 import org.nervousync.enumerations.archive.OpenMode;
 import org.nervousync.commons.Globals;
@@ -136,7 +137,7 @@ public final class LocalDataFile extends RandomAccessFile implements DataFile {
 				}
 			}
 		} catch (DirectoryIteratorException e) {
-			throw e.getCause();
+			throw ArchiveException.wrap(0x0000001A03A4L, e.getCause());
 		}
 		return volumePaths;
 	}
@@ -213,7 +214,7 @@ public final class LocalDataFile extends RandomAccessFile implements DataFile {
 				}
 			}
 
-			throw failure;
+			throw ArchiveException.propagate(0x0000001A03A5L, failure);
 		}
 	}
 

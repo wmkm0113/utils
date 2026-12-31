@@ -18,6 +18,7 @@
 package org.nervousync.archive.zip.crypto;
 
 import jakarta.annotation.Nonnull;
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.enumerations.crypto.CryptoMode;
 
 import java.io.Closeable;
@@ -157,7 +158,7 @@ public abstract class CryptoEngine implements Closeable {
 	private void ensureActive() throws IOException {
 		this.ensureOpen();
 		if (this.finished) {
-			throw new IOException("Crypto engine already finished");
+			throw new ArchiveException(0x0000001A021DL);
 		}
 	}
 
@@ -170,7 +171,7 @@ public abstract class CryptoEngine implements Closeable {
 	 */
 	private void ensureOpen() throws IOException {
 		if (this.closed) {
-			throw new IOException("Crypto engine closed");
+			throw new ArchiveException(0x0000001A021EL);
 		}
 	}
 }

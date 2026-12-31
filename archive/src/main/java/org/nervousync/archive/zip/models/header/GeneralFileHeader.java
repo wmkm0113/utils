@@ -17,6 +17,7 @@
 
 package org.nervousync.archive.zip.models.header;
 
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.archive.commons.ZipGlobals;
 import org.nervousync.archive.enumerations.Zip64Mode;
 import org.nervousync.archive.zip.models.ExtraDataRecord;
@@ -208,7 +209,7 @@ public final class GeneralFileHeader extends FileHeader {
 
 		if (nameBytes.length == 0 || nameBytes.length > ZipGlobals.ZIP_16_LIMIT
 				|| commentBytes.length > ZipGlobals.ZIP_16_LIMIT) {
-			throw new IOException("Invalid ZIP central header name or comment length");
+			throw new ArchiveException(0x0000001A0289L);
 		}
 
 		long compressedSize = this.getCompressedSize();
@@ -218,7 +219,7 @@ public final class GeneralFileHeader extends FileHeader {
 
 		if (compressedSize < 0L || uncompressedSize < 0L || localOffset < 0L || startDisk < 0L
 				|| startDisk > ZipGlobals.ZIP_64_LIMIT) {
-			throw new IOException("Invalid ZIP central header size, offset or disk");
+			throw new ArchiveException(0x0000001A028AL);
 		}
 
 		boolean zip64Sizes = (zip64Mode == Zip64Mode.ALWAYS)
@@ -251,7 +252,7 @@ public final class GeneralFileHeader extends FileHeader {
 		for (ExtraDataRecord record : extraRecords) {
 			int length = record.dataBytes().length;
 			if (length > ZipGlobals.ZIP_16_LIMIT - extraLength - 4) {
-				throw new IOException("ZIP central extra fields exceed 65535 bytes");
+				throw new ArchiveException(0x0000001A035CL);
 			}
 			extraLength += 4 + length;
 		}

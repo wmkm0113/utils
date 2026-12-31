@@ -20,6 +20,7 @@ package org.nervousync.utils.mail;
 import jakarta.activation.DataHandler;
 import jakarta.activation.DataSource;
 import jakarta.activation.FileDataSource;
+import jakarta.annotation.Nonnull;
 import jakarta.mail.*;
 import jakarta.mail.internet.*;
 import jakarta.mail.util.ByteArrayDataSource;
@@ -163,7 +164,7 @@ public final class MailClient implements Closeable {
 		if (StringUtils.notBlank(mailConfig.getStorePath())) {
 			this.keyStore = CertificateUtils.loadKeyStore(mailConfig.getStorePath(), mailConfig.getStorePassword());
 			if (this.keyStore == null) {
-				throw new MailException(0x0000000E0003L);
+				throw new MailException(0x0000000E000BL);
 			}
 			try {
 				if (this.keyStore.containsAlias(mailConfig.getAliasName())) {
@@ -172,20 +173,20 @@ public final class MailClient implements Closeable {
 							(PrivateKey) this.keyStore.getKey(mailConfig.getAliasName(),
 									mailConfig.getKeyPassword().toCharArray());
 				} else {
-					throw new MailException(0x0000000E0003L);
+					throw new MailException(0x0000000E000CL);
 				}
 			} catch (Exception e) {
 				if (e instanceof MailException) {
 					throw (MailException) e;
 				}
-				throw new MailException(0x0000000E0003L, e);
+				throw new MailException(0x0000000E000CL, e);
 			}
 		} else {
 			try {
 				this.keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
 				this.keyStore.load(null, null);
 			} catch (Exception e) {
-				throw new MailException(0x0000000E0003L, e);
+				throw new MailException(0x0000000E000BL, e);
 			}
 
 			this.x509Certificate = null;
@@ -370,17 +371,6 @@ public final class MailClient implements Closeable {
 	}
 
 	/**
-	 * <h3 class="en-US">Read mail count from the inbox</h3>
-	 * <h3 class="zh-CN">读取收件箱中的邮件数量</h3>
-	 *
-	 * @return <span class="en-US">Mail count</span>
-	 * <span class="zh-CN">邮件数量</span>
-	 */
-	public int mailCount() {
-		return this.mailCount(Globals.DEFAULT_EMAIL_FOLDER_INBOX);
-	}
-
-	/**
 	 * <h3 class="en-US">Read mail count from the given folder name</h3>
 	 * <h3 class="zh-CN">读取给定文件夹中的邮件数量</h3>
 	 *
@@ -408,17 +398,6 @@ public final class MailClient implements Closeable {
 	}
 
 	/**
-	 * <h3 class="en-US">Read the mail UID list from the inbox</h3>
-	 * <h3 class="zh-CN">读取收件箱中的邮件唯一标识列表</h3>
-	 *
-	 * @return <span class="en-US">Mail UID list</span>
-	 * <span class="zh-CN">邮件唯一标识列表</span>
-	 */
-	public List<String> mailUids() {
-		return this.mailUids(Globals.DEFAULT_EMAIL_FOLDER_INBOX);
-	}
-
-	/**
 	 * <h3 class="en-US">Read the mail UID list from the given folder name</h3>
 	 * <h3 class="zh-CN">读取给定文件夹中的邮件唯一标识列表</h3>
 	 *
@@ -427,6 +406,7 @@ public final class MailClient implements Closeable {
 	 * @return <span class="en-US">Mail UID list</span>
 	 * <span class="zh-CN">邮件唯一标识列表</span>
 	 */
+	@Nonnull
 	public List<String> mailUids(final String folderName) {
 		return mailUids(folderName, Globals.DEFAULT_VALUE_INT, Globals.DEFAULT_VALUE_INT);
 	}
@@ -444,6 +424,7 @@ public final class MailClient implements Closeable {
 	 * @return <span class="en-US">Mail UID list</span>
 	 * <span class="zh-CN">邮件唯一标识列表</span>
 	 */
+	@Nonnull
 	public List<String> mailUids(final String folderName, final int begin, final int end) {
 		if (this.recvSession == null || end < begin) {
 			return Collections.emptyList();
@@ -622,19 +603,19 @@ public final class MailClient implements Closeable {
 	 * <h3 class="zh-CN">根据邮件唯一标识数组，将对应的邮件置从回收站转移到给定的文件夹</h3>
 	 * Set mails status as read by the uid list
 	 *
-	 * @param folderName <span class="en-US">folder name</span>
+	 * @param originalFolder <span class="en-US">folder name</span>
 	 *                   <span class="zh-CN">文件夹名称</span>
 	 * @param uidArrays  <span class="en-US">E-Mail UID array</span>
 	 *                   <span class="zh-CN">邮件唯一标识数组</span>
 	 * @return <span class="en-US">Process result</span>
 	 * <span class="zh-CN">操作结果</span>
 	 */
-	public boolean recoverMails(final String folderName, final String... uidArrays) {
+	public boolean moveMails(final String originalFolder, final String targetFolder, final String... uidArrays) {
 		if (this.recvSession == null) {
 			return Boolean.FALSE;
 		}
-		try (Folder folder = MailUtils.openFolder(this.store, Boolean.FALSE, folderName);
-		     Folder inbox = MailUtils.openFolder(this.store, Boolean.FALSE, Globals.DEFAULT_EMAIL_FOLDER_INBOX)) {
+		try (Folder folder = MailUtils.openFolder(this.store, Boolean.FALSE, originalFolder);
+		     Folder inbox = MailUtils.openFolder(this.store, Boolean.FALSE, targetFolder)) {
 			if (!folder.exists() || !folder.isOpen()) {
 				return Boolean.FALSE;
 			}

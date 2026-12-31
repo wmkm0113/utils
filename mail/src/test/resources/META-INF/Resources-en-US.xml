@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+    <entry key="Mail_Subject">Test Subject</entry>
+    <entry key="Mail_Content">Test Content</entry>
+    <entry key="Mail_Config_Exist">E-mail configure information existed: {0}</entry>
+    <entry key="Mail_Config_Validate">E-mail configure information validate success: {0}</entry>
+    <entry key="Mail_Folder">Mail folder name: {0}</entry>
+    <entry key="Mail_Sent_Result">Send test mail result: {0}</entry>
+    <entry key="Mail_Info_UID">E-Mail UID: {0}</entry>
+    <entry key="Mail_Info_Title">E-Mail subject: {0}</entry>
+    <entry key="Mail_Info_Content">E-Mail content: {0}</entry>
+    <entry key="Mail_Flag_Read">Set e-mail read status result: {0}</entry>
+    <entry key="Mail_Flag_UnRead">Set e-mail unread status result: {0}</entry>
+    <entry key="Mail_Flag_Reply">Set e-mail answer status result: {0}</entry>
+    <entry key="Mail_Flag_Flag">Set e-mail flag status result: {0}</entry>
+    <entry key="Mail_Flag_UnFlag">Set e-mail unflag status result: {0}</entry>
+    <entry key="Mail_Flag_Delete">Set e-mail delete status result: {0}</entry>
+    <entry key="Mail_Recovery">Recovery deleted e-mail UID: {0} result: {1}</entry>
+    <entry key="Mail_Drop">Drop e-mail UID: {0} result: {1}</entry>
+    <entry key="Inbox_Count">Inbox mail count: {0}</entry>
+    <entry key="Spam_Count">Spam mail count: {0}</entry>
+    <entry key="Drafts_Count">Drafts mail count: {0}</entry>
+    <entry key="Sent_Count">Sent mail count: {0}</entry>
+    <entry key="Execute_Begin_Test">Starting execute class {0} method: {1}</entry>
+    <entry key="Execute_End_Test">Execute class {0} method: {1} finished</entry>
+    <entry key="Mail_Attachment_Path">Attachment path: {0}</entry>
+    <entry key="Trash_Count">Trash mail count: {0}</entry>
+</properties>

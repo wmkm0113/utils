@@ -24,7 +24,7 @@ import org.nervousync.utils.security.DigestUtils;
 
 import javax.net.ssl.KeyManager;
 import javax.net.ssl.KeyManagerFactory;
-import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.security.KeyStore;
 import java.util.Objects;
 
@@ -60,10 +60,10 @@ public final class CertStore {
 	 *                      <span class="zh-CN">证书库文件所在位置</span>
 	 * @param storePassword <span class="en-US">Certificate library password for read</span>
 	 *                      <span class="zh-CN">读取证书的密码</span>
-	 * @throws FileNotFoundException <span class="en-US">Certificate library file not found</span>
-	 *                               <span class="zh-CN">证书库文件未找到</span>
+	 * @throws IOException <span class="en-US">Certificate library file not found</span>
+	 *                     <span class="zh-CN">证书库文件未找到</span>
 	 */
-	private CertStore(final String storePath, final String storePassword) throws FileNotFoundException {
+	private CertStore(final String storePath, final String storePassword) throws IOException {
 		this.storePath = storePath;
 		this.storePassword = storePassword;
 		this.sha256 = DigestUtils.SHA256(FileUtils.readFileBytes(storePath), EncodeType.HEX);
@@ -73,16 +73,16 @@ public final class CertStore {
 	 * <h3 class="en-US">Static method for generate TrustCert instance</h3>
 	 * <h3 class="zh-CN">TrustCert私有构造方法</h3>
 	 *
-	 * @param storePath    <span class="en-US">Certificate library file path</span>
-	 *                     <span class="zh-CN">证书库文件所在位置</span>
+	 * @param storePath     <span class="en-US">Certificate library file path</span>
+	 *                      <span class="zh-CN">证书库文件所在位置</span>
 	 * @param storePassword <span class="en-US">Certificate library password for read</span>
 	 *                      <span class="zh-CN">读取证书的密码</span>
 	 * @return <span class="en-US">Generated CertStore instance</span>
 	 * <span class="zh-CN">生成的 CertStore 实例对象</span>
-	 * @throws FileNotFoundException <span class="en-US">Certificate library file not found</span>
-	 *                               <span class="zh-CN">证书库文件未找到</span>
+	 * @throws IOException <span class="en-US">Certificate library file not found</span>
+	 *                     <span class="zh-CN">证书库文件未找到</span>
 	 */
-	public static CertStore newInstance(final String storePath, final String storePassword) throws FileNotFoundException {
+	public static CertStore newInstance(final String storePath, final String storePassword) throws IOException {
 		return new CertStore(storePath, storePassword);
 	}
 

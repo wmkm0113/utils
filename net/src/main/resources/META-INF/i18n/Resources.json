@@ -1,31 +1,25 @@
 {
   "groupId": "org.nervousync",
-  "bundle": "utils",
+  "bundle": "utils-net",
   "alias": {
     "en": "en-US",
     "zh": "zh-CN"
   },
   "errors": {
-    "0x0000001A0003": "Unknown_Http_Method",
-    "0x0000001A0004": "Unknown_Path_Restful_Service_Method",
     "0x000000010001": "Parse_Certificate_Error",
     "0x000000160001": "Init_Trust_Manager_Certificate_Error",
     "0x000000160002": "NotFound_X509TrustManager_Certificate_Error",
     "0x0000000F0001": "Service_Config_Error",
     "0x0000000F0002": "Service_Method_Error",
     "0x0000000F0003": "Service_Invoke_Error",
-    "0x000000EE0001": "SNMP_Parameter_Invalid_Error"
+    "0x000000EE0001": "SNMP_Parameter_Invalid_Error",
+    "0x000000160003": "Read_Trust_Certificates_Error",
+    "0x0000000F0004": "Service_Execution_Error"
   },
   "messages": {
     "en-US": {
-      "Unknown_Http_Method": {
-        "pattern": "Unknown HTTP request method"
-      },
-      "Unknown_Path_Restful_Service_Method": {
-        "pattern": "Unknown Restful service request path"
-      },
       "Parse_Certificate_Error": {
-        "pattern": "An exception occurred while parsing the certificate store"
+        "pattern": "Failed to load the certificate store or initialize the key manager."
       },
       "Init_Trust_Manager_Certificate_Error": {
         "pattern": "An exception occurred while initializing the trust certificate manager"
@@ -34,13 +28,13 @@
         "pattern": "No x509 trust certificate manager found"
       },
       "Service_Config_Error": {
-        "pattern": "Unknown parameter name or path parameter value is null! "
+        "pattern": "A path parameter name or value is missing."
       },
       "Service_Method_Error": {
         "pattern": "Method not supported! Method type: {0}"
       },
       "Service_Invoke_Error": {
-        "pattern": "Invoke service error! Error message: {0}"
+        "pattern": "Service request failed: {0}"
       },
       "SNMP_Parameter_Invalid_Error": {
         "pattern": "Invalid arguments for SNMP operator"
@@ -101,17 +95,38 @@
       },
       "Invalid_Block_Segment_Error": {
         "pattern": "Illegal split data block"
+      },
+      "Read_Trust_Certificates_Error": {
+        "pattern": "Failed to read certificates from the trust store."
+      },
+      "Service_Execution_Error": {
+        "pattern": "An exception occurred while invoking the service."
+      },
+      "Request_Resolve_IP_Count": {
+        "pattern": "Resolve domain {0} receive address count {1}"
+      },
+      "Accept_Data_Types": {
+        "pattern": "Accept data types: {0}"
+      },
+      "Service_Request_Path_Debug": {
+        "pattern": "Service request path: {0}"
+      },
+      "Service_Request_Header_Debug": {
+        "pattern": "Request headers: {0}"
+      },
+      "Service_Request_Query_Parameters_Debug": {
+        "pattern": "Request query parameters: {0}"
+      },
+      "Service_Request_Matrix_Parameters_Debug": {
+        "pattern": "Request matrix parameters: {0}"
+      },
+      "Archive_SMB_Staging_Cleanup_Error": {
+        "pattern": "Archive published but SMB staging cleanup failed."
       }
     },
     "zh-CN": {
-      "Unknown_Http_Method": {
-        "pattern": "未定义的HTTP请求方法"
-      },
-      "Unknown_Path_Restful_Service_Method": {
-        "pattern": "未知的Restful服务请求地址"
-      },
       "Parse_Certificate_Error": {
-        "pattern": "解析证书库出现异常"
+        "pattern": "无法加载证书库或初始化密钥管理器。"
       },
       "Init_Trust_Manager_Certificate_Error": {
         "pattern": "初始化信任证书管理器出现异常"
@@ -120,13 +135,13 @@
         "pattern": "未找到x509信任证书管理器"
       },
       "Service_Config_Error": {
-        "pattern": "参数名未找到或者请求地址为空！"
+        "pattern": "路径参数名或参数值为空。"
       },
       "Service_Method_Error": {
         "pattern": "不支持的请求类型！请求类型：{0}"
       },
       "Service_Invoke_Error": {
-        "pattern": "调用服务时出错！错误信息：{0}"
+        "pattern": "服务请求失败：{0}"
       },
       "SNMP_Parameter_Invalid_Error": {
         "pattern": "SNMP操作器参数非法"
@@ -187,6 +202,33 @@
       },
       "Invalid_Block_Segment_Error": {
         "pattern": "分割数据块非法"
+      },
+      "Read_Trust_Certificates_Error": {
+        "pattern": "读取信任库中的证书失败。"
+      },
+      "Service_Execution_Error": {
+        "pattern": "调用服务时发生异常。"
+      },
+      "Request_Resolve_IP_Count": {
+        "pattern": "解析域名：{0}， 收到的地址数量：{1}"
+      },
+      "Accept_Data_Types": {
+        "pattern": "接受的数据类型：{0}"
+      },
+      "Service_Request_Path_Debug": {
+        "pattern": "服务请求地址：{0}"
+      },
+      "Service_Request_Header_Debug": {
+        "pattern": "请求头信息：{0}"
+      },
+      "Service_Request_Query_Parameters_Debug": {
+        "pattern": "请求查询参数：{0}"
+      },
+      "Service_Request_Matrix_Parameters_Debug": {
+        "pattern": "请求矩阵参数：{0}"
+      },
+      "Archive_SMB_Staging_Cleanup_Error": {
+        "pattern": "归档已发布，但清理 SMB 临时文件失败。"
       }
     }
   }

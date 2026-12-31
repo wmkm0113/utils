@@ -28,11 +28,6 @@ import tools.jackson.databind.cfg.DateTimeFeature;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.module.SimpleModule;
 import tools.jackson.databind.ser.std.ToStringSerializer;
-import com.vladsch.flexmark.html.HtmlRenderer;
-import com.vladsch.flexmark.parser.Parser;
-import com.vladsch.flexmark.profile.pegdown.Extensions;
-import com.vladsch.flexmark.profile.pegdown.PegdownOptionsAdapter;
-import com.vladsch.flexmark.util.data.DataHolder;
 import jakarta.annotation.Nonnull;
 import jakarta.xml.bind.annotation.XmlAttribute;
 import jakarta.xml.bind.annotation.XmlElement;
@@ -129,14 +124,6 @@ public final class EnhanceBeanConverterImpl implements BeanConverter {
 			case YAML -> YAML_MAPPER.readValue(inputStream, new TypeReference<>() {});
 			default -> Map.of();
 		};
-	}
-
-	@Override
-	public String mdToHtml(final String markdown) {
-		DataHolder options = PegdownOptionsAdapter.flexmarkOptions(Boolean.TRUE, Extensions.ALL);
-		Parser parser = Parser.builder(options).build();
-		HtmlRenderer render = HtmlRenderer.builder(options).build();
-		return render.render(parser.parse(markdown));
 	}
 
 	/**

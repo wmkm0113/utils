@@ -241,7 +241,7 @@ public final class ZipEntryResourceReader implements ResourceReader {
 			}
 		} catch (IOException | RuntimeException e) {
 			IOUtils.closeStream(inputStream);
-			throw e;
+			throw ArchiveException.propagate(0x0000001A039BL, e);
 		}
 		return this.entryStream;
 	}
@@ -336,7 +336,7 @@ public final class ZipEntryResourceReader implements ResourceReader {
 		}
 
 		if (failure != null) {
-			throw failure;
+			throw ArchiveException.propagate(0x0000001A03AAL, failure);
 		}
 	}
 
@@ -538,7 +538,7 @@ public final class ZipEntryResourceReader implements ResourceReader {
 			}
 
 			if (failure != null) {
-				throw failure;
+				throw ArchiveException.propagate(0x0000001A03B5L, failure);
 			}
 		}
 

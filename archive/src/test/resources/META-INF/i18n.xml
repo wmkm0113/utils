@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+    <entry key="groupId">org.nervousync</entry>
+    <entry key="bundle">utils-archive</entry>
+    <entry key="languages">en-US,zh-CN</entry>
+</properties>

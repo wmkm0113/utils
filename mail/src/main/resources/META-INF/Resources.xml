@@ -26,7 +26,15 @@
     <entry key="Verify_Signature_Mail_Error">An error occurs when validating email digital signature</entry>
     <entry key="Attachment_Receive_Mail_Error">An error occurs when receiving email attachment information</entry>
     <entry key="EMail_Address_Not_Valid">E-mail address is not valid</entry>
-    <entry key="Receive_Protocol_Unknown">Unknown receive protocol</entry>
-    <entry key="Send_Config_Error">An error occurs when sending email configure</entry>
-    <entry key="Receive_Config_Error">An error occurs when receiving email configure</entry>
+    <entry key="Receive_Protocol_Unknown">Unknown mail protocol.</entry>
+    <entry key="Send_Config_Error">The outgoing mail server configuration is missing or invalid.</entry>
+    <entry key="Receive_Config_Error">The incoming mail server configuration is missing or invalid.</entry>
+    <entry key="Mail_Attachment_Not_Found">The mail attachment could not be found.</entry>
+    <entry key="Mail_Inline_Resource_Error">Failed to load an inline mail resource.</entry>
+    <entry key="Mail_Signing_Error">Failed to sign the email.</entry>
+    <entry key="Mail_Recipients_Required">At least one recipient is required.</entry>
+    <entry key="Mail_Storage_Path_Error">The mail storage directory is empty or could not be created.</entry>
+    <entry key="Mail_Host_Required">A mail server host name is required.</entry>
+    <entry key="Mail_Key_Store_Error">Failed to load or initialize the mail key store.</entry>
+    <entry key="Mail_Signing_Key_Error">Failed to access the signing certificate or private key for the configured alias.</entry>
 </properties>

@@ -16,12 +16,13 @@
  */
 package org.nervousync.utils.net;
 
-import jcifs.CIFSContext;
-import jcifs.CIFSException;
-import jcifs.Config;
-import jcifs.config.PropertyConfiguration;
-import jcifs.context.BaseContext;
-import jcifs.smb.*;
+import org.codelibs.jcifs.smb.CIFSContext;
+import org.codelibs.jcifs.smb.CIFSException;
+import org.codelibs.jcifs.smb.Config;
+import org.codelibs.jcifs.smb.config.PropertyConfiguration;
+import org.codelibs.jcifs.smb.context.BaseContext;
+import org.codelibs.jcifs.smb.*;
+import org.codelibs.jcifs.smb.impl.*;
 import org.nervousync.beans.files.SegmentationBlock;
 import org.nervousync.beans.files.SegmentationInfo;
 import org.nervousync.commons.Globals;

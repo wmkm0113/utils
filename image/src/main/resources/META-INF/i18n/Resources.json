@@ -1,16 +1,21 @@
 {
   "groupId": "org.nervousync",
-  "bundle": "utils",
+  "bundle": "utils-image",
   "alias": {
     "en": "en-US",
     "zh": "zh-CN"
   },
-  "errors": {
-  },
+  "errors": {},
   "messages": {
     "en-US": {
       "Read_Image_Error": {
         "pattern": "An error occurs when reading image file"
+      },
+      "Width_Exceeds_Original_Image_Error": {
+        "pattern": "Target width exceeds original image width"
+      },
+      "Height_Exceeds_Original_Image_Error": {
+        "pattern": "Target height exceeds original image height"
       },
       "Cut_Image_Error": {
         "pattern": "An error occurs when cutting image file"
@@ -20,17 +25,17 @@
       },
       "Water_Mark_Image_Error": {
         "pattern": "An error occurs when adding image watermark"
-      },
-      "Width_Exceeds_Original_Image_Error": {
-        "pattern": "Target width exceeds original image width"
-      },
-      "Height_Exceeds_Original_Image_Error": {
-        "pattern": "Target height exceeds original image height"
       }
     },
     "zh-CN": {
       "Read_Image_Error": {
         "pattern": "读取图片文件出错"
+      },
+      "Width_Exceeds_Original_Image_Error": {
+        "pattern": "目标宽度超过原文件宽度"
+      },
+      "Height_Exceeds_Original_Image_Error": {
+        "pattern": "目标高度超过原文件高度"
       },
       "Cut_Image_Error": {
         "pattern": "切割图片文件出错"
@@ -40,12 +45,6 @@
       },
       "Water_Mark_Image_Error": {
         "pattern": "添加图片水印出错"
-      },
-      "Width_Exceeds_Original_Image_Error": {
-        "pattern": "目标宽度超过原文件宽度"
-      },
-      "Height_Exceeds_Original_Image_Error": {
-        "pattern": "目标高度超过原文件高度"
       }
     }
   }

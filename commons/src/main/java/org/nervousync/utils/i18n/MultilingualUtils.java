@@ -59,6 +59,7 @@ public final class MultilingualUtils {
 		}
 		I18N_PROVIDER = messageProvider;
 	}
+
 	/**
 	 * <h3 class="en-US">Private constructor for MultilingualUtils</h3>
 	 * <h3 class="zh-CN">国际化工具集的私有构造方法</h3>
@@ -167,5 +168,23 @@ public final class MultilingualUtils {
 				.filter(provider -> LocaleUtils.notBlank(provider.descriptionKey()))
 				.map(provider -> newAgent(clazz).findMessage(provider.descriptionKey(), languageCode))
 				.orElse(Globals.DEFAULT_VALUE_STRING);
+	}
+
+	/**
+	 * <h3 class="en-US">Retrieve resource identify key by given class</h3>
+	 * <h3 class="zh-CN">根据给定的类查找资源唯一识别码</h3>
+	 *
+	 * @param groupId <span class="en-US">Resource group id</span>
+	 *                <span class="zh-CN">资源的组ID</span>
+	 * @param bundle  <span class="en-US">Resource bundle</span>
+	 *                <span class="zh-CN">资源的标识</span>
+	 * @return <span class="en-US">Resource identify key</span>
+	 * <span class="zh-CN">资源唯一识别码</span>
+	 */
+	public static String bundleKey(final String groupId, final String bundle) {
+		if (LocaleUtils.isEmpty(groupId) || LocaleUtils.isEmpty(bundle)) {
+			return Globals.DEFAULT_VALUE_STRING;
+		}
+		return groupId + ":" + bundle;
 	}
 }

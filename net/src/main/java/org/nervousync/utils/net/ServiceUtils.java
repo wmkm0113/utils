@@ -543,7 +543,7 @@ public final class ServiceUtils {
 								.map(Produces::value)
 								.orElse(new String[]{"*/*"});
 				if (LOGGER.isDebugEnabled()) {
-					LOGGER.debug("Accept data types: {}", String.join(",", acceptTypes));
+					LOGGER.debug("Accept_Data_Types", String.join(",", acceptTypes));
 				}
 				Invocation.Builder builder = webTarget.request(acceptTypes);
 				Optional.ofNullable(method.getAnnotation(Consumes.class))
@@ -551,12 +551,12 @@ public final class ServiceUtils {
 						.ifPresent(builder::accept);
 				this.headerMap.forEach(builder::header);
 				if (LOGGER.isDebugEnabled()) {
-					LOGGER.debug("Service request path: {}", servicePath);
-					LOGGER.debug("Request headers: {}",
+					LOGGER.debug("Service_Request_Path_Debug", servicePath);
+					LOGGER.debug("Service_Request_Header_Debug",
 							BeanUtils.objectToString(this.headerMap, StringType.JSON));
-					LOGGER.debug("Request parameters: {}",
+					LOGGER.debug("Service_Request_Query_Parameters_Debug",
 							BeanUtils.objectToString(queryParameters, StringType.JSON));
-					LOGGER.debug("Request matrix parameters: {}",
+					LOGGER.debug("Service_Request_Matrix_Parameters_Debug",
 							BeanUtils.objectToString(matrixParameters, StringType.JSON));
 				}
 				return this.execute(methodOption, builder, form, method);
@@ -665,33 +665,18 @@ public final class ServiceUtils {
 						default -> ClassUtils.parseSimpleData(responseData, returnType);
 					};
 				} else {
-					String errorMsg = response.readEntity(String.class);
-					if (LOGGER.isDebugEnabled()) {
-						if (response.getStatus() == HttpServletResponse.SC_BAD_REQUEST) {
-							errorMsg += "Send request data error!";
-						} else if (HttpMethodOption.GET.equals(methodOption)
-								&& response.getStatus() == HttpServletResponse.SC_NOT_FOUND) {
-							errorMsg += "Not found data! ";
-						} else if (response.getStatus() == HttpServletResponse.SC_UNAUTHORIZED) {
-							errorMsg += "Unauthenticated error! ";
-						} else if (response.getStatus() == HttpServletResponse.SC_FORBIDDEN) {
-							errorMsg += "Request forbidden! ";
-						} else if (response.getStatus() == HttpServletResponse.SC_BAD_GATEWAY
-								|| response.getStatus() == HttpServletResponse.SC_SERVICE_UNAVAILABLE
-								|| response.getStatus() == HttpServletResponse.SC_GATEWAY_TIMEOUT) {
-							errorMsg += "Request forbidden! ";
-						} else {
-							errorMsg += Globals.DEFAULT_VALUE_STRING;
-						}
-						LOGGER.debug("Response_Message_Debug", response.getStatus(), errorMsg);
+					String errorMsg = "HTTP " + response.getStatus() + " " + response.getStatusInfo().getReasonPhrase();
+					if (response.hasEntity()) {
+						errorMsg += " - " + response.readEntity(String.class);
 					}
+					LOGGER.debug("Response_Message_Debug", response.getStatus(), errorMsg);
 					throw new ServiceException(0x0000000F0003L, errorMsg);
 				}
 			} catch (Exception e) {
 				if (e instanceof ServiceException) {
 					throw e;
 				}
-				throw new ServiceException(0x0000000F0003L, e);
+				throw new ServiceException(0x0000000F0004L, e);
 			}
 		}
 	}

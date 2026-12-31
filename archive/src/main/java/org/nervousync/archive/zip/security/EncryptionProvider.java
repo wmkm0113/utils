@@ -258,7 +258,7 @@ public interface EncryptionProvider {
 	static byte[] deriveKeyBytes(final byte[] material, int keyLengthBytes) throws CryptoException {
 		Objects.requireNonNull(material, "material");
 		if (keyLengthBytes <= 0 || keyLengthBytes > 40) {
-			throw new CryptoException(0x0000001B0004L);
+			throw new CryptoException(0x0000001A004EL);
 		}
 
 		byte[] digest = null;
@@ -311,7 +311,7 @@ public interface EncryptionProvider {
 	 */
 	static byte[] expandDESKey(final byte[] desKey, final int offset) throws CryptoException {
 		if (desKey == null || offset < 0 || desKey.length - offset < 7) {
-			throw new CryptoException(0x0000001B0004L);
+			throw new CryptoException(0x0000001A004EL);
 		}
 
 		int b0 = desKey[offset] & 0xFF;
@@ -347,7 +347,7 @@ public interface EncryptionProvider {
 	 */
 	static void applyOddParity(final byte[] desKey) throws CryptoException {
 		if (desKey == null || desKey.length != 8) {
-			throw new CryptoException(0x0000001B0004L);
+			throw new CryptoException(0x0000001A004EL);
 		}
 
 		for (int i = 0; i < desKey.length; i++) {

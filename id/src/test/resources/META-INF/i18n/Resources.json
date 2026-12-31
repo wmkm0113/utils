@@ -1,0 +1,92 @@
+{
+  "groupId": "org.nervousync",
+  "bundle": "utils-id",
+  "alias": {
+    "en": "en-US",
+    "zh": "zh-CN"
+  },
+  "messages": {
+    "en-US": {
+      "Execute_Begin_Test": {
+        "pattern": "Starting execute class {0} method: {1}"
+      },
+      "Execute_End_Test": {
+        "pattern": "Execute class {0} method: {1} finished"
+      },
+      "Nano_Random": {
+        "pattern": "Generated NanoID: {0}"
+      },
+      "Nano_Reconfigure_Random": {
+        "pattern": "Generated reconfigured NanoID: {0}"
+      },
+      "Snowflake_Random": {
+        "pattern": "Generate snowflake ID: {0}"
+      },
+      "Snowflake_Reconfigure_Random": {
+        "pattern": "Generate reconfigured snowflake ID：{0}"
+      },
+      "UUID_Random": {
+        "pattern": "UUID version {0}, generated ID: {1}"
+      },
+      "ULID_Random": {
+        "pattern": "Generate Universally Unique Lexicographically Sortable Identifier: {0}"
+      },
+      "ULID_Reconfigure_Random": {
+        "pattern": "Generate reconfigured Universally Unique Lexicographically Sortable Identifier：{0}"
+      },
+      "CUID_Random": {
+        "pattern": "Secure, collision-resistant ids optimized for horizontal scaling and performance. Next generation UUIDs. Generated value: {1}, version: {0}"
+      },
+      "SparkID_Random": {
+        "pattern": "Generate Spark ID: {0}"
+      },
+      "SparkID_Epoch_Random": {
+        "pattern": "Generate Spark ID: {0} using epoch timestamp: {1}"
+      },
+      "SparkID_Worker_Random": {
+        "pattern": "Generate Spark ID: {0} with worker id: {1}"
+      }
+    },
+    "zh-CN": {
+      "Execute_Begin_Test": {
+        "pattern": "开始执行测试类 {0} 的 {1} 方法"
+      },
+      "Execute_End_Test": {
+        "pattern": "执行测试类 {0} 的 {1} 方法结束"
+      },
+      "Nano_Random": {
+        "pattern": "Nano生成随机ID：{0}"
+      },
+      "Nano_Reconfigure_Random": {
+        "pattern": "Nano重新配置后生成随机ID：{0}"
+      },
+      "Snowflake_Random": {
+        "pattern": "雪花算法生成随机ID：{0}"
+      },
+      "Snowflake_Reconfigure_Random": {
+        "pattern": "雪花算法重新配置后生成随机ID：{0}"
+      },
+      "UUID_Random": {
+        "pattern": "UUID版本：{0} 生成随机ID：{1}"
+      },
+      "ULID_Random": {
+        "pattern": "通用唯一字典排序标识符生成随机ID：{0}"
+      },
+      "ULID_Reconfigure_Random": {
+        "pattern": "通用唯一字典排序标识符重新配置后生成随机ID：{0}"
+      },
+      "CUID_Random": {
+        "pattern": "高性能、可预测且适用于分布式环境的唯一标识符生成随机ID：{1}，版本：{0}"
+      },
+      "SparkID_Random": {
+        "pattern": "生成的 Spark ID: {0}"
+      },
+      "SparkID_Epoch_Random": {
+        "pattern": "生成的 Spark ID：{0} 使用的基准时间戳：{1}"
+      },
+      "SparkID_Worker_Random": {
+        "pattern": "生成的 Spark ID：{0} 使用的机器码：{1}"
+      }
+    }
+  }
+}

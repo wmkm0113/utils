@@ -237,7 +237,7 @@ public final class MailConfigBuilder<P extends ParentBuilder> extends AbstractBu
 	 */
 	public MailConfigBuilder<P> storagePath(final String storagePath) throws BuilderException {
 		if (StringUtils.isEmpty(storagePath) || !FileUtils.makeDir(storagePath)) {
-			throw new BuilderException(0x0000000E0002L);
+			throw new BuilderException(0x0000000E0009L);
 		}
 		if (ObjectUtils.nullSafeEquals(this.mailConfig.getStoragePath(), storagePath)) {
 			return this;
@@ -462,10 +462,10 @@ public final class MailConfigBuilder<P extends ParentBuilder> extends AbstractBu
 		@Override
 		public MailConfig.ServerConfig build() throws BuilderException {
 			if (StringUtils.isEmpty(this.serverConfig.getHostName())) {
-				throw new BuilderException(0x0000000E0003L);
+				throw new BuilderException(0x0000000E000AL);
 			}
 			if (MailProtocol.UNKNOWN.equals(this.serverConfig.getProtocolOption())) {
-				throw new BuilderException(0x0000000E0004L);
+				throw new BuilderException(0x0000000E0002L);
 			}
 			if (this.modified) {
 				this.serverConfig.setLastModified(DateTimeUtils.currentUTCTimeMillis());

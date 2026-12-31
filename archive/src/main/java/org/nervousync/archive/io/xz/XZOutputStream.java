@@ -17,6 +17,7 @@
 package org.nervousync.archive.io.xz;
 
 import jakarta.annotation.Nonnull;
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.archive.enumerations.xz.XZCheck;
 import org.nervousync.archive.io.counting.CountingOutputStream;
 import org.nervousync.archive.io.lzma.LZMA2OutputStream;
@@ -232,7 +233,7 @@ public final class XZOutputStream extends OutputStream {
 	 */
 	private void ensureWritable() throws IOException {
 		if (this.closed || this.finished) {
-			throw new IOException("XZ output closed/finished");
+			throw new ArchiveException(0x0000001A0358L);
 		}
 		if (this.failure != null) {
 			throw this.failure;
@@ -278,8 +279,8 @@ public final class XZOutputStream extends OutputStream {
 			this.check.update(bytes, offset, length);
 			this.uncompressedSize = next;
 		} catch (IOException error) {
-			this.failure = error;
-			throw error;
+			this.failure = ArchiveException.propagate(0x0000001A03A7L, error);
+			throw this.failure;
 		}
 	}
 
@@ -290,7 +291,7 @@ public final class XZOutputStream extends OutputStream {
 	@Override
 	public void flush() throws IOException {
 		if (this.closed) {
-			throw new IOException("XZ output closed");
+			throw new ArchiveException(0x0000001A0357L);
 		}
 		if (this.failure != null) {
 			throw this.failure;
@@ -302,8 +303,8 @@ public final class XZOutputStream extends OutputStream {
 				this.output.flush();
 			}
 		} catch (IOException error) {
-			this.failure = error;
-			throw error;
+			this.failure = ArchiveException.propagate(0x0000001A03A9L, error);
+			throw this.failure;
 		}
 	}
 
@@ -313,7 +314,7 @@ public final class XZOutputStream extends OutputStream {
 	 */
 	public void finish() throws IOException {
 		if (this.closed) {
-			throw new IOException("XZ output closed");
+			throw new ArchiveException(0x0000001A0357L);
 		}
 		if (this.failure != null) {
 			throw this.failure;
@@ -329,8 +330,8 @@ public final class XZOutputStream extends OutputStream {
 			this.output.flush();
 			this.finished = true;
 		} catch (IOException error) {
-			this.failure = error;
-			throw error;
+			this.failure = ArchiveException.propagate(0x0000001A03A8L, error);
+			throw this.failure;
 		}
 	}
 
@@ -366,7 +367,7 @@ public final class XZOutputStream extends OutputStream {
 			}
 		}
 		if (error != null) {
-			throw error;
+			throw ArchiveException.propagate(0x0000001A03AAL, error);
 		}
 	}
 }

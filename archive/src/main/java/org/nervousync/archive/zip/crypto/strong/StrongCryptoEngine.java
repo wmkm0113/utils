@@ -157,7 +157,7 @@ public final class StrongCryptoEngine extends CryptoEngine {
 	@Nonnull
 	public byte[] decryptDescriptorChunk(final byte[] input, final int length) throws IOException {
 		if (this.closed || this.finished || this.getMode() != CryptoMode.DECRYPT) {
-			throw new IOException("Inactive Strong descriptor decryptor");
+			throw new ArchiveException(0x0000001A024FL);
 		}
 		byte[] result = this.adaptor.update(input, 0, length);
 		if (result.length != length) {

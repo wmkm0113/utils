@@ -18,6 +18,7 @@
 package org.nervousync.archive.zip.models.header;
 
 import jakarta.annotation.Nonnull;
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.archive.commons.ZipGlobals;
 import org.nervousync.archive.enumerations.Zip64Mode;
 import org.nervousync.archive.zip.models.EntryTimes;
@@ -219,7 +220,7 @@ public final class LocalFileHeader extends FileHeader {
 	public byte[] toByteArray(final Charset charset, final Zip64Mode zip64Mode) throws IOException {
 		final byte[] nameBytes = this.getEntryPath().getBytes(this.utf8Encoded() ? StandardCharsets.UTF_8 : charset);
 		if (nameBytes.length == 0 || nameBytes.length > 0xFFFF) {
-			throw new IOException("Invalid ZIP entry name length: " + nameBytes.length);
+			throw new ArchiveException(0x0000001A028FL, nameBytes.length);
 		}
 
 		final List<ExtraDataRecord> wireExtras = new ArrayList<>();
@@ -240,12 +241,12 @@ public final class LocalFileHeader extends FileHeader {
 		for (final ExtraDataRecord record : wireExtras) {
 			final int length = record.dataBytes().length;
 			if (length > 0xFFFF - extraLength - 4) {
-				throw new IOException("ZIP local extra fields exceed 65535 bytes");
+				throw new ArchiveException(0x0000001A036AL);
 			}
 			extraLength += 4 + length;
 			if (record.headerId() == ZipGlobals.ZIP64_EXTRA_HEADER_ID) {
 				if (zip64 || length != 16) {
-					throw new IOException("Invalid ZIP64 local extra field");
+					throw new ArchiveException(0x0000001A0295L);
 				}
 				zip64 = true;
 			}
@@ -257,7 +258,7 @@ public final class LocalFileHeader extends FileHeader {
 
 		if (!zip64 && (compressedSize < 0 || uncompressedSize < 0 || compressedSize >= ZipGlobals.ZIP_64_LIMIT
 				|| uncompressedSize >= ZipGlobals.ZIP_64_LIMIT)) {
-			throw new IOException("Invalid local sizes or missing ZIP64 extra field");
+			throw new ArchiveException(0x0000001A029BL);
 		}
 
 		final int wireMethod =
@@ -308,7 +309,7 @@ public final class LocalFileHeader extends FileHeader {
 		long storedSize = this.getCompressedSize();
 		long originalSize = this.getUncompressedSize();
 		if (storedSize < 0L || originalSize < 0L) {
-			throw new IOException("ZIP entry sizes are not finalized");
+			throw new ArchiveException(0x0000001A0366L);
 		}
 
 		boolean zip64 = storedSize >= ZipGlobals.ZIP_64_LIMIT || originalSize >= ZipGlobals.ZIP_64_LIMIT;
@@ -317,7 +318,7 @@ public final class LocalFileHeader extends FileHeader {
 			for (ExtraDataRecord record : this.getExtraDataRecords()) {
 				if (record.headerId() == ZipGlobals.ZIP64_EXTRA_HEADER_ID) {
 					if (record.dataBytes().length != 16) {
-						throw new IOException("Invalid ZIP64 local extra field");
+						throw new ArchiveException(0x0000001A0295L);
 					}
 					zip64 = true;
 				}

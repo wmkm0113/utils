@@ -1,6 +1,6 @@
 {
   "groupId": "org.nervousync",
-  "bundle": "utils",
+  "bundle": "utils-security",
   "alias": {
     "en": "en-US",
     "zh": "zh-CN"
@@ -40,23 +40,8 @@
       "Signature_Result": {
         "pattern": "Random string: {0} using {1} signature result: {2}"
       },
-      "Verify_Result": {
-        "pattern": "{0} verify result: {1}"
-      },
-      "CRC_Result": {
-        "pattern": "CRC algorithm: {0}, result: {1}"
-      },
-      "Digits_Result": {
-        "pattern": "Digits algorithm: {0}, result: {1} {2}"
-      },
-      "Hmac_Result": {
-        "pattern": "Hmac algorithm: {0}, key: {1}, result: {2} {3}"
-      },
       "SM2_Encrypt_Result": {
         "pattern": "SM2 encrypt result: {0}, data type: {1}"
-      },
-      "SM2_Decrypt_Result": {
-        "pattern": "SM2 decrypt result: {0}, data type: {1}"
       },
       "Secure_Init_System_Result": {
         "pattern": "System secure config result: {0}"
@@ -86,7 +71,13 @@
         "pattern": "Password verify result: {0}"
       },
       "Password_Upgrade": {
-          "pattern": "Password needs upgrade: {0}"
+        "pattern": "Password needs upgrade: {0}"
+      },
+      "Execute_Begin_Test": {
+        "pattern": "Starting execute class {0} method: {1}"
+      },
+      "Execute_End_Test": {
+        "pattern": "Execute class {0} method: {1} finished"
       }
     },
     "zh-CN": {
@@ -123,23 +114,8 @@
       "Signature_Result": {
         "pattern": "随机字符串：{0} 使用{1}签名结果：{2}"
       },
-      "Verify_Result": {
-        "pattern": "{0}签名验证结果：{1}"
-      },
-      "CRC_Result": {
-        "pattern": "CRC算法：{0}，结果：{1}"
-      },
-      "Digits_Result": {
-        "pattern": "摘要算法：{0}，结果：{1}，{2}"
-      },
-      "Hmac_Result": {
-        "pattern": "摘要算法：{0}，密钥：{1}，结果：{2}，{3}"
-      },
       "SM2_Encrypt_Result": {
         "pattern": "SM2加密结果：{0}，数据格式：{1}"
-      },
-      "SM2_Decrypt_Result": {
-        "pattern": "SM2解密结果：{0}，数据格式：{1}"
       },
       "Secure_Init_System_Result": {
         "pattern": "系统配置初始化成功：{0}"
@@ -170,6 +146,12 @@
       },
       "Password_Upgrade": {
         "pattern": "密码需要升级：{0}"
+      },
+      "Execute_Begin_Test": {
+        "pattern": "开始执行测试类 {0} 的 {1} 方法"
+      },
+      "Execute_End_Test": {
+        "pattern": "执行测试类 {0} 的 {1} 方法结束"
       }
     }
   }

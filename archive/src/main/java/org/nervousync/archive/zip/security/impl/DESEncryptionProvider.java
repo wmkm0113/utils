@@ -82,7 +82,7 @@ public final class DESEncryptionProvider implements EncryptionProvider {
 	public byte[] deriveKey(final byte[] material, final int keyBitLength) throws CryptoException {
 		Objects.requireNonNull(material, "material");
 		if (keyBitLength != DES_EFFECTIVE_KEY_BITS && keyBitLength != DES_STORED_KEY_BITS) {
-			throw new CryptoException(0x0000001B0004L);
+			throw new CryptoException(0x000000150014L, "DES");
 		}
 
 		byte[] desKey = EncryptionProvider.deriveKeyBytes(material, keyBitLength / Byte.SIZE);
@@ -106,8 +106,11 @@ public final class DESEncryptionProvider implements EncryptionProvider {
 	}
 
 	private static void validate(final byte[] key, final byte[] iv) throws CryptoException {
-		if (key == null || key.length != 8 || iv == null || iv.length != 8) {
-			throw new CryptoException(0x0000001B0004L);
+		if (key == null || key.length != 8) {
+			throw new CryptoException(0x000000150014L, "DES");
+		}
+		if (iv == null || iv.length != 8) {
+			throw new CryptoException(0x000000150015L);
 		}
 	}
 }

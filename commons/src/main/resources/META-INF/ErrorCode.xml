@@ -116,4 +116,12 @@
     <entry key="0x0000001B0058">Open_Split_File_Zip_Error</entry>
     <entry key="0x0000001D0001">Code_Size_Invalid</entry>
     <entry key="0x0000001D0002">Mark_File_Not_Found</entry>
+    <entry key="0x00000015000E">Not_Support_Update_Operate</entry>
+    <entry key="0x00000015000F">Adaptor_Mode_Invalid</entry>
+    <entry key="0x000000150010">Algorithm_Required</entry>
+    <entry key="0x000000150011">Digest_Finish_Error</entry>
+    <entry key="0x000000150012">Digest_Verify_Error</entry>
+    <entry key="0x000000150013">Invalid_MAC_Key</entry>
+    <entry key="0x000000150014">Invalid_Algorithm_Key</entry>
+    <entry key="0x000000150015">Invalid_Initialization_Vector</entry>
 </properties>

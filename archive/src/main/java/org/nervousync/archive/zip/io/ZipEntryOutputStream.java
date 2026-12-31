@@ -91,7 +91,7 @@ public final class ZipEntryOutputStream extends FilterOutputStream {
 			this.uncompressedSize = newSize;
 		} catch (IOException | RuntimeException e) {
 			this.aborted = true;
-			throw e;
+			throw ArchiveException.propagate(0x0000001A03A7L, e);
 		}
 	}
 
@@ -105,7 +105,7 @@ public final class ZipEntryOutputStream extends FilterOutputStream {
 			this.out.close();
 		} catch (IOException | RuntimeException e) {
 			this.aborted = true;
-			throw e;
+			throw ArchiveException.propagate(0x0000001A03AAL, e);
 		}
 	}
 

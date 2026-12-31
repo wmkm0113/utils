@@ -446,7 +446,7 @@ public final class BeanUtils {
 	                                              final String encoding) {
 		if (StringUtils.isEmpty(string)) {
 			LOGGER.error("Parse_Empty_String_Error");
-			return null;
+			return Map.of();
 		}
 		try (InputStream inputStream =
 				     new ByteArrayInputStream(
@@ -490,19 +490,6 @@ public final class BeanUtils {
 	 */
 	public static boolean validate(final Object object) {
 		return BEAN_CONVERTER.validate(object);
-	}
-
-	/**
-	 * <h3 class="en-US">Convert Markdown string to HTML code</h3>
-	 * <h3 class="zh-CN">转换 Markdown 字符串为 HTML 代码</h3>
-	 *
-	 * @param markdown <span class="en-US">Markdown string</span>
-	 *                 <span class="zh-CN">Markdown字符串</span>
-	 * @return <span class="en-US">Converted HTML code</span>
-	 * <span class="zh-CN">转换后的HTML代码</span>
-	 */
-	public static String mdToHtml(final String markdown) {
-		return BEAN_CONVERTER.mdToHtml(markdown);
 	}
 
 	/**
@@ -871,15 +858,17 @@ public final class BeanUtils {
 		                               final String systemId, final String baseURI) {
 			LOGGER.debug("Resolving_Schema_Debug",
 					type, namespaceURI, publicId, systemId, baseURI);
-			String schemaLocation = baseURI.substring(0, baseURI.lastIndexOf("/") + 1);
 			String filePath = SCHEMA_MAPPING.getOrDefault(namespaceURI, Globals.DEFAULT_VALUE_STRING);
 			if (StringUtils.isEmpty(filePath)) {
 				filePath = SCHEMA_MAPPING.getOrDefault(systemId, Globals.DEFAULT_VALUE_STRING);
 			}
 
+			// A registered JAR entry has the form file:/path/module.jar!/schema.xsd.
+			// 已注册的 JAR 内部资源使用 file:/path/module.jar!/schema.xsd 格式。
 			if (StringUtils.isEmpty(filePath) || filePath.startsWith(Globals.HTTP_PROTOCOL)
 					|| filePath.startsWith(Globals.SECURE_HTTP_PROTOCOL)
-					|| filePath.startsWith(Globals.FILE_URL_PREFIX)) {
+					|| (filePath.startsWith(Globals.FILE_URL_PREFIX)
+					&& !filePath.contains(".jar" + Globals.JAR_URL_SEPARATOR))) {
 				return new LSInputImpl(publicId, systemId, InputStream.nullInputStream());
 			}
 			try {

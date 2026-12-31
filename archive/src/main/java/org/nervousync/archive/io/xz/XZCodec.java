@@ -18,6 +18,7 @@
 package org.nervousync.archive.io.xz;
 
 import jakarta.annotation.Nonnull;
+import org.nervousync.archive.exceptions.ArchiveException;
 import org.nervousync.archive.enumerations.xz.XZCheck;
 import org.nervousync.security.CryptoAdaptor;
 import org.nervousync.utils.commons.RawUtils;
@@ -119,7 +120,7 @@ final class XZCodec {
 	 */
 	static void writeVli(final OutputStream output, long value) throws IOException {
 		if (value < 0) {
-			throw new IOException("Negative XZ VLI");
+			throw new ArchiveException(0x0000001A02CAL);
 		}
 		while (value >= 128) {
 			output.write((int) value | 128);
@@ -144,12 +145,12 @@ final class XZCodec {
 			value |= (long) (next & 127) << (index * 7);
 			if ((next & 128) == 0) {
 				if (index != 0 && next == 0) {
-					throw new IOException("Non-canonical XZ VLI");
+					throw new ArchiveException(0x0000001A02CDL);
 				}
 				return value;
 			}
 		}
-		throw new IOException("XZ VLI exceeds 63 bits");
+		throw new ArchiveException(0x0000001A0354L);
 	}
 
 	/**
@@ -185,7 +186,7 @@ final class XZCodec {
 	static void verifyCrc(final byte[] buffer, final int offset, final int length, final int crcOffset)
 			throws IOException {
 		if (crc32(buffer, offset, length) != RawUtils.readUnsignedInt(buffer, crcOffset, ByteOrder.LITTLE_ENDIAN)) {
-			throw new IOException("XZ structural CRC32 mismatch");
+			throw new ArchiveException(0x0000001A035AL);
 		}
 	}
 
@@ -292,7 +293,7 @@ final class XZCodec {
 		 */
 		void addRecord(final long unpadded, final long uncompressed) throws IOException {
 			if (unpadded < 5) {
-				throw new IOException("Invalid XZ Index Unpadded Size");
+				throw new ArchiveException(0x0000001A0285L);
 			}
 			this.records = RawUtils.add(this.records, 1);
 			long padded = RawUtils.add(unpadded, 3L) & ~3L;
@@ -310,7 +311,7 @@ final class XZCodec {
 			if (this.records != other.records || this.blocksSize != other.blocksSize
 					|| this.uncompressedSize != other.uncompressedSize
 					|| !MessageDigest.isEqual(this.digest.finish(), other.digest.finish())) {
-				throw new IOException("XZ Index does not match decoded Blocks");
+				throw new ArchiveException(0x0000001A0351L);
 			}
 		}
 	}

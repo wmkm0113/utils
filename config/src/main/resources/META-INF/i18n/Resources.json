@@ -1,6 +1,6 @@
 {
   "groupId": "org.nervousync",
-  "bundle": "utils",
+  "bundle": "utils-config",
   "alias": {
     "en": "en-US",
     "zh": "zh-CN"
@@ -11,7 +11,7 @@
         "pattern": "Startup manager update startup type! Launcher class name: {0}, startup type: {1}"
       },
       "Startup_Manager_Remove": {
-        "pattern": "Startup manager remove registered launcher! Launcher class name: {0}"
+        "pattern": "Startup manager removes registered launcher! Launcher class name: {0}"
       },
       "Startup_Manager_Start": {
         "pattern": "Startup manager execute start! Launcher class name: {0}"

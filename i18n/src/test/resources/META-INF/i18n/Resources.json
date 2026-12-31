@@ -1,19 +1,25 @@
 {
   "groupId": "org.nervousync",
-  "bundle": "utils",
+  "bundle": "utils-i18n",
   "alias": {
     "en": "en-US",
     "zh": "zh-CN"
   },
   "messages": {
     "en-US": {
-      "Out_Of_Index_Raw_Error": {
-        "pattern": "Array index out of bound. Array length: {0}, position: {1}, data length: {2}"
+      "Execute_Begin_Test": {
+        "pattern": "Starting execute class {0} method: {1}"
+      },
+      "Execute_End_Test": {
+        "pattern": "Execute class {0} method: {1} finished"
       }
     },
     "zh-CN": {
-      "Out_Of_Index_Raw_Error": {
-        "pattern": "数组下标越界。数组长度：{0}，起始下标：{1}，数据长度: {2}"
+      "Execute_Begin_Test": {
+        "pattern": "开始执行测试类 {0} 的 {1} 方法"
+      },
+      "Execute_End_Test": {
+        "pattern": "执行测试类 {0} 的 {1} 方法结束"
       }
     }
   }

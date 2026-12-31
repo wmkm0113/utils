@@ -11,14 +11,16 @@
     <packaging>jar</packaging>
     <name>Nervousync Java Utility All in One</name>
     <properties>
+        <!-- Do not feed the previously shaded classes and messages back into Shade. -->
+        <maven.jar.forceCreation>true</maven.jar.forceCreation>
         <yaml.version>3.1.1</yaml.version>
         <jaxb.version>4.0.9</jaxb.version>
         <jakarta.annotation.version>3.0.0</jakarta.annotation.version>
         <jakarta.activation.version>2.2.0-M2</jakarta.activation.version>
         <jakarta.json.bind.version>3.1.0-M1</jakarta.json.bind.version>
         <slf4j.version>2.0.20</slf4j.version>
-        <jcifs.version>2.1.40</jcifs.version>
-        <poi.version>5.5.1</poi.version>
+        <jcifs.version>3.0.6</jcifs.version>
+        <poi.version>6.0.1</poi.version>
         <zxing.version>3.5.4</zxing.version>
         <icu4j.version>78.3</icu4j.version>
         <jakarta.mail.version>2.1.5</jakarta.mail.version>
@@ -27,9 +29,10 @@
         <jakarta.servlet.version>6.0.0</jakarta.servlet.version>
         <jakarta.webservice.version>4.0.0</jakarta.webservice.version>
         <jakarta.xml.webservice.version>4.0.3</jakarta.xml.webservice.version>
-        <jakarta.xml.binding.version>4.1.0-M1</jakarta.xml.binding.version>
+        <jakarta.xml.binding.version>4.1.0-M2</jakarta.xml.binding.version>
         <snmp4j.version>3.13.1</snmp4j.version>
         <bcprov.version>1.87</bcprov.version>
+        <commonmark.version>0.33.0</commonmark.version>
     </properties>
     <dependencies>
         <!-- Logging Support -->
@@ -172,29 +175,54 @@
         </dependency>
         <!-- Markdown Support -->
         <dependency>
-            <groupId>org.jsoup</groupId>
-            <artifactId>jsoup</artifactId>
-            <version>1.23.2</version>
+            <groupId>org.commonmark</groupId>
+            <artifactId>commonmark</artifactId>
+            <version>${commonmark.version}</version>
         </dependency>
         <dependency>
-            <groupId>com.vladsch.flexmark</groupId>
-            <artifactId>flexmark-all</artifactId>
-            <version>0.64.8</version>
-            <exclusions>
-                <exclusion>
-                    <!-- Replace with JCL-over-slf4j -->
-                    <groupId>commons-logging</groupId>
-                    <artifactId>commons-logging</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>org.jsoup</groupId>
-                    <artifactId>jsoup</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>com.ibm.icu</groupId>
-                    <artifactId>icu4j</artifactId>
-                </exclusion>
-            </exclusions>
+            <groupId>org.commonmark</groupId>
+            <artifactId>commonmark-ext-autolink</artifactId>
+            <version>${commonmark.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.commonmark</groupId>
+            <artifactId>commonmark-ext-gfm-alerts</artifactId>
+            <version>${commonmark.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.commonmark</groupId>
+            <artifactId>commonmark-ext-gfm-tables</artifactId>
+            <version>${commonmark.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.commonmark</groupId>
+            <artifactId>commonmark-ext-github</artifactId>
+            <version>${commonmark.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.commonmark</groupId>
+            <artifactId>commonmark-ext-heading-anchor</artifactId>
+            <version>${commonmark.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.commonmark</groupId>
+            <artifactId>commonmark-ext-image-attributes</artifactId>
+            <version>${commonmark.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.commonmark</groupId>
+            <artifactId>commonmark-ext-ins</artifactId>
+            <version>${commonmark.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.commonmark</groupId>
+            <artifactId>commonmark-ext-task-list-items</artifactId>
+            <version>${commonmark.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.commonmark</groupId>
+            <artifactId>commonmark-ext-yaml-front-matter</artifactId>
+            <version>${commonmark.version}</version>
         </dependency>
         <dependency>
             <groupId>jakarta.activation</groupId>
@@ -439,9 +467,49 @@
             <groupId>org.nervousync</groupId>
             <artifactId>utils-security</artifactId>
         </dependency>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
     <build>
         <plugins>
+            <!-- Repeat the runtime checks against the shaded JAR without any standalone utils modules. -->
+            <plugin>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>verify-shaded-resources</id>
+                        <phase>verify</phase>
+                        <goals><goal>test</goal></goals>
+                        <configuration>
+                            <classesDirectory>${project.build.directory}/${project.build.finalName}.jar</classesDirectory>
+                            <classpathDependencyExcludes>
+                                <classpathDependencyExclude>org.nervousync:utils-*</classpathDependencyExclude>
+                            </classpathDependencyExcludes>
+                            <systemPropertyVariables>
+                                <utils.shaded>true</utils.shaded>
+                            </systemPropertyVariables>
+                            <includes><include>**/BundleAccessTest.java</include></includes>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Recreate the source JAR before shading, just like the binary JAR. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>attach-sources</id>
+                        <phase>prepare-package</phase>
+                        <configuration>
+                            <forceCreation>true</forceCreation>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-shade-plugin</artifactId>
@@ -479,6 +547,7 @@
                                         <exclude>META-INF/*.SF</exclude>
                                         <exclude>META-INF/*.DSA</exclude>
                                         <exclude>META-INF/*.RSA</exclude>
+                                        <exclude>META-INF/i18n.xml</exclude>
                                     </excludes>
                                 </filter>
                             </filters>
@@ -488,11 +557,9 @@
                                 </includes>
                             </artifactSet>
                             <transformers>
-                                <transformer implementation="org.nervousync.shade.resource.XmlPropertiesTransformer">
-                                    <filePaths>
-                                        <filePath>META-INF/Resources.xml</filePath>
-                                        <filePath>META-INF/ErrorCode.xml</filePath>
-                                    </filePaths>
+                                <transformer implementation="org.nervousync.shade.resource.I18nPropertiesTransformer">
+                                    <groupId>org.nervousync</groupId>
+                                    <bundle>utils</bundle>
                                 </transformer>
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">

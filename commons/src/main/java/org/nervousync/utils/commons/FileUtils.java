@@ -16,6 +16,7 @@
  */
 package org.nervousync.utils.commons;
 
+import jakarta.annotation.Nonnull;
 import org.nervousync.beans.files.TargetPath;
 import org.nervousync.commons.Globals;
 import org.nervousync.compress.CompressOperator;
@@ -224,6 +225,7 @@ public final class FileUtils {
 	 * @throws FileNotFoundException <span class="en-US">if the resource cannot be resolved to a URL</span>
 	 *                               <span class="zh-CN">如果资源无法解析为 URL</span>
 	 */
+	@Nonnull
 	public static URL getURL(final String resourceLocation) throws FileNotFoundException {
 		if (resourceLocation == null) {
 			throw new IllegalArgumentException("Resource location must not be null");
@@ -556,14 +558,16 @@ public final class FileUtils {
 	 *             <span class="zh-CN">文件实例对象</span>
 	 * @return <span class="en-US">file content or zero length array if not exists</span>
 	 * <span class="zh-CN">文件内容或零长度数组（如果不存在）</span>
-	 * @throws FileNotFoundException <span class="en-US">if the URL cannot be resolved to a file in the file system</span>
-	 *                               <span class="zh-CN">如果URL无法解析为文件系统中的文件</span>
+	 * @throws IOException <span class="en-US">if the URL cannot be resolved to a file in the file system</span>
+	 *                     <span class="zh-CN">如果URL无法解析为文件系统中的文件</span>
 	 */
-	public static byte[] readFileBytes(final File file) throws FileNotFoundException {
+	public static byte[] readFileBytes(final File file) throws IOException {
 		if (file == null || !file.exists()) {
 			throw new FileNotFoundException("File not found");
 		}
-		return IOUtils.readBytes(new FileInputStream(file));
+		try (InputStream inputStream = new FileInputStream(file)) {
+			return IOUtils.readBytes(inputStream);
+		}
 	}
 
 	/**
@@ -577,7 +581,7 @@ public final class FileUtils {
 	 * @throws FileNotFoundException <span class="en-US">if the URL cannot be resolved to a file in the file system</span>
 	 *                               <span class="zh-CN">如果URL无法解析为文件系统中的文件</span>
 	 */
-	public static byte[] readFileBytes(final String resourceLocation) throws FileNotFoundException {
+	public static byte[] readFileBytes(final String resourceLocation) throws IOException {
 		TargetPath targetPath = TargetPath.parse(resourceLocation);
 		if (targetPath == null) {
 			return readFileBytes(FileUtils.getFile(resourceLocation));

@@ -1,5 +1,6 @@
 package org.nervousync.archive.zip;
 
+import jakarta.annotation.Nonnull;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -61,7 +62,7 @@ class StrongSequentialTest {
 
 	private static InputStream shortReads(byte[] data) {
 		return new FilterInputStream(new ByteArrayInputStream(data)) {
-			@Override public int read(byte[] b, int off, int len) throws IOException {
+			@Override public int read(@Nonnull byte[] b, int off, int len) throws IOException {
 				return super.read(b, off, Math.min(3, len));
 			}
 			@Override public boolean markSupported() { return false; }

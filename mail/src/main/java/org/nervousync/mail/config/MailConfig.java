@@ -16,6 +16,7 @@
  */
 package org.nervousync.mail.config;
 
+import jakarta.xml.bind.Unmarshaller;
 import jakarta.xml.bind.annotation.*;
 import org.nervousync.annotations.beans.OutputConfig;
 import org.nervousync.annotations.beans.Signature;
@@ -128,6 +129,17 @@ public final class MailConfig implements Serializable {
 	 * <h3 class="zh-CN">MailConfig构造方法</h3>
 	 */
 	public MailConfig() {
+	}
+
+	// The enclosing XML element determines the server role.
+	// 根据所在的 XML 元素恢复服务器的收发角色。
+	private void afterUnmarshal(final Unmarshaller unmarshaller, final Object parent) {
+		if (this.sendConfig != null) {
+			this.sendConfig.sendConfig = true;
+		}
+		if (this.receiveConfig != null) {
+			this.receiveConfig.sendConfig = false;
+		}
 	}
 
 	/**
@@ -415,7 +427,7 @@ public final class MailConfig implements Serializable {
 		 * <span class="en-US">Is send server configure</span>
 		 * <span class="zh-CN">是发送服务器配置信息</span>
 		 */
-		private final boolean sendConfig;
+		private boolean sendConfig;
 		/**
 		 * <span class="en-US">Mail server domain name</span>
 		 * <span class="zh-CN">邮件服务器域名</span>
@@ -470,8 +482,7 @@ public final class MailConfig implements Serializable {
 		 * <h3 class="zh-CN">ServerConfig构造方法</h3>
 		 */
 		public ServerConfig() {
-			this.hostName = Globals.DEFAULT_VALUE_STRING;
-			this.sendConfig = Boolean.FALSE;
+			this(false);
 		}
 
 		/**

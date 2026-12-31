@@ -314,14 +314,14 @@ public final class StrongKey {
 		try {
 			for (X509Certificate certificate : certificates) {
 				if (!actual.add(Base64.getEncoder().encodeToString(CertificateProvider.calculate(certificate.getPublicKey())))) {
-					throw new IOException("Duplicate target recipient");
+					throw new ArchiveException(0x0000001A022EL);
 				}
 			}
 		} catch (NoSuchAlgorithmException e) {
-			throw new IOException(e);
+			throw ArchiveException.wrap(0x0000001A0391L, e);
 		}
 		if (certificates.size() != table.recipients().size() || !expected.equals(actual)) {
-			throw new IOException("The complete original central-directory recipient set is required for merge");
+			throw new ArchiveException(0x0000001A031CL);
 		}
 	}
 
@@ -345,7 +345,7 @@ public final class StrongKey {
 	public static StrongRecipientTable wrap(List<X509Certificate> certificates, int erdAlgorithm,
 	                                        int erdBits, byte[] masterKey) throws IOException {
 		if (certificates.isEmpty() || certificates.size() > ZipGlobals.MAX_RECIPIENTS) {
-			throw new IOException("Invalid certificate recipient count");
+			throw new ArchiveException(0x0000001A0298L);
 		}
 		List<StrongRecipientTable.Recipient> recipients = new ArrayList<>();
 		Set<String> identifiers = new HashSet<>();
@@ -353,13 +353,13 @@ public final class StrongKey {
 			for (X509Certificate certificate : certificates) {
 				byte[] hash = CertificateProvider.calculate(certificate.getPublicKey());
 				if (!identifiers.add(Base64.getEncoder().encodeToString(hash))) {
-					throw new IOException("Duplicate recipient public key");
+					throw new ArchiveException(0x0000001A022DL);
 				}
 				recipients.add(new StrongRecipientTable.Recipient(hash,
 						wrap(certificate, erdAlgorithm, erdBits, masterKey)));
 			}
 		} catch (NoSuchAlgorithmException e) {
-			throw new IOException(e);
+			throw ArchiveException.wrap(0x0000001A0392L, e);
 		}
 		return new StrongRecipientTable(recipients);
 	}
@@ -447,12 +447,12 @@ public final class StrongKey {
 				throw new ArchiveException(0x0000001A004DL);
 			}
 			if (publicKey.getModulus().bitLength() < 2048) {
-				throw new IOException("RSA key is too short for new archives");
+				throw new ArchiveException(0x0000001A02E4L);
 			}
 			certificate.checkValidity();
 			boolean[] usage = certificate.getKeyUsage();
 			if (usage != null && (usage.length < 3 || !usage[2])) {
-				throw new IOException("Certificate forbids key encipherment");
+				throw new ArchiveException(0x0000001A0216L);
 			}
 			key = encodeBlobKey(algorithm, keyBitLength, javaKey);
 			Cipher rsa = Cipher.getInstance("RSA/ECB/PKCS1Padding");
@@ -464,7 +464,7 @@ public final class StrongKey {
 					.putInt(blobAlgorithm(algorithm)).putInt(0xA400)
 					.put(encrypted).array();
 		} catch (Exception e) {
-			throw (e instanceof IOException) ? (IOException) e : new IOException(e);
+			throw ArchiveException.wrap(0x0000001A0392L, e);
 		} finally {
 			RawUtils.clear(key);
 			RawUtils.clear(encrypted);
@@ -495,16 +495,16 @@ public final class StrongKey {
 		byte[] key = null, encrypted = null;
 		try {
 			if (!(credentials.getCertificate().getPublicKey() instanceof RSAPublicKey)) {
-				throw new IOException("RSA certificate required");
+				throw new ArchiveException(0x0000001A02E3L);
 			}
 			int modulusSize = (((RSAPublicKey) credentials.getCertificate().getPublicKey()).getModulus().bitLength() + 7) / 8;
 			if (blob.length != 12 + modulusSize) {
-				throw new IOException("Invalid SIMPLEBLOB length");
+				throw new ArchiveException(0x0000001A0272L);
 			}
 			ByteBuffer buffer = ByteBuffer.wrap(blob).order(ByteOrder.LITTLE_ENDIAN);
 			if (buffer.get() != 1 || buffer.get() != 2 || buffer.getShort() != 0
 					|| buffer.getInt() != blobAlgorithm(algorithm) || buffer.getInt() != 0xA400) {
-				throw new IOException("Invalid SIMPLEBLOB header");
+				throw new ArchiveException(0x0000001A0271L);
 			}
 			encrypted = new byte[modulusSize];
 			buffer.get(encrypted);
@@ -522,7 +522,7 @@ public final class StrongKey {
 			key = rsa.doFinal(encrypted);
 			return decodeBlobKey(algorithm, keyBitLength, key);
 		} catch (Exception e) {
-			throw (e instanceof IOException) ? (IOException) e : new IOException(e);
+			throw ArchiveException.wrap(0x0000001A0393L, e);
 		} finally {
 			RawUtils.clear(key);
 			RawUtils.clear(encrypted);
