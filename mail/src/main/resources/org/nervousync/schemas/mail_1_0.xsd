@@ -20,7 +20,7 @@
                     <xsd:documentation>Mail account password</xsd:documentation>
                 </xsd:annotation>
             </xsd:element>
-            <xsd:element name="proxy_config" type="config:proxy_config">
+            <xsd:element name="proxy_config" type="config:proxy_config" minOccurs="0">
                 <xsd:annotation>
                     <xsd:documentation>Proxy config</xsd:documentation>
                 </xsd:annotation>

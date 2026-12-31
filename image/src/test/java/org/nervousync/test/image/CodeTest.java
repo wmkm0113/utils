@@ -33,6 +33,7 @@ import org.nervousync.utils.image.ImageUtils;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Optional;
 
@@ -58,9 +59,10 @@ public class CodeTest extends BaseTest {
 				.map(bufferedImage -> ImageUtils.processImage(bufferedImage, 50, 50, null))
 				.ifPresent(bufferedImage -> this.printImage(bufferedImage, "  "));
 
-		String tmpFile = tempDirectory + Globals.DEFAULT_PAGE_SEPARATOR + "qrCode.png";
-		assertTrue(CodeUtils.generate(CONTENT, codeOptions, tmpFile));
-		assertEquals(CONTENT, CodeUtils.parse(FileUtils.readFileBytes(tmpFile), Globals.DEFAULT_ENCODING));
+		Path tmpFile = tempDirectory.resolve("qrCode.png");
+		assertTrue(CodeUtils.generate(CONTENT, codeOptions, tmpFile.toString()));
+		assertEquals(CONTENT, CodeUtils.parse(FileUtils.readFileBytes(tmpFile.toFile()), Globals.DEFAULT_ENCODING));
+		Files.delete(tmpFile);
 	}
 
 	@Test

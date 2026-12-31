@@ -870,9 +870,12 @@ public final class BeanUtils {
 				filePath = SCHEMA_MAPPING.getOrDefault(systemId, Globals.DEFAULT_VALUE_STRING);
 			}
 
+			// A registered JAR entry has the form file:/path/module.jar!/schema.xsd.
+			// 已注册的 JAR 内部资源使用 file:/path/module.jar!/schema.xsd 格式。
 			if (StringUtils.isEmpty(filePath) || filePath.startsWith(Globals.HTTP_PROTOCOL)
 					|| filePath.startsWith(Globals.SECURE_HTTP_PROTOCOL)
-					|| filePath.startsWith(Globals.FILE_URL_PREFIX)) {
+					|| (filePath.startsWith(Globals.FILE_URL_PREFIX)
+					&& !filePath.contains(".jar" + Globals.JAR_URL_SEPARATOR))) {
 				return new LSInputImpl(publicId, systemId, InputStream.nullInputStream());
 			}
 			try {
