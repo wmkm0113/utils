@@ -27,9 +27,13 @@ import org.nervousync.test.BaseTest;
 import org.nervousync.utils.commons.FileUtils;
 import org.nervousync.utils.office.OfficeUtils;
 
+import java.io.FileInputStream;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicInteger;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class OfficeTest extends BaseTest {
     private static final String FILE_PATH = "src/test/resources/test.xlsx";
@@ -78,6 +82,11 @@ public class OfficeTest extends BaseTest {
         OfficeUtils.readExcel(FILE_PATH)
                 .forEach((sheetName, rowsData) ->
                         this.logger.info("Office_Excel_Rows_Count", sheetName, rowsData.size()));
+        try (InputStream is = new FileInputStream(FILE_PATH)) {
+            OfficeUtils.readExcel(is, "xlsx")
+                    .forEach((sheetName, rowsData) -> assertEquals(32, rowsData.size()));
+        } catch (Exception ignored) {
+        }
     }
 
     @Test
@@ -86,6 +95,11 @@ public class OfficeTest extends BaseTest {
         OfficeUtils.readExcel(FILE_PATH, 18, 30)
                 .forEach((sheetName, rowsData) ->
                         this.logger.info("Office_Excel_Rows_Count", sheetName, rowsData.size()));
+        try (InputStream is = new FileInputStream(FILE_PATH)) {
+            OfficeUtils.readExcel(is, "xlsx", 18, 30)
+                    .forEach((sheetName, rowsData) -> assertEquals(12, rowsData.size()));
+        } catch (Exception ignored) {
+        }
     }
 
     @Test
@@ -93,6 +107,10 @@ public class OfficeTest extends BaseTest {
     public void readSheetData() {
         this.logger.info("Office_Excel_Rows_Count",
                 "3", OfficeUtils.readExcel(FILE_PATH, "3").size());
+        try (InputStream is = new FileInputStream(FILE_PATH)) {
+            assertEquals(32, OfficeUtils.readExcel(is, "xlsx", "3").size());
+        } catch (Exception ignored) {
+        }
     }
 
     @Test
@@ -100,6 +118,10 @@ public class OfficeTest extends BaseTest {
     public void readSheetPartData() {
         this.logger.info("Office_Excel_Rows_Count",
                 "3", OfficeUtils.readExcel(FILE_PATH, "3", 18, 30).size());
+        try (InputStream is = new FileInputStream(FILE_PATH)) {
+            assertEquals(12, OfficeUtils.readExcel(is, "xlsx", "3", 18, 30).size());
+        } catch (Exception ignored) {
+        }
     }
 
     @Test

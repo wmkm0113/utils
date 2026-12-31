@@ -1,8 +1,10 @@
 package org.nervousync.archive.tar;
 
+import jakarta.annotation.Nonnull;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream;
 import org.junit.jupiter.api.Test;
+import org.nervousync.archive.ArchiveEntry;
 import org.nervousync.archive.ArchiveFile;
 
 import java.io.*;
@@ -13,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class TarArchiveInputStreamTest {
 	private static final String LONG_NAME = "part/".repeat(35) + "last";
 
+	@Nonnull
 	private static byte[] archive(int longFileMode) throws IOException {
 		var bytes = new ByteArrayOutputStream();
 		try (var out = new TarArchiveOutputStream(bytes)) {
@@ -46,7 +49,9 @@ class TarArchiveInputStreamTest {
 			};
 			try (var tar = ArchiveFile.tarStream(source)) {
 				assertEquals(-1, tar.read());
-				assertEquals("first", tar.getNextEntry().getEntryPath());
+				ArchiveEntry entry = tar.getNextEntry();
+				assertNotNull(entry);
+				assertEquals("first", entry.getEntryPath());
 				assertEquals(512, source.consumed);
 				assertEquals(7, tar.read());
 				assertEquals("empty", tar.getNextEntry().getEntryPath());
@@ -66,7 +71,9 @@ class TarArchiveInputStreamTest {
 		byte[] bytes = archive(TarArchiveOutputStream.LONGFILE_POSIX);
 		for (int length : new int[]{513, 520, 1025}) {
 			try (var tar = ArchiveFile.tarStream(new ByteArrayInputStream(Arrays.copyOf(bytes, length)))) {
-				assertEquals("first", tar.getNextEntry().getEntryPath());
+				ArchiveEntry entry = tar.getNextEntry();
+				assertNotNull(entry);
+				assertEquals("first", entry.getEntryPath());
 				assertThrows(IOException.class, tar::getNextEntry);
 				assertThrows(IOException.class, tar::read);
 			}

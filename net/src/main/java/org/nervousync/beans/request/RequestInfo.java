@@ -17,12 +17,12 @@
 package org.nervousync.beans.request;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.Serializable;
 import java.net.Proxy;
 import java.util.*;
 
+import jakarta.annotation.Nonnull;
 import org.nervousync.beans.cert.CertStore;
 import org.nervousync.beans.cert.TrustCert;
 import org.nervousync.beans.cookie.CookieEntity;
@@ -124,7 +124,7 @@ public final class RequestInfo {
 	 * <span class="en-US">Request parameters information mapping</span>
 	 * <span class="zh-CN">发送请求的参数信息映射</span>
 	 */
-	private final Map<String, String[]> parameters;
+	private final Map<String, String> parameters;
 	/**
 	 * <span class="en-US">Upload files of request parameters mapping</span>
 	 * <span class="zh-CN">发送请求的上传文件参数信息映射</span>
@@ -142,31 +142,31 @@ public final class RequestInfo {
 	 * <h3 class="zh-CN">RequestInfo的构造方法</h3>
 	 * <p class="zh-CN">仅用于请求构造器生成RequestInfo实例对象使用</p>
 	 *
-	 * @param methodOption   <span class="en-US">Enumeration value of HttpMethodOption</span>
-	 *                       <span class="zh-CN">HttpMethodOption的枚举值</span>
-	 * @param requestUrl     <span class="en-US">Current request url path</span>
-	 *                       <span class="zh-CN">当前请求地址</span>
-	 * @param charset        <span class="en-US">Character encoding for http request header "Content-Type" and send request body</span>
-	 *                       <span class="zh-CN">请求头"Content-Type"及发送请求体使用的编码集</span>
-	 * @param connectTimeOut <span class="en-US">Connect timeout setting</span>
-	 *                       <span class="zh-CN">连接超时时间</span>
-	 * @param requestTimeOut <span class="en-US">Request timeout setting</span>
-	 *                       <span class="zh-CN">请求超时时间</span>
-	 * @param headers        <span class="en-US">Request header information list</span>
-	 *                       <span class="zh-CN">发送请求的请求头信息列表</span>
-	 * @param parameters     <span class="en-US">Request parameters information mapping</span>
-	 *                       <span class="zh-CN">发送请求的参数信息映射</span>
-	 * @param uploadParams   <span class="en-US">Upload files of request parameters mapping</span>
-	 *                       <span class="zh-CN">发送请求的上传文件参数信息映射</span>
-	 * @param cookieList     <span class="en-US">Request cookies information list</span>
-	 *                       <span class="zh-CN">发送请求的Cookie信息列表</span>
+	 * @param methodOption    <span class="en-US">Enumeration value of HttpMethodOption</span>
+	 *                        <span class="zh-CN">HttpMethodOption的枚举值</span>
+	 * @param requestUrl      <span class="en-US">Current request url path</span>
+	 *                        <span class="zh-CN">当前请求地址</span>
+	 * @param charset         <span class="en-US">Character encoding for http request header "Content-Type" and send request body</span>
+	 *                        <span class="zh-CN">请求头"Content-Type"及发送请求体使用的编码集</span>
+	 * @param connectTimeOut  <span class="en-US">Connect timeout setting</span>
+	 *                        <span class="zh-CN">连接超时时间</span>
+	 * @param requestTimeOut  <span class="en-US">Request timeout setting</span>
+	 *                        <span class="zh-CN">请求超时时间</span>
+	 * @param headers         <span class="en-US">Request header information list</span>
+	 *                        <span class="zh-CN">发送请求的请求头信息列表</span>
+	 * @param parameters <span class="en-US">Request parameters information mapping</span>
+	 *                        <span class="zh-CN">发送请求的参数信息映射</span>
+	 * @param uploadParams    <span class="en-US">Upload files of request parameters mapping</span>
+	 *                        <span class="zh-CN">发送请求的上传文件参数信息映射</span>
+	 * @param cookieList      <span class="en-US">Request cookies information list</span>
+	 *                        <span class="zh-CN">发送请求的Cookie信息列表</span>
 	 */
 	private RequestInfo(final HttpMethodOption methodOption, final ProxyConfig proxyConfig,
 	                    final List<CertStore> trustCertStores, final List<TrustCert> trustCertList,
 	                    final String passPhrase, final String userAgent,
 	                    final String requestUrl, final String charset, final String contentType,
 	                    final int connectTimeOut, final int requestTimeOut, final byte[] postData,
-	                    final List<SimpleHeader> headers, final Map<String, String[]> parameters,
+	                    final List<SimpleHeader> headers, final Map<String, String> parameters,
 	                    final Map<String, File> uploadParams, final List<CookieEntity> cookieList) {
 		this.methodOption = methodOption;
 		this.proxyConfig = proxyConfig;
@@ -323,7 +323,7 @@ public final class RequestInfo {
 	 * <h3 class="en-US">Getter method for parameters mapping</h3>
 	 * <h3 class="zh-CN">请求参数信息映射的Getter方法</h3>
 	 */
-	public Map<String, String[]> getParameters() {
+	public Map<String, String> getParameters() {
 		return this.parameters;
 	}
 
@@ -445,7 +445,7 @@ public final class RequestInfo {
 		 * <span class="en-US">Request parameters information mapping</span>
 		 * <span class="zh-CN">发送请求的参数信息映射</span>
 		 */
-		private final Map<String, String[]> parameters = new HashMap<>();
+		private final Map<String, String> queryParameters = new HashMap<>();
 		/**
 		 * <span class="en-US">Upload files of request parameters mapping</span>
 		 * <span class="zh-CN">发送请求的上传文件参数信息映射</span>
@@ -468,10 +468,11 @@ public final class RequestInfo {
 		 * @return <span class="en-US">RequestInfo instance</span>
 		 * <span class="zh-CN">RequestInfo实例对象</span>
 		 */
+		@Nonnull
 		public RequestInfo build() {
 			return new RequestInfo(this.methodOption, this.proxyConfig, this.trustCertStores, this.trustCertList,
 					this.passPhrase, this.userAgent, this.requestUrl, this.charset, this.contentType, this.connectTimeOut,
-					this.requestTimeOut, this.postData, this.headers, this.parameters, this.uploadParams, this.cookieList);
+					this.requestTimeOut, this.postData, this.headers, this.queryParameters, this.uploadParams, this.cookieList);
 		}
 
 		/**
@@ -481,6 +482,7 @@ public final class RequestInfo {
 		 * @return <span class="en-US">RequestProxyBuilder instance</span>
 		 * <span class="zh-CN">RequestProxyBuilder实例对象</span>
 		 */
+		@Nonnull
 		public ProxyConfigBuilder<RequestBuilder> proxyConfig() {
 			return new ProxyConfigBuilder<>(this, this.proxyConfig);
 		}
@@ -710,15 +712,15 @@ public final class RequestInfo {
 		 * <h3 class="en-US">Add request parameter name and value</h3>
 		 * <h3 class="zh-CN">添加请求参数的键和值</h3>
 		 *
-		 * @param parameterName   <span class="en-US">Request parameter name</span>
-		 *                        <span class="zh-CN">请求参数名</span>
-		 * @param parameterValues <span class="en-US">Request parameter value</span>
-		 *                        <span class="zh-CN">请求参数值</span>
+		 * @param parameterName  <span class="en-US">Request parameter name</span>
+		 *                       <span class="zh-CN">请求参数名</span>
+		 * @param parameterValue <span class="en-US">Request parameter value</span>
+		 *                       <span class="zh-CN">请求参数值</span>
 		 * @return <span class="en-US">Current RequestBuilder instance</span>
 		 * <span class="zh-CN">当前RequestBuilder实例对象</span>
 		 */
-		public RequestBuilder addParameter(final String parameterName, final String[] parameterValues) {
-			this.parameters.put(parameterName, parameterValues);
+		public RequestBuilder addParameter(final String parameterName, final String parameterValue) {
+			this.queryParameters.put(parameterName, parameterValue);
 			return this;
 		}
 

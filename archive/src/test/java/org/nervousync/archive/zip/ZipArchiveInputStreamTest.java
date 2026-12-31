@@ -35,6 +35,7 @@ class ZipArchiveInputStreamTest {
 		byte[] archive = Base64.getDecoder().decode(STORE_THEN_DEFLATE);
 		try (var zip = ArchiveFile.zipStream(new ByteArrayInputStream(archive))) {
 			var first = zip.getNextEntry();
+			assertNotNull(first);
 			assertEquals(-1L, first.getUncompressedSize());
 			assertEquals(1, zip.read());
 			var second = zip.getNextEntry();
@@ -56,7 +57,9 @@ class ZipArchiveInputStreamTest {
 		try (var zip = ArchiveFile.zipStream(new ByteArrayInputStream(archive, 0, 117))) {
 			zip.getNextEntry();
 			assertArrayEquals(new byte[]{1, 80, 75, 7, 8, 3}, zip.readAllBytes());
-			assertEquals(57L, zip.getNextEntry().getOffsetLocalHeader());
+			var entry = zip.getNextEntry();
+			assertNotNull(entry);
+			assertEquals(57L, entry.getOffsetLocalHeader());
 			assertArrayEquals(SECOND, zip.readAllBytes());
 		}
 	}
@@ -68,6 +71,7 @@ class ZipArchiveInputStreamTest {
 			archive[field] ^= 1;
 			try (var zip = ArchiveFile.zipStream(new ByteArrayInputStream(archive))) {
 				var first = zip.getNextEntry();
+				assertNotNull(first);
 				assertThrows(IOException.class, zip::readAllBytes);
 				assertEquals(-1L, first.getCompressedSize());
 				assertThrows(IOException.class, zip::getNextEntry);
@@ -111,6 +115,7 @@ class ZipArchiveInputStreamTest {
 		};
 		try (var zip = ArchiveFile.zipStream(source, ArchiveOptions.newBuilder().build())) {
 			var first = zip.getNextEntry();
+			assertNotNull(first);
 			assertEquals("first.bin", first.getEntryPath());
 			assertEquals(-1L, first.getUncompressedSize());
 			assertEquals(1, zip.read());
@@ -129,7 +134,9 @@ class ZipArchiveInputStreamTest {
 	@Test
 	void corruptDescriptorFailsDuringAdvanceAndLeavesReaderFailed() throws IOException {
 		try (var zip = ArchiveFile.zipStream(new ByteArrayInputStream(archive(FIRST, true)))) {
-			assertEquals("first.bin", zip.getNextEntry().getEntryPath());
+			var entry = zip.getNextEntry();
+			assertNotNull(entry);
+			assertEquals("first.bin", entry.getEntryPath());
 			assertEquals(1, zip.read());
 			assertThrows(IOException.class, zip::getNextEntry);
 			assertThrows(IOException.class, zip::read);
@@ -145,6 +152,7 @@ class ZipArchiveInputStreamTest {
 		System.arraycopy(noise, 0, payload, noise.length, noise.length);
 		try (var zip = limitedReader(payload)) {
 			var entry = zip.getNextEntry();
+			assertNotNull(entry);
 			assertArrayEquals(payload, zip.readAllBytes());
 			assertTrue((double) payload.length / entry.getCompressedSize() < 10);
 			assertEquals("second.bin", zip.getNextEntry().getEntryPath());
@@ -154,7 +162,9 @@ class ZipArchiveInputStreamTest {
 	@Test
 	void rejectsExcessiveFinalRatioWhenAdvancing() throws IOException {
 		try (var zip = limitedReader(new byte[131072])) {
-			assertEquals("first.bin", zip.getNextEntry().getEntryPath());
+			var entry = zip.getNextEntry();
+			assertNotNull(entry);
+			assertEquals("first.bin", entry.getEntryPath());
 			assertEquals(0, zip.read());
 			assertThrows(IOException.class, zip::getNextEntry);
 		}

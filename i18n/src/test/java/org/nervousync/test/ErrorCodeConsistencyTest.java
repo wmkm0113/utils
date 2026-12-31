@@ -29,6 +29,7 @@ import com.sun.source.tree.MethodInvocationTree;
 import com.sun.source.tree.NewClassTree;
 import com.sun.source.util.JavacTask;
 import com.sun.source.util.TreeScanner;
+import jakarta.annotation.Nonnull;
 import org.junit.jupiter.api.Test;
 import org.nervousync.beans.i18n.BundleMessage;
 import org.nervousync.beans.i18n.BundleResource;
@@ -214,8 +215,11 @@ class ErrorCodeConsistencyTest {
 		}
 	}
 
+	@Nonnull
 	private static Properties load(Path file) throws IOException {
 		Properties result = new Properties() {
+			private static final long serialVersionUID = 7327928101459976552L;
+
 			@Override
 			public synchronized Object put(Object key, Object value) {
 				assertFalse(containsKey(key), "Duplicate key " + key + " in " + file);
@@ -344,7 +348,7 @@ class ErrorCodeConsistencyTest {
 
 		private void checkCode(ExpressionTree expr, int count, boolean archive, String call) {
 			String label = source + " " + call;
-			assertTrue(expr instanceof LiteralTree, label);
+			assertInstanceOf(LiteralTree.class, expr, label);
 			long code = ((Number) ((LiteralTree) expr).getValue()).longValue();
 			if (test && code == 0x0000ABCDEF01L) {
 				return;

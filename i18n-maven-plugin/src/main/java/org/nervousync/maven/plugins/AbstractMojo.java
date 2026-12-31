@@ -102,7 +102,7 @@ public abstract class AbstractMojo extends org.apache.maven.plugin.AbstractMojo 
 				properties.setProperty("bundle", this.project.getArtifactId());
 				properties.setProperty("languages", String.join(",", languages));
 				try (OutputStream output = Files.newOutputStream(folder.resolve("i18n.xml"))) {
-					properties.storeToXML(output, null, StandardCharsets.UTF_8.name());
+					properties.storeToXML(output, null, StandardCharsets.UTF_8);
 				}
 			}
 		} catch (IOException | IllegalArgumentException e) {

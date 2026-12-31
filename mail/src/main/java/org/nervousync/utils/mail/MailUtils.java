@@ -125,7 +125,8 @@ public final class MailUtils {
 	 * @throws MailException <span class="en-US">Unknown mail protocol</span>
 	 *                       <span class="zh-CN">协议类型未知</span>
 	 */
-	public static Properties mailProperties(final MailConfig.ServerConfig serverConfig,
+	@Nonnull
+	public static Properties mailProperties(@Nonnull final MailConfig.ServerConfig serverConfig,
 	                                        final ProxyConfig proxyConfig) throws MailException {
 		final String configPrefix, hostParam, portParam, connectionTimeoutParam, timeoutParam;
 		switch (serverConfig.getProtocolOption()) {

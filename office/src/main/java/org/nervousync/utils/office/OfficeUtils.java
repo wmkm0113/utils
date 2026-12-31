@@ -32,7 +32,6 @@ import org.nervousync.office.excel.core.impl.ExcelWriterImpl;
 import org.nervousync.office.excel.core.impl.UserModelReaderImpl;
 import org.nervousync.utils.commons.FileUtils;
 import org.nervousync.utils.commons.StringUtils;
-import org.nervousync.utils.logger.LoggerUtils;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -58,12 +57,6 @@ import java.util.*;
  * @version $Revision: 1.0.0 $ $Date: Nov 13, 2023 15:13:37 $
  */
 public final class OfficeUtils {
-
-	/**
-	 * <span class="en-US">Multilingual supported logger instance</span>
-	 * <span class="zh-CN">多语言支持的日志对象</span>
-	 */
-	private static final LoggerUtils.Logger LOGGER = LoggerUtils.getLogger(OfficeUtils.class);
 
 	private final static int DEFAULT_ROW_ACCESS_WINDOW_SIZE = 100;
 	public static final String EXCEL_FILE_EXT_NAME_2003 = "xls";

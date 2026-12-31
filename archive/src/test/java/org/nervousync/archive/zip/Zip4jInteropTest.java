@@ -208,7 +208,9 @@ class Zip4jInteropTest {
 			zip.addFile(source.toFile(), protection.parameters(NAME, method, data.length));
 		}
 		try (var in = ArchiveFile.zipStream(Files.newInputStream(archive), options(PASSWORD, false))) {
-			assertEquals(NAME, in.getNextEntry().getEntryPath());
+			var entry = in.getNextEntry();
+			assertNotNull(entry);
+			assertEquals(NAME, entry.getEntryPath());
 			assertArrayEquals(data, in.readAllBytes());
 			assertNull(in.getNextEntry());
 		}
@@ -291,6 +293,7 @@ class Zip4jInteropTest {
 		byte[] zip = descriptorZip(protection, DEFLATE);
 		try (var in = ArchiveFile.zipStream(new ByteArrayInputStream(zip), options(PASSWORD, false))) {
 			var first = in.getNextEntry();
+			assertNotNull(first);
 			assertEquals(NAME, first.getEntryPath());
 			assertArrayEquals(data, in.readAllBytes());
 			assertEquals(data.length, first.getUncompressedSize());
@@ -309,6 +312,7 @@ class Zip4jInteropTest {
 		crc.update(data);
 		try (var in = ArchiveFile.zipStream(new ByteArrayInputStream(zip))) {
 			var first = in.getNextEntry();
+			assertNotNull(first);
 			assertEquals(NAME, first.getEntryPath());
 			assertEquals(-1L, first.getUncompressedSize());
 			assertArrayEquals(Arrays.copyOf(data, 64), in.readNBytes(64));
@@ -327,7 +331,9 @@ class Zip4jInteropTest {
 	void storeDescriptorReturnsTheFullPayload() throws Exception {
 		byte[] zip = descriptorZip(Protection.PLAIN, STORE);
 		try (var in = ArchiveFile.zipStream(new ByteArrayInputStream(zip))) {
-			assertEquals(NAME, in.getNextEntry().getEntryPath());
+			var entry = in.getNextEntry();
+			assertNotNull(entry);
+			assertEquals(NAME, entry.getEntryPath());
 			assertArrayEquals(data, in.readAllBytes());
 			assertEquals("next.bin", in.getNextEntry().getEntryPath());
 			assertArrayEquals(SECOND, in.readAllBytes());
@@ -347,6 +353,7 @@ class Zip4jInteropTest {
 			var first = in.getNextEntry();
 			assertArrayEquals(data, in.readNBytes(data.length));
 			assertThrows(IOException.class, in::getNextEntry);
+			assertNotNull(first);
 			assertEquals(-1L, first.getCrc32());
 			assertThrows(IOException.class, in::read);
 		}
@@ -383,11 +390,14 @@ class Zip4jInteropTest {
 		boolean utilsUtf8 = zip4jUsesUtf8(protection, zip4jFlag);
 		try (var in = ArchiveFile.zipStream(new ByteArrayInputStream(bytes), options(CHINESE, utilsUtf8))) {
 			var first = in.getNextEntry();
+			assertNotNull(first);
 			assertEquals(NAME, first.getEntryPath());
 			assertEquals(-1L, first.getUncompressedSize());
 			assertArrayEquals(data, in.readAllBytes());
 			assertEquals(data.length, first.getUncompressedSize());
-			assertEquals("next.bin", in.getNextEntry().getEntryPath());
+			var entry = in.getNextEntry();
+			assertNotNull(entry);
+			assertEquals("next.bin", entry.getEntryPath());
 			assertArrayEquals(SECOND, in.readAllBytes());
 			assertNull(in.getNextEntry());
 		}
@@ -396,7 +406,9 @@ class Zip4jInteropTest {
 
 	private void assertUtilsStream(byte[] bytes, boolean utilsUtf8) throws IOException {
 		try (var in = ArchiveFile.zipStream(new ByteArrayInputStream(bytes), options(CHINESE, utilsUtf8))) {
-			assertEquals(NAME, in.getNextEntry().getEntryPath());
+			var entry = in.getNextEntry();
+			assertNotNull(entry);
+			assertEquals(NAME, entry.getEntryPath());
 			assertArrayEquals(data, in.readAllBytes());
 			assertNull(in.getNextEntry());
 		}

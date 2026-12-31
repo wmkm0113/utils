@@ -1,7 +1,9 @@
 package org.nervousync.test.net;
 
+import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.nervousync.beans.request.RequestInfo;
 import org.nervousync.enumerations.web.HttpMethodOption;
 import org.nervousync.test.BaseTest;
@@ -11,6 +13,9 @@ import org.nervousync.utils.net.RequestUtils;
 import java.net.http.HttpResponse;
 import java.security.cert.CertificateEncodingException;
 import java.util.*;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public final class RequestTest extends BaseTest {
 
@@ -43,6 +48,23 @@ public final class RequestTest extends BaseTest {
 						throw new RuntimeException(e);
 					}
 				});
+	}
+
+	@Test
+	@Order(25)
+	public void matrixParameters() {
+		HttpServletRequest request = Mockito.mock(HttpServletRequest.class);
+		Mockito.when(request.getRequestURI()).thenReturn("/request/path;param1=value1;param1=value2;param2=value3;param2=value4;param2=value5");
+		String parameters = ";param1=value1;param1=value2;param2=value3;param2=value4;param2=value5";
+		List<Map<String, String[]>> parametersList = RequestUtils.parseMatrixParameters(request);
+		assertEquals(1, parametersList.size());
+		Map<String, String[]> matrixParameters = parametersList.get(0);
+		assertEquals(2, matrixParameters.size());
+		assertTrue(matrixParameters.containsKey("param1"));
+		assertEquals(2, matrixParameters.get("param1").length);
+		assertTrue(matrixParameters.containsKey("param2"));
+		assertEquals(3, matrixParameters.get("param2").length);
+		assertEquals(parameters, RequestUtils.createMatrixString(matrixParameters).toString());
 	}
 
 	@Test
