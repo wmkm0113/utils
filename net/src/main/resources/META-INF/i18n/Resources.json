@@ -122,6 +122,9 @@
       },
       "Archive_SMB_Staging_Cleanup_Error": {
         "pattern": "Archive published but SMB staging cleanup failed."
+      },
+      "Duplicate_Parameter_Debug": {
+        "pattern": "Duplicate query parameter: {0}"
       }
     },
     "zh-CN": {
@@ -229,6 +232,9 @@
       },
       "Archive_SMB_Staging_Cleanup_Error": {
         "pattern": "归档已发布，但清理 SMB 临时文件失败。"
+      },
+      "Duplicate_Parameter_Debug": {
+        "pattern": "查询参数重复：{0}"
       }
     }
   }

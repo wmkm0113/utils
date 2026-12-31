@@ -29,6 +29,7 @@ class StrongSequentialTest {
 				bytes.write(new byte[]{0x50,0x4b,5,6});
 				try (var zip = ArchiveFile.zipStream(shortReads(bytes.toByteArray()), passwordOptions())) {
 					var first = zip.getNextEntry();
+					assertNotNull(first);
 					zip.read();
 					var second = zip.getNextEntry();
 					assertEquals(size, first.getUncompressedSize());
@@ -45,7 +46,9 @@ class StrongSequentialTest {
 		byte[] data = payload(45);
 		byte[] entry = entry(AES256, 256, StrongAccessMode.CERTIFICATE, data, true, false);
 		try (var zip = ArchiveFile.zipStream(shortReads(entry), certificateOptions())) {
-			assertEquals("x", zip.getNextEntry().getEntryPath());
+			var next = zip.getNextEntry();
+			assertNotNull(next);
+			assertEquals("x", next.getEntryPath());
 			assertArrayEquals(data, zip.readAllBytes());
 		}
 	}

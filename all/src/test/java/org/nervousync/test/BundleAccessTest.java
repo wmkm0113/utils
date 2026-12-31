@@ -88,16 +88,16 @@ class BundleAccessTest {
 						MessageAgent other = provider.newAgent(module.endsWith("commons")
 								? ArchiveException.class : BuilderException.class);
 						for (String key : messages.stringPropertyNames()) {
-							assertEquals(messages.getProperty(key), local.findMessage(key, locale, new Object[0]), key);
+							assertEquals(messages.getProperty(key), local.findMessage(key, locale), key);
 							if (module.endsWith("commons")) {
-								assertEquals(messages.getProperty(key), other.findMessage(key, locale, new Object[0]), key);
+								assertEquals(messages.getProperty(key), other.findMessage(key, locale), key);
 							}
 						}
 						for (String code : codes.stringPropertyNames()) {
 							String expected = messages.getProperty(codes.getProperty(code));
 							assertNotNull(expected, code);
-							assertEquals(expected, local.errorMessage(Long.decode(code), locale, new Object[0]), code);
-							assertEquals(expected, other.errorMessage(Long.decode(code), locale, new Object[0]), code);
+							assertEquals(expected, local.errorMessage(Long.decode(code), locale), code);
+							assertEquals(expected, other.errorMessage(Long.decode(code), locale), code);
 						}
 					}
 				}

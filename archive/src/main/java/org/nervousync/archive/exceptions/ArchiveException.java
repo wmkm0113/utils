@@ -17,6 +17,7 @@
 
 package org.nervousync.archive.exceptions;
 
+import jakarta.annotation.Nonnull;
 import org.nervousync.commons.Globals;
 import org.nervousync.utils.commons.ObjectUtils;
 import org.nervousync.utils.i18n.MultilingualUtils;
@@ -133,6 +134,7 @@ public class ArchiveException extends IOException {
 	 * @param cause original failure / 原始异常
 	 * @return archive failure / 归档异常
 	 */
+	@Nonnull
 	public static ArchiveException wrap(final long errorCode, final Throwable cause) {
 		if (cause instanceof ArchiveException) {
 			return (ArchiveException) cause;
@@ -152,6 +154,7 @@ public class ArchiveException extends IOException {
 	 * @param cause original failure / 原始异常
 	 * @return archive failure or an existing specialized exception / 归档异常或已有的专用异常
 	 */
+	@Nonnull
 	public static IOException propagate(final long errorCode, final Throwable cause) {
 		if (cause instanceof RuntimeException) {
 			throw (RuntimeException) cause;

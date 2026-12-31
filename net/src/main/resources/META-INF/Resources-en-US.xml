@@ -53,4 +53,5 @@
     <entry key="Service_Request_Query_Parameters_Debug">Request query parameters: {0}</entry>
     <entry key="Service_Request_Matrix_Parameters_Debug">Request matrix parameters: {0}</entry>
     <entry key="Archive_SMB_Staging_Cleanup_Error">Archive published but SMB staging cleanup failed.</entry>
+    <entry key="Duplicate_Parameter_Debug">Duplicate query parameter: {0}</entry>
 </properties>

@@ -158,6 +158,7 @@ public final class MessageResource {
 		return Globals.DEFAULT_VALUE_STRING;
 	}
 
+	@Nonnull
 	private static String format(final BundleMessage bundleMessage, final MessageFormat messageFormat,
 	                             final Object[] collections) {
 		if (bundleMessage.getArguments() == null || bundleMessage.getArguments().isEmpty()) {
@@ -177,24 +178,12 @@ public final class MessageResource {
 	 * <h3 class="en-US">Retrieve resource identify key by given class</h3>
 	 * <h3 class="zh-CN">根据给定的类查找资源唯一识别码</h3>
 	 *
-	 * @param errorCode    <span class="en-US">Error code</span>
-	 *                     <span class="zh-CN">错误代码</span>
-	 * @param languageCode <span class="en-US">Language code</span>
-	 *                     <span class="zh-CN">语言代码</span>
-	 */
-	public static String identifyKey(final long errorCode, final String languageCode) {
-		return "0x" + Long.toHexString(errorCode) + Globals.DEFAULT_MULTILINGUAL_KEY_SPLIT_CHARACTER + languageCode;
-	}
-
-	/**
-	 * <h3 class="en-US">Retrieve resource identify key by given class</h3>
-	 * <h3 class="zh-CN">根据给定的类查找资源唯一识别码</h3>
-	 *
 	 * @param messageKey <span class="en-US">Message identify key</span>
 	 *                   <span class="zh-CN">信息识别键值</span>
 	 * @param localeCode <span class="en-US">Language code</span>
 	 *                   <span class="zh-CN">语言代码</span>
 	 */
+	@Nonnull
 	public static String identifyKey(final String messageKey, final String localeCode) {
 		return messageKey + Globals.DEFAULT_MULTILINGUAL_KEY_SPLIT_CHARACTER + localeCode;
 	}

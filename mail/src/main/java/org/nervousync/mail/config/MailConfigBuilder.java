@@ -149,6 +149,7 @@ public final class MailConfigBuilder<P extends ParentBuilder> extends AbstractBu
 	 * @return <span class="en-US">ProxyConfigBuilder instance</span>
 	 * <span class="zh-CN">代理服务器配置构建器实例对象</span>
 	 */
+	@Nonnull
 	public ProxyConfigBuilder<MailConfigBuilder<P>> proxyConfig() {
 		return new ProxyConfigBuilder<>(this, this.mailConfig.getProxyConfig());
 	}
@@ -178,7 +179,7 @@ public final class MailConfigBuilder<P extends ParentBuilder> extends AbstractBu
 	public ServerConfigBuilder<MailConfigBuilder<P>> sendConfig() {
 		return Optional.ofNullable(this.mailConfig.getSendConfig())
 				.map(serverConfig -> new ServerConfigBuilder<>(this, serverConfig))
-				.orElse(new ServerConfigBuilder<>(this, new MailConfig.ServerConfig(Boolean.TRUE)));
+				.orElse(new ServerConfigBuilder<>(this, new MailConfig.ServerConfig()));
 	}
 
 	/**
@@ -206,7 +207,7 @@ public final class MailConfigBuilder<P extends ParentBuilder> extends AbstractBu
 	public ServerConfigBuilder<MailConfigBuilder<P>> receiveConfig() {
 		return Optional.ofNullable(this.mailConfig.getReceiveConfig())
 				.map(serverConfig -> new ServerConfigBuilder<>(this, serverConfig))
-				.orElse(new ServerConfigBuilder<>(this, new MailConfig.ServerConfig(Boolean.FALSE)));
+				.orElse(new ServerConfigBuilder<>(this, new MailConfig.ServerConfig()));
 	}
 
 	/**

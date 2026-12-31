@@ -41,6 +41,7 @@ import static org.junit.jupiter.api.Assertions.*;
 final class LZMA2CodecTest {
     private static byte[] resource(String name) throws IOException {
         try (InputStream input=LZMA2CodecTest.class.getResourceAsStream("/lzma2/"+name)) {
+            assertNotNull(input);
             return input.readAllBytes();
         }
     }

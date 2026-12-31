@@ -342,7 +342,7 @@ class ErrorCodeConsistencyTest {
 
 		private void checkCode(ExpressionTree expr, int count, boolean archive, String call) {
 			String label = source + " " + call;
-			assertTrue(expr instanceof LiteralTree, label);
+			assertInstanceOf(LiteralTree.class, expr, label);
 			long code = ((Number) ((LiteralTree) expr).getValue()).longValue();
 			if (test && code == 0x0000ABCDEF01L) {
 				return;

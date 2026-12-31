@@ -44,6 +44,7 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.security.cert.*;
 import java.time.Duration;
@@ -52,6 +53,7 @@ import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.stream.Stream;
 
 /**
  * <h2 class="en-US">Http Request utilities</h2>
@@ -435,8 +437,98 @@ public final class RequestUtils {
 	 * @return <span class="en-US">Generated query string</span>
 	 * <span class="zh-CN">生成的查询字符串</span>
 	 */
-	public static String createQueryString(final HttpServletRequest request) {
-		return createQueryStringFromMap(request.getParameterMap(), "&").toString();
+	@Nonnull
+	public static String createQueryString(@Nonnull final HttpServletRequest request) {
+		return createQueryStringFromMap(parseQueryString(request.getQueryString()), "&").toString();
+	}
+
+	/**
+	 * <h3 class="en-US">Parse matrix parameters list from given request instance</h3>
+	 * <h3 class="zh-CN">从给定的请求实例对象中解析矩阵参数信息列表</h3>
+	 *
+	 * @param request <span class="en-US">Request instance</span>
+	 *                <span class="zh-CN">请求实例对象</span>
+	 * @return <span class="en-US">Matrix parameters list</span>
+	 * <span class="zh-CN">矩阵参数信息列表</span>
+	 */
+	@Nonnull
+	public static List<Map<String, String[]>> parseMatrixParameters(@Nonnull final HttpServletRequest request) {
+		return parseMatrixParameters(request, Boolean.TRUE);
+	}
+
+	/**
+	 * <h3 class="en-US">Parse matrix parameters list from given request instance</h3>
+	 * <h3 class="zh-CN">从给定的请求实例对象中解析矩阵参数信息列表</h3>
+	 *
+	 * @param request      <span class="en-US">Request instance</span>
+	 *                     <span class="zh-CN">请求实例对象</span>
+	 * @param decodeValues <span class="en-US">Decode parameter value</span>
+	 *                     <span class="zh-CN">解码参数值</span>
+	 * @return <span class="en-US">Matrix parameters list</span>
+	 * <span class="zh-CN">矩阵参数信息列表</span>
+	 */
+	@Nonnull
+	public static List<Map<String, String[]>> parseMatrixParameters(@Nonnull final HttpServletRequest request,
+	                                                                final boolean decodeValues) {
+		String requestUri = request.getRequestURI();
+		List<Map<String, String[]>> matrixParameters = new ArrayList<>();
+		for (int k = 0; k < requestUri.length(); ) {
+			int splitPos = requestUri.indexOf(Globals.MATRIX_SPLIT_SEPARATOR, k);
+			if (splitPos == Globals.DEFAULT_VALUE_INT) {
+				return List.of();
+			}
+			int endPos = requestUri.indexOf(Globals.DEFAULT_URL_SEPARATOR, splitPos);
+			if (endPos == Globals.DEFAULT_VALUE_INT) {
+				endPos = requestUri.length();
+			}
+			matrixParameters.add(parseMatrixString(requestUri.substring(splitPos, endPos), decodeValues));
+			k = endPos;
+		}
+		return matrixParameters;
+	}
+
+	/**
+	 * <h3 class="en-US">Generate a parameter map from query string</h3>
+	 * <h3 class="zh-CN">从给定的查询字符串生成参数映射表</h3>
+	 *
+	 * @param matrixString <span class="en-US">Matrix string</span>
+	 *                     <span class="zh-CN">矩阵字符串</span>
+	 * @param decodeValues <span class="en-US">Decode parameter value</span>
+	 *                     <span class="zh-CN">解码参数值</span>
+	 * @return <span class="en-US">Generated parameter map</span>
+	 * <span class="zh-CN">生成的参数映射表</span>
+	 */
+	@Nonnull
+	public static Map<String, String[]> parseMatrixString(final String matrixString, final boolean decodeValues) {
+		HashMap<String, String[]> matrixMap = new HashMap<>();
+
+		if (matrixString == null) {
+			return matrixMap;
+		}
+
+		for (int k = 0; k < matrixString.length(); ) {
+			if (matrixString.charAt(k) == ';') {
+				k++;
+			}
+			int ampPos = matrixString.indexOf(Globals.MATRIX_SPLIT_SEPARATOR, k);
+			if (ampPos == -1) {
+				ampPos = matrixString.length();
+			}
+			String parameter = matrixString.substring(k, ampPos);
+			int equalsSignPos = parameter.indexOf('=');
+			if (equalsSignPos != -1) {
+				String key = parameter.substring(0, equalsSignPos);
+				String value = parameter.substring(equalsSignPos + 1).trim();
+				if (decodeValues) {
+					key = URLDecoder.decode(key.replace("+", "%2B"), StandardCharsets.UTF_8);
+					value = URLDecoder.decode(value.replace("+", "%2B"), StandardCharsets.UTF_8);
+				}
+				matrixMap.put(key, StringUtils.mergeStringArrays(matrixMap.get(key), value));
+			}
+			k = ampPos + 1;
+		}
+
+		return matrixMap;
 	}
 
 	/**
@@ -448,23 +540,9 @@ public final class RequestUtils {
 	 * @return <span class="en-US">Generated parameter map</span>
 	 * <span class="zh-CN">生成的参数映射表</span>
 	 */
-	public static Map<String, String[]> parseQueryString(final String queryString) {
-		return parseQueryString(queryString, Boolean.TRUE, Boolean.FALSE);
-	}
-
-	/**
-	 * <h3 class="en-US">Generate a parameter map from query string</h3>
-	 * <h3 class="zh-CN">从给定的查询字符串生成参数映射表</h3>
-	 *
-	 * @param queryString <span class="en-US">query string</span>
-	 *                    <span class="zh-CN">查询字符串</span>
-	 * @param parseMatrix <span class="en-US">parse matrix parameter</span>
-	 *                    <span class="zh-CN">解析矩阵参数</span>
-	 * @return <span class="en-US">Generated parameter map</span>
-	 * <span class="zh-CN">生成的参数映射表</span>
-	 */
-	public static Map<String, String[]> parseQueryString(final String queryString, final boolean parseMatrix) {
-		return parseQueryString(queryString, Boolean.TRUE, parseMatrix);
+	@Nonnull
+	public static Map<String, String> parseQueryString(final String queryString) {
+		return parseQueryString(queryString, Boolean.TRUE);
 	}
 
 	/**
@@ -473,16 +551,14 @@ public final class RequestUtils {
 	 *
 	 * @param queryString  <span class="en-US">query string</span>
 	 *                     <span class="zh-CN">查询字符串</span>
-	 * @param decodeValues <span class="en-US">Decode parameter value</span>
+	 * @param decode <span class="en-US">Decode parameter value</span>
 	 *                     <span class="zh-CN">解码参数值</span>
-	 * @param parseMatrix  <span class="en-US">parse matrix parameter</span>
-	 *                     <span class="zh-CN">解析矩阵参数</span>
 	 * @return <span class="en-US">Generated parameter map</span>
 	 * <span class="zh-CN">生成的参数映射表</span>
 	 */
-	public static Map<String, String[]> parseQueryString(final String queryString, final boolean decodeValues,
-	                                                     final boolean parseMatrix) {
-		HashMap<String, String[]> parameterMap = new HashMap<>();
+	@Nonnull
+	public static Map<String, String> parseQueryString(final String queryString, final boolean decode) {
+		HashMap<String, String> parameterMap = new HashMap<>();
 
 		if (queryString == null) {
 			return parameterMap;
@@ -498,29 +574,14 @@ public final class RequestUtils {
 			if (equalsSignPos != -1) {
 				String key = parameter.substring(0, equalsSignPos);
 				String value = parameter.substring(equalsSignPos + 1).trim();
-				try {
-					key = URLDecoder.decode(key, Globals.DEFAULT_ENCODING);
-					if (decodeValues) {
-						value = URLDecoder.decode(value, Globals.DEFAULT_ENCODING);
-					}
-					if (parseMatrix) {
-						int splitIndex = value.indexOf(";");
-						if (splitIndex == Globals.DEFAULT_VALUE_INT) {
-
-							parameterMap.put(key, StringUtils.mergeStringArrays(parameterMap.get(key), value));
-						} else {
-							String paramValue = value.substring(0, splitIndex);
-							parameterMap.put(key, StringUtils.mergeStringArrays(parameterMap.get(key), paramValue));
-
-							Arrays.asList(StringUtils.tokenizeToStringArray(value.substring(splitIndex), ";"))
-									.forEach(matrixString -> parseMatrixString(parameterMap, matrixString));
-						}
-					} else {
-						parameterMap.put(key, StringUtils.mergeStringArrays(parameterMap.get(key), value));
-					}
-				} catch (UnsupportedEncodingException e) {
-					// do nothing
+				if (decode) {
+					key = URLDecoder.decode(key, StandardCharsets.UTF_8);
+					value = URLDecoder.decode(value, StandardCharsets.UTF_8);
 				}
+				if (parameterMap.containsKey(key)) {
+					LOGGER.warn("Duplicate_Parameter_Debug");
+				}
+				parameterMap.put(key, value);
 			}
 			k = ampPos + 1;
 		}
@@ -537,22 +598,8 @@ public final class RequestUtils {
 	 * @return <span class="en-US">Generated parameter map</span>
 	 * <span class="zh-CN">生成的参数映射表</span>
 	 */
-	public static Map<String, String[]> parseParametersFromUri(final String uri) {
-		return parseParametersFromUri(uri, Boolean.FALSE);
-	}
-
-	/**
-	 * <h3 class="en-US">Generate parameter map from uri string</h3>
-	 * <h3 class="zh-CN">从给定的查询字符串生成参数映射表</h3>
-	 *
-	 * @param uri         <span class="en-US">uri string</span>
-	 *                    <span class="zh-CN">uri字符串</span>
-	 * @param parseMatrix <span class="en-US">parse matrix parameter</span>
-	 *                    <span class="zh-CN">解析矩阵参数</span>
-	 * @return <span class="en-US">Generated parameter map</span>
-	 * <span class="zh-CN">生成的参数映射表</span>
-	 */
-	public static Map<String, String[]> parseParametersFromUri(final String uri, final boolean parseMatrix) {
+	@Nonnull
+	public static Map<String, String> parseQueryParametersFromUri(final String uri) {
 		if (ObjectUtils.isNull(uri) || uri.trim().isEmpty()) {
 			return new HashMap<>();
 		}
@@ -560,7 +607,7 @@ public final class RequestUtils {
 		if (qSignPos == -1) {
 			return new HashMap<>();
 		}
-		return parseQueryString(uri.substring(qSignPos + 1), parseMatrix);
+		return parseQueryString(uri.substring(qSignPos + 1));
 	}
 
 	/**
@@ -584,6 +631,63 @@ public final class RequestUtils {
 	}
 
 	/**
+	 * <h3 class="en-US">Generate matrix parameter string from given parameter map</h3>
+	 * <h3 class="zh-CN">从给定的参数映射表中解析并生成矩阵参数字符串</h3>
+	 *
+	 * @param matrixMap <span class="en-US">parameter map</span>
+	 *                  <span class="zh-CN">参数映射表</span>
+	 * @return <span class="en-US">Generated query string</span>
+	 * <span class="zh-CN">生成的查询字符串</span>
+	 */
+	@Nonnull
+	public static StringBuilder createMatrixString(@Nonnull final Map<String, String[]> matrixMap) {
+		return createMatrixString(matrixMap, Boolean.TRUE);
+	}
+
+	/**
+	 * <h3 class="en-US">Generate matrix parameter string from given parameter map</h3>
+	 * <h3 class="zh-CN">从给定的参数映射表中解析并生成矩阵参数字符串</h3>
+	 *
+	 * @param matrixMap <span class="en-US">parameter map</span>
+	 *                  <span class="zh-CN">参数映射表</span>
+	 * @param encode    <span class="en-US">Encode parameter value</span>
+	 *                  <span class="zh-CN">编码参数值</span>
+	 * @return <span class="en-US">Generated query string</span>
+	 * <span class="zh-CN">生成的查询字符串</span>
+	 */
+	@Nonnull
+	public static StringBuilder createMatrixString(@Nonnull final Map<String, String[]> matrixMap, final boolean encode) {
+		StringBuilder matrix = new StringBuilder();
+		matrixMap.forEach((name, values) ->
+				Stream.of(values).forEach(value ->
+						matrix.append(Globals.MATRIX_SPLIT_SEPARATOR)
+								.append(encode ? encodeMatrixString(name) : name)
+								.append("=")
+								.append(encode ? encodeMatrixString(value) : value)));
+		return matrix;
+	}
+
+	/**
+	 * <h3 class="en-US">Encode matrix parameter information</h3>
+	 * <h3 class="zh-CN">编码矩阵参数信息</h3>
+	 *
+	 * @param string <span class="en-US">Original string</span>
+	 *               <span class="zh-CN">原始字符串</span>
+	 * @return <span class="en-US">Encoded string</span>
+	 * <span class="zh-CN">编码后的字符串</span>
+	 */
+	@Nonnull
+	private static String encodeMatrixString(final String string) {
+		return URLEncoder.encode(string, StandardCharsets.UTF_8)
+				.replace("+", "%2B")
+				.replace("*", "%2A")
+				.replace("%7E", "~")
+				.replace(";", "%3B")
+				.replace("=", "%3D")
+				.replace(",", "%2C");
+	}
+
+	/**
 	 * <h3 class="en-US">Generate query string from given parameter map</h3>
 	 * <h3 class="zh-CN">从给定的参数映射表中解析并生成查询字符串</h3>
 	 *
@@ -594,8 +698,9 @@ public final class RequestUtils {
 	 * @return <span class="en-US">Generated query string</span>
 	 * <span class="zh-CN">生成的查询字符串</span>
 	 */
-	public static StringBuilder createQueryStringFromMap(final Map<String, String[]> m, final String ampersand) {
-		return createQueryStringFromMap(m, ampersand, true);
+	@Nonnull
+	public static StringBuilder createQueryStringFromMap(final Map<String, String> m, final String ampersand) {
+		return createQueryStringFromMap(m, ampersand, Boolean.TRUE);
 	}
 
 	/**
@@ -611,35 +716,30 @@ public final class RequestUtils {
 	 * @return <span class="en-US">Generated query string</span>
 	 * <span class="zh-CN">生成的查询字符串</span>
 	 */
-	public static StringBuilder createQueryStringFromMap(final Map<String, String[]> m, final String ampersand,
+	@Nonnull
+	public static StringBuilder createQueryStringFromMap(final Map<String, String> m, final String ampersand,
 	                                                     final boolean encode) {
-		StringBuilder result = new StringBuilder();
-		Set<Entry<String, String[]>> entrySet = m.entrySet();
+		StringBuilder query = new StringBuilder();
+		Set<Entry<String, String>> entrySet = m.entrySet();
 
-		for (Entry<String, String[]> entry : entrySet) {
-			String[] values = entry.getValue();
+		for (Entry<String, String> entry : entrySet) {
+			String value = entry.getValue();
 			String key = entry.getKey();
-			if (!result.isEmpty()) {
-				result.append(ampersand);
+			if (!query.isEmpty()) {
+				query.append(ampersand);
 			}
-			try {
-				if (values == null) {
-					result.append(encode ? URLEncoder.encode(key, Globals.DEFAULT_ENCODING) : key)
-							.append("=")
-							.append(Globals.DEFAULT_VALUE_STRING);
-				} else {
-					for (String value : values) {
-						result.append(encode ? URLEncoder.encode(key, Globals.DEFAULT_ENCODING) : key)
-								.append("=")
-								.append(encode ? URLEncoder.encode(value, Globals.DEFAULT_ENCODING) : value);
-					}
-				}
-			} catch (UnsupportedEncodingException e) {
-				// do nothing
+			if (value == null) {
+				query.append(encode ? URLEncoder.encode(key, StandardCharsets.UTF_8) : key)
+						.append("=")
+						.append(Globals.DEFAULT_VALUE_STRING);
+			} else {
+				query.append(encode ? URLEncoder.encode(key, StandardCharsets.UTF_8) : key)
+						.append("=")
+						.append(encode ? URLEncoder.encode(value, StandardCharsets.UTF_8) : value);
 			}
 		}
 
-		return result;
+		return query;
 	}
 
 	/**
@@ -653,7 +753,8 @@ public final class RequestUtils {
 	 * @return <span class="en-US">Appended uri string</span>
 	 * <span class="zh-CN">追加后的uri字符串</span>
 	 */
-	public static String appendParams(final String uri, final Map<String, String[]> params) {
+	@Nonnull
+	public static String appendParams(final String uri, final Map<String, String> params) {
 		String delimiter = (uri.indexOf('?') == -1) ? "?" : "&";
 		return uri + delimiter + createQueryStringFromMap(params, "&");
 	}
@@ -696,7 +797,8 @@ public final class RequestUtils {
 	 * @param request <span class="en-US">Request instance</span>
 	 *                <span class="zh-CN">请求实例对象</span>
 	 */
-	public static String getAppURL(final HttpServletRequest request) {
+	@Nonnull
+	public static String getAppURL(@Nonnull final HttpServletRequest request) {
 		StringBuilder requestUrl = new StringBuilder();
 		int port = request.getServerPort();
 		if (port < 0) {
@@ -781,7 +883,8 @@ public final class RequestUtils {
 	 * @return <span class="en-US">Client IP address</span>
 	 * <span class="zh-CN">客户端IP地址</span>
 	 */
-	public static String getClientIP(final HttpServletRequest request) {
+	@Nonnull
+	public static String getClientIP(@Nonnull final HttpServletRequest request) {
 		request.getHeaderNames();
 		//	如果使用了反向代理服务器，则需要从Header中获取转发的客户端IP地址
 		String clientIP = request.getHeader("X-Forwarded-For");
@@ -825,6 +928,7 @@ public final class RequestUtils {
 	 * @return <span class="en-US">uri string or empty string if request instance is <code>null</code></span>
 	 * <span class="zh-CN">uri字符串，如果请求实例对象为<code>null</code>则返回空字符串</span>
 	 */
+	@Nonnull
 	public static String getRequestURI(final HttpServletRequest request) {
 		String requestUrl = getRequestPath(request);
 
@@ -1183,17 +1287,13 @@ public final class RequestUtils {
 	 * @return <span class="en-US">Generated HttpEntity instance</span>
 	 * <span class="zh-CN">生成的HttpEntity实例对象</span>
 	 */
-	private static HttpEntity generateEntity(Map<String, String[]> parameters, Map<String, File> uploadFileMap) {
+	private static HttpEntity generateEntity(Map<String, String> parameters, Map<String, File> uploadFileMap) {
 		if (parameters == null) {
 			parameters = new HashMap<>();
 		}
 
 		HttpEntity httpEntity = new HttpEntity();
-		parameters.forEach((key, values) -> {
-			for (String value : values) {
-				httpEntity.addTextEntity(key, value);
-			}
-		});
+		parameters.forEach(httpEntity::addTextEntity);
 
 		if (uploadFileMap != null && !uploadFileMap.isEmpty()) {
 			uploadFileMap.forEach((key, uploadFile) -> {

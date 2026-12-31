@@ -20,6 +20,7 @@ import java.io.*;
 import java.net.Proxy;
 import java.util.*;
 
+import jakarta.annotation.Nonnull;
 import org.nervousync.beans.cert.CertStore;
 import org.nervousync.beans.cert.TrustCert;
 import org.nervousync.beans.cookie.CookieEntity;
@@ -121,7 +122,7 @@ public final class RequestInfo {
 	 * <span class="en-US">Request parameters information mapping</span>
 	 * <span class="zh-CN">发送请求的参数信息映射</span>
 	 */
-	private final Map<String, String[]> parameters;
+	private final Map<String, String> parameters;
 	/**
 	 * <span class="en-US">Upload files of request parameters mapping</span>
 	 * <span class="zh-CN">发送请求的上传文件参数信息映射</span>
@@ -163,7 +164,7 @@ public final class RequestInfo {
 	                    final String passPhrase, final String userAgent,
 	                    final String requestUrl, final String charset, final String contentType,
 	                    final int connectTimeOut, final int requestTimeOut, final byte[] postData,
-	                    final List<SimpleHeader> headers, final Map<String, String[]> parameters,
+	                    final List<SimpleHeader> headers, final Map<String, String> parameters,
 	                    final Map<String, File> uploadParams, final List<CookieEntity> cookieList) {
 		this.methodOption = methodOption;
 		this.proxyConfig = proxyConfig;
@@ -320,7 +321,7 @@ public final class RequestInfo {
 	 * <h3 class="en-US">Getter method for parameters mapping</h3>
 	 * <h3 class="zh-CN">请求参数信息映射的Getter方法</h3>
 	 */
-	public Map<String, String[]> getParameters() {
+	public Map<String, String> getParameters() {
 		return this.parameters;
 	}
 
@@ -442,7 +443,7 @@ public final class RequestInfo {
 		 * <span class="en-US">Request parameters information mapping</span>
 		 * <span class="zh-CN">发送请求的参数信息映射</span>
 		 */
-		private final Map<String, String[]> parameters = new HashMap<>();
+		private final Map<String, String> parameters = new HashMap<>();
 		/**
 		 * <span class="en-US">Upload files of request parameters mapping</span>
 		 * <span class="zh-CN">发送请求的上传文件参数信息映射</span>
@@ -465,6 +466,7 @@ public final class RequestInfo {
 		 * @return <span class="en-US">RequestInfo instance</span>
 		 * <span class="zh-CN">RequestInfo实例对象</span>
 		 */
+		@Nonnull
 		public RequestInfo build() {
 			return new RequestInfo(this.methodOption, this.proxyConfig, this.trustCertStores, this.trustCertList,
 					this.passPhrase, this.userAgent, this.requestUrl, this.charset, this.contentType, this.connectTimeOut,
@@ -478,6 +480,7 @@ public final class RequestInfo {
 		 * @return <span class="en-US">RequestProxyBuilder instance</span>
 		 * <span class="zh-CN">RequestProxyBuilder实例对象</span>
 		 */
+		@Nonnull
 		public ProxyConfigBuilder<RequestBuilder> proxyConfig() {
 			return new ProxyConfigBuilder<>(this, this.proxyConfig);
 		}
@@ -707,15 +710,15 @@ public final class RequestInfo {
 		 * <h3 class="en-US">Add request parameter name and value</h3>
 		 * <h3 class="zh-CN">添加请求参数的键和值</h3>
 		 *
-		 * @param parameterName   <span class="en-US">Request parameter name</span>
-		 *                        <span class="zh-CN">请求参数名</span>
-		 * @param parameterValues <span class="en-US">Request parameter value</span>
-		 *                        <span class="zh-CN">请求参数值</span>
+		 * @param parameterName  <span class="en-US">Request parameter name</span>
+		 *                       <span class="zh-CN">请求参数名</span>
+		 * @param parameterValue <span class="en-US">Request parameter value</span>
+		 *                       <span class="zh-CN">请求参数值</span>
 		 * @return <span class="en-US">Current RequestBuilder instance</span>
 		 * <span class="zh-CN">当前RequestBuilder实例对象</span>
 		 */
-		public RequestBuilder addParameter(final String parameterName, final String[] parameterValues) {
-			this.parameters.put(parameterName, parameterValues);
+		public RequestBuilder addParameter(final String parameterName, final String parameterValue) {
+			this.parameters.put(parameterName, parameterValue);
 			return this;
 		}
 

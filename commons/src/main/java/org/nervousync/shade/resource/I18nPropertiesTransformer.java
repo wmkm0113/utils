@@ -137,7 +137,7 @@ public final class I18nPropertiesTransformer implements ReproducibleResourceTran
 		Properties properties = new Properties();
 		properties.put("groupId", this.groupId);
 		properties.put("bundle", this.bundle);
-		if (languages.length() > 0) {
+		if (!languages.isEmpty()) {
 			properties.put("languages", languages.substring(1));
 		}
 		JarEntry jarEntry = new JarEntry("META-INF/i18n.xml");

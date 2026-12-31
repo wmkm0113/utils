@@ -26,6 +26,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.nervousync.beans.i18n.BundleResource;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Properties;
@@ -51,7 +52,7 @@ class ResourceMojoTest {
 		Properties p = new Properties();
 		p.setProperty(key, value);
 		try (var out = Files.newOutputStream(folder.resolve(name))) {
-			p.storeToXML(out, null, "UTF-8");
+			p.storeToXML(out, null, StandardCharsets.UTF_8);
 		}
 	}
 

@@ -181,6 +181,11 @@ public final class Globals {
 	 */
 	public static final String DEFAULT_SPLIT_SEPARATOR = ",";
 	/**
+	 * <span class="en-US">The constant value of default matrix parameter split separator</span>
+	 * <span class="zh-CN">矩阵参数的分割字符</span>
+	 */
+	public static final String MATRIX_SPLIT_SEPARATOR = ";";
+	/**
 	 * <span class="en-US">The constant value of current system default page separator</span>
 	 * <span class="zh-CN">当前系统的默认名称分隔符</span>
 	 */
@@ -304,42 +309,47 @@ public final class Globals {
 	public static final String CONTENT_TYPE_OID_ENVELOPED_DATA = "1.2.840.113549.1.7.3";
 
 	/**
-	 * The constant BUFFER_SIZE.
+	 * <h3 class="en-US">Generate a random number of type int</h3>
+	 * <h3 class="zh-CN">生成 int 类型的随机数</h3>
+	 *
+	 * @return <span class="en-US">Generated random number</span>
+	 * <span class="zh-CN">生成的随机数</span>
 	 */
-	public static final int BUFFER_SIZE = 1024 * 4;
-	/**
-	 * The constant FILE_MODE_NONE.
-	 */
-	public static final int FILE_MODE_NONE = 0;
-	/**
-	 * The constant FILE_MODE_READ_ONLY.
-	 */
-	public static final int FILE_MODE_READ_ONLY = 1;
-	/**
-	 * The constant FOLDER_MODE_NONE.
-	 */
-	public static final int FOLDER_MODE_NONE = 16;
-	/**
-	 * The constant DEFAULT_ZIP_PAGE_SEPARATOR.
-	 */
-	public static final String DEFAULT_ZIP_PAGE_SEPARATOR = "/";
-	/**
-	 * The constant ZIP_ENTRY_SEPARATOR.
-	 */
-	public static final String DEFAULT_ZIP_ENTRY_SEPARATOR = ":" + Globals.DEFAULT_ZIP_PAGE_SEPARATOR;
-
 	public static int random() {
 		return random(Globals.DEFAULT_VALUE_INT);
 	}
 
+	/**
+	 * <h3 class="en-US">Generate a random number of type int</h3>
+	 * <h3 class="zh-CN">生成 int 类型的随机数</h3>
+	 *
+	 * @param bound <span class="en-US">Random number range</span>
+	 *              <span class="zh-CN">随机数范围</span>
+	 * @return <span class="en-US">Generated random number</span>
+	 * <span class="zh-CN">生成的随机数</span>
+	 */
 	public static int random(final int bound) {
 		return bound > INITIALIZE_INT_VALUE ? RANDOM.get().nextInt(bound) : RANDOM.get().nextInt();
 	}
 
+	/**
+	 * <h3 class="en-US">Fill the given byte array with random numbers.</h3>
+	 * <h3 class="zh-CN">使用随机数填充给定的字节数组</h3>
+	 *
+	 * @param bytes <span class="en-US">Byte array to be filled</span>
+	 *              <span class="zh-CN">要填充的字节数组</span>
+	 */
 	public static void randomBytes(final byte[] bytes) {
 		RANDOM.get().nextBytes(bytes);
 	}
 
+	/**
+	 * <h3 class="en-US">Generate a random number of type long</h3>
+	 * <h3 class="zh-CN">生成 long 类型的随机数</h3>
+	 *
+	 * @return <span class="en-US">Generated random number</span>
+	 * <span class="zh-CN">生成的随机数</span>
+	 */
 	public static long randomLong() {
 		return RANDOM.get().nextLong();
 	}

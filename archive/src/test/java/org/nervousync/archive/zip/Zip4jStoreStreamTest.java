@@ -110,7 +110,9 @@ class Zip4jStoreStreamTest {
 				assertFalse(header.isDataDescriptorExists());
 				assertEquals(i + ".bin", header.getFileName());
 				assertArrayEquals(bodies[i], in.readAllBytes());
-				assertEquals(i + ".bin", own.getNextEntry().getEntryPath());
+				var entry = own.getNextEntry();
+				assertNotNull(entry);
+				assertEquals(i + ".bin", entry.getEntryPath());
 				assertArrayEquals(bodies[i], own.readAllBytes());
 			}
 			assertNull(in.getNextEntry());
