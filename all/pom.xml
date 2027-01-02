@@ -648,8 +648,8 @@
                                         <Built-By>${project.organization.name}</Built-By>
                                         <Build-Jdk>${java.vm.name} ${java.vendor.version} (${java.runtime.version})</Build-Jdk>
                                         <Implementation-Vendor-Id>${project.groupId}</Implementation-Vendor-Id>
-                                        <X-Compile-Source-JDK>${maven.compiler.source}</X-Compile-Source-JDK>
-                                        <X-Compile-Target-JDK>${maven.compiler.target}</X-Compile-Target-JDK>
+                                        <X-Compile-Source-JDK>${maven.compiler.release}</X-Compile-Source-JDK>
+                                        <X-Compile-Target-JDK>${maven.compiler.release}</X-Compile-Target-JDK>
                                     </manifestEntries>
                                 </transformer>
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ApacheLicenseResourceTransformer"/>
