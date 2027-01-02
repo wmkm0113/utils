@@ -27,6 +27,10 @@
     </parent>
     <artifactId>utils-id</artifactId>
     <name>Nervousync ID generator utilities</name>
+    <version>${current.version}</version>
+    <properties>
+        <skip.central>false</skip.central>
+    </properties>
     <dependencies>
         <dependency>
             <groupId>org.nervousync</groupId>

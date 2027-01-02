@@ -10,7 +10,9 @@
     <artifactId>utils-net</artifactId>
     <packaging>jar</packaging>
     <name>Nervousync Java Network Utilities</name>
+    <version>${current.version}</version>
     <properties>
+        <skip.central>false</skip.central>
         <jakarta.servlet.version>6.0.0</jakarta.servlet.version>
         <jakarta.webservice.version>3.1.0</jakarta.webservice.version>
         <jakarta.xml.webservice.version>4.0.3</jakarta.xml.webservice.version>

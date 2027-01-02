@@ -9,7 +9,9 @@
     </parent>
     <artifactId>utils-image</artifactId>
     <name>Nervousync Java Image Utilities</name>
+    <version>${current.version}</version>
     <properties>
+        <skip.central>false</skip.central>
         <zxing.version>3.6.0</zxing.version>
     </properties>
     <dependencies>

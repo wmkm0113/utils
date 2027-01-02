@@ -10,82 +10,86 @@
     <artifactId>utils-bom</artifactId>
     <packaging>pom</packaging>
     <name>Nervousync Java Utility BOM</name>
+    <version>${current.version}</version>
+    <properties>
+        <skip.central>false</skip.central>
+    </properties>
     <dependencyManagement>
         <dependencies>
             <dependency>
                 <groupId>org.nervousync</groupId>
                 <artifactId>utils-commons</artifactId>
-                <version>${project.version}</version>
+                <version>${current.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.nervousync</groupId>
                 <artifactId>utils-all</artifactId>
-                <version>${project.version}</version>
+                <version>${current.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.nervousync</groupId>
                 <artifactId>utils-archive</artifactId>
-                <version>${project.version}</version>
+                <version>${current.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.nervousync</groupId>
                 <artifactId>utils-beans</artifactId>
-                <version>${project.version}</version>
+                <version>${current.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.nervousync</groupId>
                 <artifactId>utils-config</artifactId>
-                <version>${project.version}</version>
+                <version>${current.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.nervousync</groupId>
                 <artifactId>utils-i18n</artifactId>
-                <version>${project.version}</version>
+                <version>${current.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.nervousync</groupId>
                 <artifactId>utils-id</artifactId>
-                <version>${project.version}</version>
+                <version>${current.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.nervousync</groupId>
                 <artifactId>utils-image</artifactId>
-                <version>${project.version}</version>
+                <version>${current.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.nervousync</groupId>
                 <artifactId>utils-log4j</artifactId>
-                <version>${project.version}</version>
+                <version>${current.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.nervousync</groupId>
                 <artifactId>utils-mail</artifactId>
-                <version>${project.version}</version>
+                <version>${current.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.nervousync</groupId>
                 <artifactId>utils-markdown</artifactId>
-                <version>${project.version}</version>
+                <version>${current.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.nervousync</groupId>
                 <artifactId>utils-net</artifactId>
-                <version>${project.version}</version>
+                <version>${current.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.nervousync</groupId>
                 <artifactId>utils-office</artifactId>
-                <version>${project.version}</version>
+                <version>${current.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.nervousync</groupId>
                 <artifactId>utils-security</artifactId>
-                <version>${project.version}</version>
+                <version>${current.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.nervousync</groupId>
                 <artifactId>utils-zip</artifactId>
-                <version>${project.version}</version>
+                <version>${current.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>

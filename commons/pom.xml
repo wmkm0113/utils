@@ -28,7 +28,9 @@
     <artifactId>utils-commons</artifactId>
     <packaging>jar</packaging>
     <name>Nervousync Java Utility Commons</name>
+    <version>${current.version}</version>
     <properties>
+        <skip.central>false</skip.central>
         <jaxb.version>4.0.9</jaxb.version>
         <jakarta.xml.binding.version>4.0.4</jakarta.xml.binding.version>
         <yasson.version>3.0.5</yasson.version>

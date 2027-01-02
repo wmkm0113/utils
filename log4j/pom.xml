@@ -10,7 +10,9 @@
     <artifactId>utils-log4j</artifactId>
     <packaging>jar</packaging>
     <name>Nervousync Java Utilities Logger Configurator using Log4j</name>
+    <version>${current.version}</version>
     <properties>
+        <skip.central>false</skip.central>
         <log4j.version>2.26.1</log4j.version>
     </properties>
     <dependencies>

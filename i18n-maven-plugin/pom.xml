@@ -213,6 +213,7 @@
                         <version>0.12.0</version>
                         <extensions>true</extensions>
                         <configuration>
+                            <skipPublishing>true</skipPublishing>
                             <publishingServerId>OSS</publishingServerId>
                         </configuration>
                     </plugin>

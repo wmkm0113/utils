@@ -10,7 +10,9 @@
     <artifactId>utils-office</artifactId>
     <packaging>jar</packaging>
     <name>Nervousync Java Office Excel Operate Utilities</name>
+    <version>${current.version}</version>
     <properties>
+        <skip.central>false</skip.central>
         <poi.version>5.5.1</poi.version>
     </properties>
     <dependencies>

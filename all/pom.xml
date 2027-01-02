@@ -10,9 +10,11 @@
     <artifactId>utils-all</artifactId>
     <packaging>jar</packaging>
     <name>Nervousync Java Utility All in One</name>
+    <version>${current.version}</version>
     <properties>
         <!-- Do not feed the previously shaded classes and messages back into Shade. -->
         <maven.jar.forceCreation>true</maven.jar.forceCreation>
+        <skip.central>false</skip.central>
         <yaml.version>2.7</yaml.version>
         <jaxb.version>4.0.9</jaxb.version>
         <yasson.version>3.0.5</yasson.version>

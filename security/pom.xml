@@ -10,6 +10,10 @@
     <artifactId>utils-security</artifactId>
     <packaging>jar</packaging>
     <name>Nervousync Java Security Utilities</name>
+    <version>${current.version}</version>
+    <properties>
+        <skip.central>false</skip.central>
+    </properties>
     <dependencies>
         <dependency>
             <groupId>org.nervousync</groupId>

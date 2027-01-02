@@ -10,6 +10,7 @@
     <artifactId>utils-zip</artifactId>
     <packaging>pom</packaging>
     <name>Nervousync Java Zip compress Utilities</name>
+    <version>${current.version}</version>
     <distributionManagement>
         <relocation>
             <groupId>org.nervousync</groupId>

@@ -10,7 +10,9 @@
     <artifactId>utils-beans</artifactId>
     <packaging>jar</packaging>
     <name>Nervousync Java Beans Utilities</name>
+    <version>${current.version}</version>
     <properties>
+        <skip.central>false</skip.central>
         <yaml.version>2.7</yaml.version>
         <jaxb.version>4.0.9</jaxb.version>
         <jakarta.xml.binding.version>4.0.4</jakarta.xml.binding.version>

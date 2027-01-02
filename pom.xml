@@ -78,6 +78,8 @@
     </modules>
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <skip.central>true</skip.central>
+        <current.version>1.5.1-SNAPSHOT</current.version>
         <maven.compiler.version>3.15.0</maven.compiler.version>
         <maven.jar.version>3.5.0</maven.jar.version>
         <maven.surefire.version>3.5.6</maven.surefire.version>
@@ -334,6 +336,7 @@
                         <version>0.12.0</version>
                         <extensions>true</extensions>
                         <configuration>
+                            <skipPublishing>${skip.central}</skipPublishing>
                             <publishingServerId>OSS</publishingServerId>
                         </configuration>
                     </plugin>
