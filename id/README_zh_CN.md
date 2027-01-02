@@ -1,8 +1,8 @@
 # utils-id
 
-[English](README.md) · **简体中文** · [繁體中文](README_zh_TW.md)　|　[项目首页](../README_zh_CN.md) · [POM](pom.xml)
+[English](README.md) · **简体中文** · [繁體中文](README_zh_TW.md)　|　[项目首页](../README_zh_CN.md) · [POM](pom.xml) · [2.x · Java 17+](https://github.com/wmkm0113/utils/blob/mainline/id/README_zh_CN.md)
 
-**Java 11+** · `org.nervousync:utils-id:1.4.0`
+**Java 11+** · `org.nervousync:utils-id:1.5.0` · [从源码构建](../README_zh_CN.md#从源码构建与测试)
 
 根据存储类型选择标识符格式。IDUtils 提供明确返回类型的方法，避免对通用生成接口的结果做强制转换。
 
@@ -27,7 +27,7 @@
   <dependency>
     <groupId>org.nervousync</groupId>
     <artifactId>utils-id</artifactId>
-    <version>1.4.0</version>
+    <version>1.5.0</version>
   </dependency>
 </dependencies>
 ```
@@ -41,7 +41,7 @@ repositories {
 }
 
 dependencies {
-    implementation("org.nervousync:utils-id:1.4.0")
+    implementation("org.nervousync:utils-id:1.5.0")
 }
 ```
 

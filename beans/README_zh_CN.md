@@ -1,8 +1,8 @@
 # utils-beans
 
-[English](README.md) · **简体中文** · [繁體中文](README_zh_TW.md)　|　[项目首页](../README_zh_CN.md) · [POM](pom.xml)
+[English](README.md) · **简体中文** · [繁體中文](README_zh_TW.md)　|　[项目首页](../README_zh_CN.md) · [POM](pom.xml) · [2.x · Java 17+](https://github.com/wmkm0113/utils/blob/mainline/beans/README_zh_CN.md)
 
-**Java 11+** · `org.nervousync:utils-beans:1.4.0`
+**Java 11+** · `org.nervousync:utils-beans:1.5.0` · [从源码构建](../README_zh_CN.md#从源码构建与测试)
 
 当 JSON 接口与 YAML 配置文件描述同一份数据时，可以共用一个 JavaBean。本模块提供 BeanConverter 实现，由 BeanUtils 在运行时加载。
 
@@ -27,7 +27,7 @@
   <dependency>
     <groupId>org.nervousync</groupId>
     <artifactId>utils-beans</artifactId>
-    <version>1.4.0</version>
+    <version>1.5.0</version>
   </dependency>
 </dependencies>
 ```
@@ -41,7 +41,7 @@ repositories {
 }
 
 dependencies {
-    implementation("org.nervousync:utils-beans:1.4.0")
+    implementation("org.nervousync:utils-beans:1.5.0")
 }
 ```
 

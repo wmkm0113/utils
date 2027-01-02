@@ -1,8 +1,8 @@
 # utils-config
 
-[English](README.md) · **简体中文** · [繁體中文](README_zh_TW.md)　|　[项目首页](../README_zh_CN.md) · [POM](pom.xml)
+[English](README.md) · **简体中文** · [繁體中文](README_zh_TW.md)　|　[项目首页](../README_zh_CN.md) · [POM](pom.xml) · [2.x · Java 17+](https://github.com/wmkm0113/utils/blob/mainline/config/README_zh_CN.md)
 
-**Java 11+** · `org.nervousync:utils-config:1.4.0`
+**Java 11+** · `org.nervousync:utils-config:1.5.0` · [从源码构建](../README_zh_CN.md#从源码构建与测试)
 
 将配置对象保存到目录，通过后缀区分环境，并在常驻 Java 进程中管理启动项。
 
@@ -27,7 +27,7 @@
   <dependency>
     <groupId>org.nervousync</groupId>
     <artifactId>utils-config</artifactId>
-    <version>1.4.0</version>
+    <version>1.5.0</version>
   </dependency>
 </dependencies>
 ```
@@ -41,7 +41,7 @@ repositories {
 }
 
 dependencies {
-    implementation("org.nervousync:utils-config:1.4.0")
+    implementation("org.nervousync:utils-config:1.5.0")
 }
 ```
 

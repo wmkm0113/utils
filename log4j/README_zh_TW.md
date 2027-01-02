@@ -1,8 +1,8 @@
 # utils-log4j
 
-[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml)
+[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml) · [2.x · Java 17+](https://github.com/wmkm0113/utils/blob/mainline/log4j/README_zh_TW.md)
 
-**Java 11+** · `org.nervousync:utils-log4j:1.4.0`
+**Java 11+** · `org.nervousync:utils-log4j:1.5.0` · [從原始碼建置](../README_zh_TW.md#從原始碼建置與測試)
 
 用 Java 設定根日誌層級並覆寫指定套件的層級。本模組將 commons 日誌 SPI 連接至 Log4j 2，並提供 SLF4J 繫結。
 
@@ -26,12 +26,12 @@
   <dependency>
     <groupId>org.nervousync</groupId>
     <artifactId>utils-commons</artifactId>
-    <version>1.4.0</version>
+    <version>1.5.0</version>
   </dependency>
   <dependency>
     <groupId>org.nervousync</groupId>
     <artifactId>utils-log4j</artifactId>
-    <version>1.4.0</version>
+    <version>1.5.0</version>
   </dependency>
 </dependencies>
 ```
@@ -45,8 +45,8 @@ repositories {
 }
 
 dependencies {
-    implementation("org.nervousync:utils-commons:1.4.0")
-    implementation("org.nervousync:utils-log4j:1.4.0")
+    implementation("org.nervousync:utils-commons:1.5.0")
+    implementation("org.nervousync:utils-log4j:1.5.0")
 }
 ```
 
@@ -82,6 +82,8 @@ mvn compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java "-Dexec.mainClass=Dem
 ## 整合注意事項
 
 請在啟動階段統一設定日誌。LoggerUtils 會選擇找到的第一個 LogConfigurator。若設定未生效，請檢查 `META-INF/services/org.nervousync.logger.LogConfigurator` 與實際的 SLF4J 繫結，避免並存多個後端。
+
+呼叫 `LoggerUtils` 的記錄方法時，第一個參數應為呼叫模組或 `utils-commons` 已定義的非空白訊息 Key。若輸出原始 Key，請檢查建立記錄器時傳入的類別，並參閱[資源套件指南](../i18n/README_zh_TW.md)。
 
 ## 原始碼與相關指南
 

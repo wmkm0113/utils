@@ -1,8 +1,8 @@
 # utils-i18n
 
-[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml)
+[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml) · [2.x · Java 17+](https://github.com/wmkm0113/utils/blob/mainline/i18n/README_zh_TW.md)
 
-**Java 11+** · `org.nervousync:utils-i18n:1.4.0`
+**Java 11+** · `org.nervousync:utils-i18n:1.5.0` · [從原始碼建置](../README_zh_TW.md#從原始碼建置與測試)
 
 在 SDK、服務或命令列工具中，使用相同的業務錯誤代碼回傳在地化訊息。譯文集中於資源檔，呼叫端只需提供錯誤代碼、語系與參數。
 
@@ -27,7 +27,7 @@
   <dependency>
     <groupId>org.nervousync</groupId>
     <artifactId>utils-i18n</artifactId>
-    <version>1.4.0</version>
+    <version>1.5.0</version>
   </dependency>
 </dependencies>
 ```
@@ -41,7 +41,7 @@ repositories {
 }
 
 dependencies {
-    implementation("org.nervousync:utils-i18n:1.4.0")
+    implementation("org.nervousync:utils-i18n:1.5.0")
 }
 ```
 
@@ -99,6 +99,21 @@ Order A-42 was not found.
 請注意 `Resources.json` 的大小寫。若只顯示錯誤代碼，請核對 groupId、bundle 與對應兩端的鍵名，並檢查最終 JAR 中的資源與 `META-INF/services/org.nervousync.i18n.MessageProvider`。
 
 此版本使用 Jackson 2，應用程式的相依套件須與 1.x POM 相容。
+
+## 維護模組資源套件
+
+本分支各模組使用獨立的 bundle。例如，`MultilingualUtils.newAgent("org.nervousync", "utils-commons")` 可指定獨立的 commons 資源套件。依類別查詢時，請傳入目標 JAR 中的類別。內建語系為 `en-US` 與 `zh-CN`，上方 `orders` 範例另行提供 `zh-TW` 譯文。
+
+1. 在 `META-INF/Resources.xml` 與各語系檔加入 Key。預設英文內容與 `Resources-en-US.xml` 保持一致。
+2. 處理例外時，在 `ErrorCode.xml` 將錯誤代碼對應到 Key。各語系的參數索引必須一致。
+3. 檢查 `i18n.xml` 與 `i18n/Resources.json`。[`i18n-maven-plugin`](../i18n-maven-plugin/README_zh_TW.md) 會保留既有 JSON，修改原文後需同步更新。
+
+請在儲存庫根目錄執行以下指令。[ErrorCodeConsistencyTest](../i18n/src/test/java/org/nervousync/test/ErrorCodeConsistencyTest.java) 核對呼叫位置與訊息定義，[BundleAccessTest](../all/src/test/java/org/nervousync/test/BundleAccessTest.java) 驗證獨立模組與整合 JAR。
+
+```sh
+mvn -pl i18n -am test -Dtest=ErrorCodeConsistencyTest "-Dsurefire.failIfNoSpecifiedTests=false"
+mvn -pl all -am verify -Dtest=BundleAccessTest "-Dsurefire.failIfNoSpecifiedTests=false"
+```
 
 ## 原始碼與相關指南
 

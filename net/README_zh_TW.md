@@ -1,8 +1,8 @@
 # utils-net
 
-[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml)
+[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml) · [2.x · Java 17+](https://github.com/wmkm0113/utils/blob/mainline/net/README_zh_TW.md)
 
-**Java 11+** · `org.nervousync:utils-net:1.4.0`
+**Java 11+** · `org.nervousync:utils-net:1.5.0` · [從原始碼建置](../README_zh_TW.md#從原始碼建置與測試)
 
 建立 HTTP 請求、串接遠端服務及處理網路檔案。範例將建立請求與傳送請求分開，可離線執行。
 
@@ -28,7 +28,7 @@
   <dependency>
     <groupId>org.nervousync</groupId>
     <artifactId>utils-net</artifactId>
-    <version>1.4.0</version>
+    <version>1.5.0</version>
   </dependency>
 </dependencies>
 ```
@@ -42,7 +42,7 @@ repositories {
 }
 
 dependencies {
-    implementation("org.nervousync:utils-net:1.4.0")
+    implementation("org.nervousync:utils-net:1.5.0")
 }
 ```
 
@@ -80,6 +80,8 @@ mvn compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java "-Dexec.mainClass=Dem
 ## 整合注意事項
 
 Jakarta Servlet 使用 provided 範圍，使用 Servlet 輔助方法時須由容器或應用程式提供 API。實際逾時及服務認證資料由呼叫端設定。
+
+在 `1.5.0` 中，`RequestUtils.parseQueryString("tag=a&tag=b")` 會保留最後一個值 `b`。第二個參數傳入 `false` 時保留編碼文字。若需同名參數的全部值，請使用原始查詢字串或 Servlet 參數陣列。
 
 ## 原始碼與相關指南
 

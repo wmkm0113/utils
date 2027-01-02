@@ -1,8 +1,8 @@
 # utils-log4j
 
-**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml)
+**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml) · [2.x · Java 17+](https://github.com/wmkm0113/utils/blob/mainline/log4j/README.md)
 
-**Java 11+** · `org.nervousync:utils-log4j:1.4.0`
+**Java 11+** · `org.nervousync:utils-log4j:1.5.0` · [Build from source](../README.md#build-and-test-this-branch)
 
 Set a root log level and override individual packages from Java. This module connects the commons logging SPI to Log4j 2 and includes the SLF4J binding.
 
@@ -26,12 +26,12 @@ The 1.x POM marks `utils-commons` as provided. Declare it explicitly in the appl
   <dependency>
     <groupId>org.nervousync</groupId>
     <artifactId>utils-commons</artifactId>
-    <version>1.4.0</version>
+    <version>1.5.0</version>
   </dependency>
   <dependency>
     <groupId>org.nervousync</groupId>
     <artifactId>utils-log4j</artifactId>
-    <version>1.4.0</version>
+    <version>1.5.0</version>
   </dependency>
 </dependencies>
 ```
@@ -45,8 +45,8 @@ repositories {
 }
 
 dependencies {
-    implementation("org.nervousync:utils-commons:1.4.0")
-    implementation("org.nervousync:utils-log4j:1.4.0")
+    implementation("org.nervousync:utils-commons:1.5.0")
+    implementation("org.nervousync:utils-log4j:1.5.0")
 }
 ```
 
@@ -82,6 +82,8 @@ Expect `true` and a DEBUG message containing `Order A-42 is ready`. The root lev
 ## Integration notes
 
 Configure logging once at startup. LoggerUtils selects the first LogConfigurator it finds. If nothing changes, check `META-INF/services/org.nervousync.logger.LogConfigurator` and the active SLF4J binding. Keep only the intended logging backend.
+
+Pass a message key as the first argument to `LoggerUtils` logging methods. Use a nonempty key from the calling module or `utils-commons`. For an unresolved key, check the logger’s owning class and the [bundle guide](../i18n/README.md).
 
 ## Source and related guides
 

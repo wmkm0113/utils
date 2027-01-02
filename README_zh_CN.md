@@ -2,22 +2,27 @@
 
 [English](README.md) · **简体中文** · [繁體中文](README_zh_TW.md)
 
-[![CI](https://github.com/wmkm0113/utils-jdk11/actions/workflows/ci.yml/badge.svg?branch=mainline)](https://github.com/wmkm0113/utils-jdk11/actions/workflows/ci.yml) ![Java 11+](https://img.shields.io/badge/Java-11%2B-2563eb) [![Maven Central](https://img.shields.io/maven-central/v/org.nervousync/utils-bom?label=Central%20%28BOM%29)](https://central.sonatype.com/artifact/org.nervousync/utils-bom) [![Apache License 2.0](https://img.shields.io/badge/License-Apache%202.0-208460)](LICENSE)
+[![CI](https://github.com/wmkm0113/utils/actions/workflows/ci.yml/badge.svg?branch=release%2F1.x)](https://github.com/wmkm0113/utils/actions/workflows/ci.yml?query=branch%3Arelease%2F1.x)
+![Java 11+](https://img.shields.io/badge/Java-11%2B-2563eb)
+[![1.x release 1.5.0](https://img.shields.io/badge/1.x_release-1.5.0-208460)](https://central.sonatype.com/artifact/org.nervousync/utils-bom/1.5.0)
+[![Apache License 2.0](https://img.shields.io/badge/License-Apache%202.0-208460)](LICENSE)
 
 **一组可按需引入的 Java 组件，支持 ZIP 和 TAR 归档处理、多语言错误消息及应用配置管理。**
 
 交付报表前，你可以在 ZIP 内为文件改名，也可以撤销这次修改。面向不同地区的用户，你可以用一个订单错误码生成英文、简体中文和繁体中文提示。两个示例都能在普通 Java 程序中运行，无需启动应用框架。
 
-[试用 ZIP 示例](#快速开始--在-zip-内改名并验证回滚) · [多语言错误码](#一个错误码三种本地化提示) · [模块一览](#模块一览) · [归档指南](archive/README_zh_CN.md)
+[选择版本](#选择版本) · [试用 ZIP 示例](#快速开始--在-zip-内改名并验证回滚) · [多语言错误码](#一个错误码三种本地化提示) · [模块一览](#模块一览) · [归档指南](archive/README_zh_CN.md)
 
 ## 选择版本
 
-| 仓库 | 版本 | 最低 JDK | CI 矩阵 | 安装方式 |
-|---|---|---|---|---|
-| [utils-jdk11](https://github.com/wmkm0113/utils-jdk11/blob/mainline/README_zh_CN.md) **（当前仓库）** | 1.x · `1.4.0` | 11 | 11, 17, 21 | [Maven Central](https://central.sonatype.com/artifact/org.nervousync/utils-archive/1.4.0) |
-| [utils](https://github.com/wmkm0113/utils/blob/mainline/README_zh_CN.md) | 2.x · `2.0.0-SNAPSHOT` | 17 | 17, 21, 25 | 从源码构建 |
+已有 1.x 项目请使用 `release/1.x`。参与 2.x 开发请选择 `mainline`，两个分支共用这个仓库。
 
-**本仓库维护 1.x。** 可直接从 Maven Central 引入正式版。使用 JDK 17 及以上版本参与 2.x 开发，请前往[主仓库](https://github.com/wmkm0113/utils/blob/mainline/README_zh_CN.md)。
+| 分支 | 版本线 | 最低 JDK | CI 测试 JDK | 发布版或快照版 |
+|---|---|---|---|---|
+| **`release/1.x`** （当前） | 1.x | 11 | 11, 17, 21 | `1.5.0` |
+| [`mainline`](https://github.com/wmkm0113/utils/blob/mainline/README_zh_CN.md) | 2.x | 17 | 17, 21, 25 | `2.0.0-SNAPSHOT` |
+
+**1.x 最新发布版本为 1.5.0。** 快速示例使用 [utils-archive 1.5.0](https://central.sonatype.com/artifact/org.nervousync/utils-archive/1.5.0)。同时使用多个模块时，建议导入 [utils-bom 1.5.0](https://central.sonatype.com/artifact/org.nervousync/utils-bom/1.5.0) 统一管理版本。
 
 ## 快速开始 · 在 ZIP 内改名并验证回滚
 
@@ -50,7 +55,7 @@ try (var zip = ArchiveFile.zipFile(new LocalDataFile(path.toString(), "rw"),
     <dependency>
       <groupId>org.nervousync</groupId>
       <artifactId>utils-archive</artifactId>
-      <version>1.4.0</version>
+      <version>1.5.0</version>
     </dependency>
   </dependencies>
 </project>
@@ -179,7 +184,7 @@ Order A-42 was not found.
 
 ### 生成 ID
 
-引入 `org.nervousync:utils-id:1.4.0`，导入 `org.nervousync.utils.id.IDUtils`，即可在方法体中调用以下代码。
+引入 `org.nervousync:utils-id:1.5.0`，导入 `org.nervousync.utils.id.IDUtils`，即可在方法体中调用以下代码。
 
 ```java
 System.out.println(IDUtils.UUIDv7());
@@ -208,6 +213,7 @@ var settings = ConfigureManager.getInstance()
 |---|---|
 | [`utils-archive`](archive/README_zh_CN.md) | ZIP 编辑与回滚、分卷归档、TAR 流 |
 | [`utils-i18n`](i18n/README_zh_CN.md) | 多语言错误码、语言别名和 ICU 消息格式化 |
+| [`i18n-maven-plugin`](i18n-maven-plugin/README_zh_CN.md) | 在构建时生成资源包元数据和多语言 JSON |
 | [`utils-config`](config/README_zh_CN.md) | 配置读写与应用启动项管理 |
 | [`utils-id`](id/README_zh_CN.md) | UUID v1–v7、ULID、CUID、Snowflake、NanoID 和 SparkID |
 | [`utils-commons`](commons/README_zh_CN.md) | 文件操作、字节转换、坐标转换与 SPI 接口 |
@@ -215,12 +221,15 @@ var settings = ConfigureManager.getInstance()
 | [`utils-security`](security/README_zh_CN.md) | 密码哈希、签名、证书、HOTP 和 TOTP |
 | [`utils-net`](net/README_zh_CN.md) | HTTP、REST、SOAP、SMB、SNMP 和 JMX |
 | [`utils-mail`](mail/README_zh_CN.md) | 收发邮件、管理文件夹与邮件标记 |
+| [`utils-markdown`](markdown/README_zh_CN.md) | 将 Markdown 表格、任务列表和标题渲染为 HTML |
 | [`utils-office`](office/README_zh_CN.md) | 读写 XLS 和 XLSX 工作簿 |
 | [`utils-image`](image/README_zh_CN.md) | 图像缩放、水印、条形码与二维码 |
 | [`utils-log4j`](log4j/README_zh_CN.md) | Log4j 2 日志配置 |
 | [`utils-bom`](bom/README_zh_CN.md) | 统一 Maven 和 Gradle 依赖版本 |
 | [`utils-all`](all/README_zh_CN.md) | 面向多模块应用的聚合包 |
 | [`utils-zip`](zip/README_zh_CN.md) | 旧坐标，Maven 将其重定向至 `utils-archive` |
+
+从 `1.5.0` 起，BOM 和 `utils-all` 均包含 `utils-markdown`。构建插件 `i18n-maven-plugin` 使用独立版本 `1.0.0`，请在 `build/plugins` 下配置。
 
 **从 `utils-zip` 迁移**　自 1.4.0 起请引入 `utils-archive`。1.x 保留旧版 `org.nervousync.zip` API。新代码请使用 `org.nervousync.archive`，两套 API 的选项类不能混用。
 
@@ -237,7 +246,7 @@ var settings = ConfigureManager.getInstance()
     <dependency>
       <groupId>org.nervousync</groupId>
       <artifactId>utils-bom</artifactId>
-      <version>1.4.0</version>
+      <version>1.5.0</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -265,7 +274,7 @@ repositories {
     mavenCentral()
 }
 dependencies {
-    implementation(platform("org.nervousync:utils-bom:1.4.0"))
+    implementation(platform("org.nervousync:utils-bom:1.5.0"))
     implementation("org.nervousync:utils-archive")
     implementation("org.nervousync:utils-i18n")
 }
@@ -290,9 +299,27 @@ flowchart LR
 
 [对象映射](beans/src/test/java/org/nervousync/test/beans/BeanTest.java) · [坐标转换](commons/src/test/java/org/nervousync/test/commons/LocationTest.java) · [ID 生成](id/src/test/java/org/nervousync/test/generator/GeneratorTest.java) · [HOTP / TOTP](security/src/test/java/org/nervousync/test/otp/OTPTest.java) · [多语言日志](i18n/src/test/java/org/nervousync/test/utils/MultilingualTest.java)
 
+## 从源码构建与测试
+
+使用 JDK 11 或更高版本，在仓库根目录执行 Maven 命令。
+
+```sh
+git clone --branch release/1.x https://github.com/wmkm0113/utils.git
+cd utils
+mvn -B clean verify
+```
+
+如果 Maven Central 镜像尚未同步 `1.5.0`，可将 BOM 和示例使用的模块安装到本地。`-am` 会同时构建它们在仓库内的依赖。
+
+```sh
+mvn -pl archive,i18n,id,config,markdown,bom -am install -DskipTests "-Dmaven.javadoc.skip=true"
+```
+
+邮件集成测试会操作邮箱。配置前请阅读 [`utils-mail`](mail/README_zh_CN.md)，使用隔离测试账号。
+
 ## 参与贡献与支持
 
-欢迎提交翻译、测试和代码改进，请参阅[贡献指南](CONTRIBUTING.md)。在 [GitHub Issues](https://github.com/wmkm0113/utils-jdk11/issues) 反馈问题时，请附上 JDK、模块版本、最小复现示例和预期结果。安全问题请按[安全报告指南](SECURITY_zh_CN.md)私下提交。
+欢迎提交翻译、测试和代码改进，请参阅[贡献指南](CONTRIBUTING.md)。在 [GitHub Issues](https://github.com/wmkm0113/utils/issues) 反馈问题时，请附上 JDK、模块版本、最小复现示例和预期结果。安全问题请按[安全报告指南](SECURITY_zh_CN.md)私下提交。
 
 [联系维护者](mailto:wmkm0113@gmail.com?subject=bugs_and_features) · [关注 @wmkm0113](https://twitter.com/wmkm0113) · [Apache License 2.0](LICENSE)
 
@@ -308,4 +335,4 @@ flowchart LR
 
 </details>
 
-如果示例帮你解决了问题，欢迎给 [Nervousync Utils 主仓库](https://github.com/wmkm0113/utils) 点一颗 Star，方便日后查阅。
+如果示例帮你解决了问题，欢迎给 [Nervousync Utils](https://github.com/wmkm0113/utils) 点一颗 Star，方便日后查阅。

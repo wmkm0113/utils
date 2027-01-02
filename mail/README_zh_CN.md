@@ -1,8 +1,8 @@
 # utils-mail
 
-[English](README.md) · **简体中文** · [繁體中文](README_zh_TW.md)　|　[项目首页](../README_zh_CN.md) · [POM](pom.xml)
+[English](README.md) · **简体中文** · [繁體中文](README_zh_TW.md)　|　[项目首页](../README_zh_CN.md) · [POM](pom.xml) · [2.x · Java 17+](https://github.com/wmkm0113/utils/blob/mainline/mail/README_zh_CN.md)
 
-**Java 11+** · `org.nervousync:utils-mail:1.4.0`
+**Java 11+** · `org.nervousync:utils-mail:1.5.0` · [从源码构建](../README_zh_CN.md#从源码构建与测试)
 
 分别配置收发服务，通过可关闭的客户端创建邮件、按文件夹和 UID 读取邮件并更新标记。
 
@@ -27,7 +27,7 @@
   <dependency>
     <groupId>org.nervousync</groupId>
     <artifactId>utils-mail</artifactId>
-    <version>1.4.0</version>
+    <version>1.5.0</version>
   </dependency>
 </dependencies>
 ```
@@ -41,7 +41,7 @@ repositories {
 }
 
 dependencies {
-    implementation("org.nervousync:utils-mail:1.4.0")
+    implementation("org.nervousync:utils-mail:1.5.0")
 }
 ```
 
@@ -83,6 +83,8 @@ mvn compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java "-Dexec.mainClass=Dem
 ## 集成注意事项
 
 实际连接时从运行环境获取凭据，用 try-with-resources 管理 `MailUtils.client(settings)`。连接方式需与服务商匹配。测试标记和删除操作时使用独立测试邮箱。
+
+无需连接邮箱即可运行 [MailConfigRoundTripTest](src/test/java/org/nervousync/test/MailConfigRoundTripTest.java)，验证 XML 和 SMTP、IMAP 配置。[MailTest](src/test/java/org/nervousync/test/mail/MailTest.java) 读取 `src/test/resources/mail.xml`，会执行发信和删信。请使用专用测试邮箱，避免提交真实凭据。
 
 ## 源码与相关指南
 

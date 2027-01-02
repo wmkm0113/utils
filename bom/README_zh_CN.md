@@ -1,8 +1,8 @@
 # utils-bom
 
-[English](README.md) · **简体中文** · [繁體中文](README_zh_TW.md)　|　[项目首页](../README_zh_CN.md) · [POM](pom.xml)
+[English](README.md) · **简体中文** · [繁體中文](README_zh_TW.md)　|　[项目首页](../README_zh_CN.md) · [POM](pom.xml) · [2.x · Java 17+](https://github.com/wmkm0113/utils/blob/mainline/bom/README_zh_CN.md)
 
-**Java 11+** · `org.nervousync:utils-bom:1.4.0` · POM
+**Java 11+** · `org.nervousync:utils-bom:1.5.0` · POM · [从源码构建](../README_zh_CN.md#从源码构建与测试)
 
 导入此 BOM 统一管理应用中的 Nervousync 模块版本，再按需声明运行依赖。
 
@@ -16,7 +16,9 @@
 
 ## 受管模块
 
-[`utils-commons`](../commons/README_zh_CN.md) · [`utils-all`](../all/README_zh_CN.md) · [`utils-archive`](../archive/README_zh_CN.md) · [`utils-beans`](../beans/README_zh_CN.md) · [`utils-config`](../config/README_zh_CN.md) · [`utils-i18n`](../i18n/README_zh_CN.md) · [`utils-id`](../id/README_zh_CN.md) · [`utils-image`](../image/README_zh_CN.md) · [`utils-log4j`](../log4j/README_zh_CN.md) · [`utils-mail`](../mail/README_zh_CN.md) · [`utils-net`](../net/README_zh_CN.md) · [`utils-office`](../office/README_zh_CN.md) · [`utils-security`](../security/README_zh_CN.md) · [`utils-zip`](../zip/README_zh_CN.md)
+[`utils-commons`](../commons/README_zh_CN.md) · [`utils-all`](../all/README_zh_CN.md) · [`utils-archive`](../archive/README_zh_CN.md) · [`utils-beans`](../beans/README_zh_CN.md) · [`utils-config`](../config/README_zh_CN.md) · [`utils-i18n`](../i18n/README_zh_CN.md) · [`utils-id`](../id/README_zh_CN.md) · [`utils-image`](../image/README_zh_CN.md) · [`utils-log4j`](../log4j/README_zh_CN.md) · [`utils-mail`](../mail/README_zh_CN.md) · [`utils-markdown`](../markdown/README_zh_CN.md) · [`utils-net`](../net/README_zh_CN.md) · [`utils-office`](../office/README_zh_CN.md) · [`utils-security`](../security/README_zh_CN.md) · [`utils-zip`](../zip/README_zh_CN.md)
+
+从 `1.5.0` 起，BOM 也管理 [`utils-markdown`](../markdown/README_zh_CN.md) 的版本。请在 `build/plugins` 下单独指定 [i18n-maven-plugin](../i18n-maven-plugin/README_zh_CN.md) 的版本 `1.0.0`。
 
 ## 安装依赖
 
@@ -28,7 +30,7 @@
     <dependency>
       <groupId>org.nervousync</groupId>
       <artifactId>utils-bom</artifactId>
-      <version>1.4.0</version>
+      <version>1.5.0</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -55,7 +57,7 @@ repositories {
 }
 
 dependencies {
-    implementation(platform("org.nervousync:utils-bom:1.4.0"))
+    implementation(platform("org.nervousync:utils-bom:1.5.0"))
     implementation("org.nervousync:utils-commons")
     implementation("org.nervousync:utils-id")
 }

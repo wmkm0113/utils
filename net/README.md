@@ -1,8 +1,8 @@
 # utils-net
 
-**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml)
+**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml) · [2.x · Java 17+](https://github.com/wmkm0113/utils/blob/mainline/net/README.md)
 
-**Java 11+** · `org.nervousync:utils-net:1.4.0`
+**Java 11+** · `org.nervousync:utils-net:1.5.0` · [Build from source](../README.md#build-and-test-this-branch)
 
 Build HTTP requests, integrate remote services and handle network files. The example separates request construction from sending so it can run offline.
 
@@ -28,7 +28,7 @@ Direct Nervousync dependencies include [`utils-commons`](../commons/README.md) �
   <dependency>
     <groupId>org.nervousync</groupId>
     <artifactId>utils-net</artifactId>
-    <version>1.4.0</version>
+    <version>1.5.0</version>
   </dependency>
 </dependencies>
 ```
@@ -42,7 +42,7 @@ repositories {
 }
 
 dependencies {
-    implementation("org.nervousync:utils-net:1.4.0")
+    implementation("org.nervousync:utils-net:1.5.0")
 }
 ```
 
@@ -80,6 +80,8 @@ The URL remains `https://example.org/orders`. Parameters are stored separately. 
 ## Integration notes
 
 Jakarta Servlet is a provided dependency. Ensure that your container or application supplies the API when using servlet helpers. Configure actual timeouts and service credentials in the calling application.
+
+In `1.5.0`, `RequestUtils.parseQueryString("tag=a&tag=b")` keeps the last value (`b`). Pass `false` as the second argument to keep encoded text. If repeated values matter, retain the original query or use the servlet parameter array.
 
 ## Source and related guides
 

@@ -1,8 +1,8 @@
 # utils-mail
 
-**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml)
+**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml) · [2.x · Java 17+](https://github.com/wmkm0113/utils/blob/mainline/mail/README.md)
 
-**Java 11+** · `org.nervousync:utils-mail:1.4.0`
+**Java 11+** · `org.nervousync:utils-mail:1.5.0` · [Build from source](../README.md#build-and-test-this-branch)
 
 Configure outbound and inbound mail separately. Compose messages, fetch them by folder and UID, and update mailbox flags through a closeable client.
 
@@ -27,7 +27,7 @@ Direct Nervousync dependencies include [`utils-commons`](../commons/README.md) �
   <dependency>
     <groupId>org.nervousync</groupId>
     <artifactId>utils-mail</artifactId>
-    <version>1.4.0</version>
+    <version>1.5.0</version>
   </dependency>
 </dependencies>
 ```
@@ -41,7 +41,7 @@ repositories {
 }
 
 dependencies {
-    implementation("org.nervousync:utils-mail:1.4.0")
+    implementation("org.nervousync:utils-mail:1.5.0")
 }
 ```
 
@@ -83,6 +83,8 @@ The example prints `smtp.example.org:587` without opening a session or loading a
 ## Integration notes
 
 For live use, supply credentials at runtime and wrap `MailUtils.client(settings)` in try-with-resources. Match connection security to your provider. Use a separate test mailbox for any operation that changes flags or deletes messages.
+
+Run [MailConfigRoundTripTest](src/test/java/org/nervousync/test/MailConfigRoundTripTest.java) without a mailbox to check XML and SMTP/IMAP settings. [MailTest](src/test/java/org/nervousync/test/mail/MailTest.java) reads `src/test/resources/mail.xml` and can send and delete mail. Use a disposable mailbox and keep credentials out of version control.
 
 ## Source and related guides
 

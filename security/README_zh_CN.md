@@ -1,8 +1,8 @@
 # utils-security
 
-[English](README.md) · **简体中文** · [繁體中文](README_zh_TW.md)　|　[项目首页](../README_zh_CN.md) · [POM](pom.xml)
+[English](README.md) · **简体中文** · [繁體中文](README_zh_TW.md)　|　[项目首页](../README_zh_CN.md) · [POM](pom.xml) · [2.x · Java 17+](https://github.com/wmkm0113/utils/blob/mainline/security/README_zh_CN.md)
 
-**Java 11+** · `org.nervousync:utils-security:1.4.0`
+**Java 11+** · `org.nervousync:utils-security:1.5.0` · [从源码构建](../README_zh_CN.md#从源码构建与测试)
 
 为一次性口令、登录密码校验、证书和可还原的配置值提供不同接口。模块还为 commons 接口注册 Bouncy Castle 实现。
 
@@ -27,7 +27,7 @@
   <dependency>
     <groupId>org.nervousync</groupId>
     <artifactId>utils-security</artifactId>
-    <version>1.4.0</version>
+    <version>1.5.0</version>
   </dependency>
 </dependencies>
 ```
@@ -41,7 +41,7 @@ repositories {
 }
 
 dependencies {
-    implementation("org.nervousync:utils-security:1.4.0")
+    implementation("org.nervousync:utils-security:1.5.0")
 }
 ```
 

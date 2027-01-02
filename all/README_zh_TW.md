@@ -1,8 +1,8 @@
 # utils-all
 
-[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml)
+[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml) · [2.x · Java 17+](https://github.com/wmkm0113/utils/blob/mainline/all/README_zh_TW.md)
 
-**Java 11+** · `org.nervousync:utils-all:1.4.0`
+**Java 11+** · `org.nervousync:utils-all:1.5.0` · [從原始碼建置](../README_zh_TW.md#從原始碼建置與測試)
 
 應用程式同時使用多個 Nervousync 模組時，可引入這個整合 JAR。Maven Shade 彙整專案類別並合併服務註冊檔，第三方程式庫仍由套件管理工具解析。
 
@@ -17,7 +17,9 @@
 
 ## 整合 JAR 內含的模組
 
-[`utils-beans`](../beans/README_zh_TW.md) · [`utils-commons`](../commons/README_zh_TW.md) · [`utils-config`](../config/README_zh_TW.md) · [`utils-i18n`](../i18n/README_zh_TW.md) · [`utils-id`](../id/README_zh_TW.md) · [`utils-security`](../security/README_zh_TW.md) · [`utils-net`](../net/README_zh_TW.md) · [`utils-mail`](../mail/README_zh_TW.md) · [`utils-office`](../office/README_zh_TW.md) · [`utils-log4j`](../log4j/README_zh_TW.md) · [`utils-image`](../image/README_zh_TW.md) · [`utils-archive`](../archive/README_zh_TW.md)
+[`utils-beans`](../beans/README_zh_TW.md) · [`utils-commons`](../commons/README_zh_TW.md) · [`utils-config`](../config/README_zh_TW.md) · [`utils-i18n`](../i18n/README_zh_TW.md) · [`utils-id`](../id/README_zh_TW.md) · [`utils-security`](../security/README_zh_TW.md) · [`utils-net`](../net/README_zh_TW.md) · [`utils-mail`](../mail/README_zh_TW.md) · [`utils-markdown`](../markdown/README_zh_TW.md) · [`utils-office`](../office/README_zh_TW.md) · [`utils-log4j`](../log4j/README_zh_TW.md) · [`utils-image`](../image/README_zh_TW.md) · [`utils-archive`](../archive/README_zh_TW.md)
+
+自 `1.5.0` 起，整合 JAR 包含 [`utils-markdown`](../markdown/README_zh_TW.md)，可直接呼叫 `MarkdownUtils.markdownToHtml`。
 
 ## 安裝相依套件
 
@@ -28,7 +30,7 @@
   <dependency>
     <groupId>org.nervousync</groupId>
     <artifactId>utils-all</artifactId>
-    <version>1.4.0</version>
+    <version>1.5.0</version>
   </dependency>
 </dependencies>
 ```
@@ -42,7 +44,7 @@ repositories {
 }
 
 dependencies {
-    implementation("org.nervousync:utils-all:1.4.0")
+    implementation("org.nervousync:utils-all:1.5.0")
 }
 ```
 
@@ -79,6 +81,8 @@ mvn compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java "-Dexec.mainClass=Dem
 ## 整合注意事項
 
 整合套件與個別模組請擇一使用，避免類別重複。如果只需統一版本，可匯入 `utils-bom`。使用 Servlet 工具時由執行環境提供 Jakarta Servlet API。
+
+本分支的整合 JAR 將專案資源合併至 `org.nervousync:utils`。類別與資源一同封裝時，可用 `MultilingualUtils.newAgent(YourClass.class)` 找出資源。[BundleAccessTest](../all/src/test/java/org/nervousync/test/BundleAccessTest.java) 會分別驗證合併前後的查詢結果。
 
 ## 原始碼與相關指南
 

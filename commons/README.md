@@ -1,8 +1,8 @@
 # utils-commons
 
-**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml)
+**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml) · [2.x · Java 17+](https://github.com/wmkm0113/utils/blob/mainline/commons/README.md)
 
-**Java 11+** · `org.nervousync:utils-commons:1.4.0`
+**Java 11+** · `org.nervousync:utils-commons:1.5.0` · [Build from source](../README.md#build-and-test-this-branch)
 
 Use the common APIs for text, binary records, dates, files and coordinates. This module also defines the extension points used by other Nervousync libraries.
 
@@ -27,7 +27,7 @@ Use the common APIs for text, binary records, dates, files and coordinates. This
   <dependency>
     <groupId>org.nervousync</groupId>
     <artifactId>utils-commons</artifactId>
-    <version>1.4.0</version>
+    <version>1.5.0</version>
   </dependency>
 </dependencies>
 ```
@@ -41,7 +41,7 @@ repositories {
 }
 
 dependencies {
-    implementation("org.nervousync:utils-commons:1.4.0")
+    implementation("org.nervousync:utils-commons:1.5.0")
 }
 ```
 
@@ -77,6 +77,8 @@ The two lines are `QS00Mg==` and `A-42`. Using UTF-8 on both sides keeps the byt
 ## Integration notes
 
 Start with this artifact for basic conversions. Add `utils-beans` for YAML or `utils-i18n` for ICU messages. Preserve `META-INF/services` when merging JARs so that ServiceLoader can discover those extensions.
+
+Pass a message key as the first argument to `LoggerUtils` logging methods. Use a nonempty key from the calling module or `utils-commons`. For an unresolved key, check the logger’s owning class and the [bundle guide](../i18n/README.md).
 
 ## Source and related guides
 

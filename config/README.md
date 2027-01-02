@@ -1,8 +1,8 @@
 # utils-config
 
-**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml)
+**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml) · [2.x · Java 17+](https://github.com/wmkm0113/utils/blob/mainline/config/README.md)
 
-**Java 11+** · `org.nervousync:utils-config:1.4.0`
+**Java 11+** · `org.nervousync:utils-config:1.5.0` · [Build from source](../README.md#build-and-test-this-branch)
 
 Store typed application settings in a directory, select a profile by suffix and manage startup tasks in a long-running Java process.
 
@@ -27,7 +27,7 @@ Direct Nervousync dependencies include [`utils-commons`](../commons/README.md) �
   <dependency>
     <groupId>org.nervousync</groupId>
     <artifactId>utils-config</artifactId>
-    <version>1.4.0</version>
+    <version>1.5.0</version>
   </dependency>
 </dependencies>
 ```
@@ -41,7 +41,7 @@ repositories {
 }
 
 dependencies {
-    implementation("org.nervousync:utils-config:1.4.0")
+    implementation("org.nervousync:utils-config:1.5.0")
 }
 ```
 

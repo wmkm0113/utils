@@ -1,8 +1,8 @@
 # utils-commons
 
-[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml)
+[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml) · [2.x · Java 17+](https://github.com/wmkm0113/utils/blob/mainline/commons/README_zh_TW.md)
 
-**Java 11+** · `org.nervousync:utils-commons:1.4.0`
+**Java 11+** · `org.nervousync:utils-commons:1.5.0` · [從原始碼建置](../README_zh_TW.md#從原始碼建置與測試)
 
 處理文字、二進位資料、日期、檔案與座標。其他 Nervousync 模組也透過這裡定義的介面提供擴充功能。
 
@@ -27,7 +27,7 @@
   <dependency>
     <groupId>org.nervousync</groupId>
     <artifactId>utils-commons</artifactId>
-    <version>1.4.0</version>
+    <version>1.5.0</version>
   </dependency>
 </dependencies>
 ```
@@ -41,7 +41,7 @@ repositories {
 }
 
 dependencies {
-    implementation("org.nervousync:utils-commons:1.4.0")
+    implementation("org.nervousync:utils-commons:1.5.0")
 }
 ```
 
@@ -77,6 +77,8 @@ mvn compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java "-Dexec.mainClass=Dem
 ## 整合注意事項
 
 基本轉換只需引入本模組。需要 YAML 時加入 `utils-beans`，需要 ICU 訊息時加入 `utils-i18n`。合併 JAR 時請保留 `META-INF/services`，讓 ServiceLoader 找到擴充實作。
+
+呼叫 `LoggerUtils` 的記錄方法時，第一個參數應為呼叫模組或 `utils-commons` 已定義的非空白訊息 Key。若輸出原始 Key，請檢查建立記錄器時傳入的類別，並參閱[資源套件指南](../i18n/README_zh_TW.md)。
 
 ## 原始碼與相關指南
 

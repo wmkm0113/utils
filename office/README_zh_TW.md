@@ -1,8 +1,8 @@
 # utils-office
 
-[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml)
+[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml) · [2.x · Java 17+](https://github.com/wmkm0113/utils/blob/mainline/office/README_zh_TW.md)
 
-**Java 11+** · `org.nervousync:utils-office:1.4.0`
+**Java 11+** · `org.nervousync:utils-office:1.5.0` · [從原始碼建置](../README_zh_TW.md#從原始碼建置與測試)
 
 透過 Apache POI 讀取 XLS 與 XLSX 活頁簿，選擇工作表及列範圍後，將結果寫入檔案或輸出串流。
 
@@ -27,7 +27,7 @@
   <dependency>
     <groupId>org.nervousync</groupId>
     <artifactId>utils-office</artifactId>
-    <version>1.4.0</version>
+    <version>1.5.0</version>
   </dependency>
 </dependencies>
 ```
@@ -41,7 +41,7 @@ repositories {
 }
 
 dependencies {
-    implementation("org.nervousync:utils-office:1.4.0")
+    implementation("org.nervousync:utils-office:1.5.0")
 }
 ```
 
@@ -88,6 +88,8 @@ mvn compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java "-Dexec.mainClass=Dem
 ## 整合注意事項
 
 新增活頁簿請使用尚不存在的路徑，既有空檔也會被當成活頁簿開啟。讀取結果是文字，匯出編號時請明確保留前置零等格式。
+
+讀取上傳的活頁簿可呼叫 `OfficeUtils.readExcel(input, "xlsx")`。統計列數時參數順序相反，請使用 `OfficeUtils.excelRowsCount("xlsx", input)`。每次操作請重新開啟輸入串流，並用 try-with-resources 關閉。
 
 ## 原始碼與相關指南
 

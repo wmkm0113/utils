@@ -1,6 +1,6 @@
 # utils-archive
 
-**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml)
+**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml) · [2.x · Java 17+](https://github.com/wmkm0113/utils/blob/mainline/archive/README.md)
 
 `utils-archive` is the archive module of Nervousync Java Utilities. It creates and reads ZIP and TAR archives, including split archives. ZIP also supports editing, split-volume merging, password and certificate encryption, and central directory protection.
 
@@ -147,11 +147,11 @@ The standalone codecs also expose DEFLATE/Deflate64, BZip2, LZMA1, LZMA2 and XZ 
 
 The source targets Java 11. The repository CI configuration includes JDK 11, 17, and 21; consult the corresponding build results to determine which combinations pass.
 
-The module coordinates in the current branch are:
+The Maven and Gradle examples use `utils-archive` `1.5.0`.
 
 ```xml
 <properties>
-    <nervousync.version>1.4.0</nervousync.version>
+    <nervousync.version>1.5.0</nervousync.version>
 </properties>
 
 <dependencies>
@@ -163,7 +163,7 @@ The module coordinates in the current branch are:
 </dependencies>
 ```
 
-Use a version matching the release or local build used by your project. If the current branch version has not been published, run the following from the repository root:
+To install from source, run this at the root of `release/1.x`.
 
 ```shell
 mvn -pl "archive" -am install -DskipTests "-Dmaven.javadoc.skip=true"
@@ -178,7 +178,7 @@ repositories {
 }
 
 dependencies {
-    implementation("org.nervousync:utils-archive:1.4.0")
+    implementation("org.nervousync:utils-archive:1.5.0")
 }
 ```
 

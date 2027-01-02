@@ -1,8 +1,8 @@
 # utils-i18n
 
-**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml)
+**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml) · [2.x · Java 17+](https://github.com/wmkm0113/utils/blob/mainline/i18n/README.md)
 
-**Java 11+** · `org.nervousync:utils-i18n:1.4.0`
+**Java 11+** · `org.nervousync:utils-i18n:1.5.0` · [Build from source](../README.md#build-and-test-this-branch)
 
 Return localized messages for the same business error code across an SDK, service or command-line tool. Keep translations in resources so callers only pass a code, a locale and arguments.
 
@@ -27,7 +27,7 @@ Direct Nervousync dependencies include [`utils-commons`](../commons/README.md).
   <dependency>
     <groupId>org.nervousync</groupId>
     <artifactId>utils-i18n</artifactId>
-    <version>1.4.0</version>
+    <version>1.5.0</version>
   </dependency>
 </dependencies>
 ```
@@ -41,7 +41,7 @@ repositories {
 }
 
 dependencies {
-    implementation("org.nervousync:utils-i18n:1.4.0")
+    implementation("org.nervousync:utils-i18n:1.5.0")
 }
 ```
 
@@ -99,6 +99,21 @@ The first call resolves `en` through its alias. The next two calls address the C
 Keep the exact case of `Resources.json`. If an error code appears instead of a message, compare groupId, bundle and the key on both sides of the mapping. Check the final JAR for the resource and `META-INF/services/org.nervousync.i18n.MessageProvider`.
 
 This line uses Jackson 2. Keep the application dependencies compatible with the 1.x POM.
+
+## Maintain a module bundle
+
+In this source tree, each library owns its bundle. For example, `MultilingualUtils.newAgent("org.nervousync", "utils-commons")` selects the standalone commons bundle. Use a class from the target JAR for class-based lookup. The `orders` example supplies its own `zh-TW` translation. The built-in locales are `en-US` and `zh-CN`.
+
+1. Add each key to `META-INF/Resources.xml` and the locale files. Keep the English base text and `Resources-en-US.xml` in sync.
+2. For exceptions, map the code to the key in `ErrorCode.xml`. Use the same argument indexes in every translation.
+3. Check `i18n.xml` and `i18n/Resources.json`. [`i18n-maven-plugin`](../i18n-maven-plugin/README.md) preserves existing JSON. Update it when changing source messages.
+
+Run from the repository root. [ErrorCodeConsistencyTest](../i18n/src/test/java/org/nervousync/test/ErrorCodeConsistencyTest.java) checks source calls and message definitions. [BundleAccessTest](../all/src/test/java/org/nervousync/test/BundleAccessTest.java) exercises both module JARs and the shaded JAR.
+
+```sh
+mvn -pl i18n -am test -Dtest=ErrorCodeConsistencyTest "-Dsurefire.failIfNoSpecifiedTests=false"
+mvn -pl all -am verify -Dtest=BundleAccessTest "-Dsurefire.failIfNoSpecifiedTests=false"
+```
 
 ## Source and related guides
 

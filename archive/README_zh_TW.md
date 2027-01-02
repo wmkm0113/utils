@@ -1,6 +1,6 @@
 # utils-archive
 
-[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml)
+[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml) · [2.x · Java 17+](https://github.com/wmkm0113/utils/blob/mainline/archive/README_zh_TW.md)
 
 `utils-archive` 是 Nervousync Java Utilities 的封存模組，支援建立與讀取 ZIP、TAR 及其分卷封存檔。ZIP 也支援編輯既有封存檔、合併分卷、密碼與憑證加密，以及中央目錄保護。
 
@@ -149,11 +149,11 @@ PASS draft.csv -> annual.csv
 原始碼目標版本為 Java 11。儲存庫 CI 配置包含 JDK
 11、17、21；具體組合是否通過以對應建置結果為準。
 
-目前分支的模組座標為：
+Maven 與 Gradle 範例使用 `utils-archive` `1.5.0`。
 
 ```xml
 <properties>
-    <nervousync.version>1.4.0</nervousync.version>
+    <nervousync.version>1.5.0</nervousync.version>
 </properties>
 
 <dependencies>
@@ -165,7 +165,7 @@ PASS draft.csv -> annual.csv
 </dependencies>
 ```
 
-版本號應與專案實際使用的發行版本或本地建置保持一致。若目前分支版本尚未發佈，可在儲存庫根目錄執行：
+若要從原始碼安裝，請在 `release/1.x` 分支的儲存庫根目錄執行下列指令。
 
 ```shell
 mvn -pl "archive" -am install -DskipTests "-Dmaven.javadoc.skip=true"
@@ -180,7 +180,7 @@ repositories {
 }
 
 dependencies {
-    implementation("org.nervousync:utils-archive:1.4.0")
+    implementation("org.nervousync:utils-archive:1.5.0")
 }
 ```
 

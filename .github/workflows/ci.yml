@@ -2,9 +2,9 @@ name: CI Build & Test
 
 on: 
   push: 
-    branches: ["mainline", "develop"]
+    branches: ["release/1.x"]
   pull_request:
-    branches: ["mainline", "develop"]
+    branches: ["release/1.x"]
 
 jobs:
   build:

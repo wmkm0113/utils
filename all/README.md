@@ -1,8 +1,8 @@
 # utils-all
 
-**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml)
+**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml) · [2.x · Java 17+](https://github.com/wmkm0113/utils/blob/mainline/all/README.md)
 
-**Java 11+** · `org.nervousync:utils-all:1.4.0`
+**Java 11+** · `org.nervousync:utils-all:1.5.0` · [Build from source](../README.md#build-and-test-this-branch)
 
 Use the combined JAR when an application needs several Nervousync libraries. Maven Shade collects the project classes and merges their registration files. Third-party libraries still come from your dependency manager.
 
@@ -17,7 +17,9 @@ Use the combined JAR when an application needs several Nervousync libraries. Mav
 
 ## Libraries in the combined JAR
 
-[`utils-beans`](../beans/README.md) · [`utils-commons`](../commons/README.md) · [`utils-config`](../config/README.md) · [`utils-i18n`](../i18n/README.md) · [`utils-id`](../id/README.md) · [`utils-security`](../security/README.md) · [`utils-net`](../net/README.md) · [`utils-mail`](../mail/README.md) · [`utils-office`](../office/README.md) · [`utils-log4j`](../log4j/README.md) · [`utils-image`](../image/README.md) · [`utils-archive`](../archive/README.md)
+[`utils-beans`](../beans/README.md) · [`utils-commons`](../commons/README.md) · [`utils-config`](../config/README.md) · [`utils-i18n`](../i18n/README.md) · [`utils-id`](../id/README.md) · [`utils-security`](../security/README.md) · [`utils-net`](../net/README.md) · [`utils-mail`](../mail/README.md) · [`utils-markdown`](../markdown/README.md) · [`utils-office`](../office/README.md) · [`utils-log4j`](../log4j/README.md) · [`utils-image`](../image/README.md) · [`utils-archive`](../archive/README.md)
+
+Since `1.5.0` the combined JAR includes [`utils-markdown`](../markdown/README.md). You can use `MarkdownUtils.markdownToHtml` directly.
 
 ## Installation
 
@@ -28,7 +30,7 @@ Use the combined JAR when an application needs several Nervousync libraries. Mav
   <dependency>
     <groupId>org.nervousync</groupId>
     <artifactId>utils-all</artifactId>
-    <version>1.4.0</version>
+    <version>1.5.0</version>
   </dependency>
 </dependencies>
 ```
@@ -42,7 +44,7 @@ repositories {
 }
 
 dependencies {
-    implementation("org.nervousync:utils-all:1.4.0")
+    implementation("org.nervousync:utils-all:1.5.0")
 }
 ```
 
@@ -79,6 +81,8 @@ The JSON object contains the newly generated UUID in the `id` field. This exerci
 ## Integration notes
 
 Choose the aggregate or individual Nervousync modules to avoid duplicate classes. If you only need version alignment, import `utils-bom` instead. Keep Jakarta Servlet APIs available from the host when using servlet-specific helpers.
+
+In this branch, the combined JAR merges the project bundles into `org.nervousync:utils`. Prefer `MultilingualUtils.newAgent(YourClass.class)` for a class packaged with its resources. [BundleAccessTest](../all/src/test/java/org/nervousync/test/BundleAccessTest.java) verifies lookups before and after shading.
 
 ## Source and related guides
 

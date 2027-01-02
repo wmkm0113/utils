@@ -1,8 +1,8 @@
 # utils-security
 
-[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml)
+[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml) · [2.x · Java 17+](https://github.com/wmkm0113/utils/blob/mainline/security/README_zh_TW.md)
 
-**Java 11+** · `org.nervousync:utils-security:1.4.0`
+**Java 11+** · `org.nervousync:utils-security:1.5.0` · [從原始碼建置](../README_zh_TW.md#從原始碼建置與測試)
 
 分別提供一次性密碼、登入密碼驗證、憑證及可還原設定值的介面。模組也為 commons 介面註冊 Bouncy Castle 實作。
 
@@ -27,7 +27,7 @@
   <dependency>
     <groupId>org.nervousync</groupId>
     <artifactId>utils-security</artifactId>
-    <version>1.4.0</version>
+    <version>1.5.0</version>
   </dependency>
 </dependencies>
 ```
@@ -41,7 +41,7 @@ repositories {
 }
 
 dependencies {
-    implementation("org.nervousync:utils-security:1.4.0")
+    implementation("org.nervousync:utils-security:1.5.0")
 }
 ```
 
