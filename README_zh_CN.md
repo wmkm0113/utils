@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/wmkm0113/utils/actions/workflows/ci.yml/badge.svg?branch=mainline)](https://github.com/wmkm0113/utils/actions/workflows/ci.yml?query=branch%3Amainline)
 ![Java 17+](https://img.shields.io/badge/Java-17%2B-2563eb)
-[![Maven Central](https://img.shields.io/maven-central/v/org.nervousync/utils-bom?label=Central%20%28BOM%29)](https://central.sonatype.com/artifact/org.nervousync/utils-bom)
+![Snapshot](https://img.shields.io/maven-metadata/v?metadataUrl=https%3A%2F%2Fcentral.sonatype.com%2Frepository%2Fmaven-snapshots%2Forg%2Fnervousync%2Futils-bom%2Fmaven-metadata.xml&strategy=highestVersion&label=Snapshot&color=orange)
 [![Apache License 2.0](https://img.shields.io/badge/License-Apache%202.0-208460)](LICENSE)
 
 **一组可按需引入的 Java 组件，支持 ZIP 和 TAR 归档处理、多语言错误消息及应用配置管理。**
