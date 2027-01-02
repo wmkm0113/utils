@@ -30,7 +30,7 @@
 mvn -pl "all" -am install -DskipTests "-Dmaven.javadoc.skip=true"
 ```
 
-**此快照的运行条件。** 聚合包注册了 Log4jConfiguratorImpl。缺少 Log4j Core 时，加载 LoggerUtils 可能报缺少 `ComponentBuilder`。示例补充 Core 和 Log4j 的 SLF4J 绑定。已有绑定时避免重复引入。
+`utils-all` 默认引入 Log4j API、Log4j Core 和 SLF4J 2 的日志绑定 `log4j-slf4j2-impl`。使用 Log4j 2 时，只需添加下面的依赖。
 
 ### Maven
 
@@ -40,18 +40,6 @@ mvn -pl "all" -am install -DskipTests "-Dmaven.javadoc.skip=true"
     <groupId>org.nervousync</groupId>
     <artifactId>utils-all</artifactId>
     <version>2.0.0-SNAPSHOT</version>
-  </dependency>
-  <dependency>
-    <groupId>org.apache.logging.log4j</groupId>
-    <artifactId>log4j-core</artifactId>
-    <version>2.26.1</version>
-    <scope>runtime</scope>
-  </dependency>
-  <dependency>
-    <groupId>org.apache.logging.log4j</groupId>
-    <artifactId>log4j-slf4j2-impl</artifactId>
-    <version>2.26.1</version>
-    <scope>runtime</scope>
   </dependency>
 </dependencies>
 ```
@@ -67,12 +55,47 @@ repositories {
 
 dependencies {
     implementation("org.nervousync:utils-all:2.0.0-SNAPSHOT")
-    runtimeOnly("org.apache.logging.log4j:log4j-core:2.26.1")
-    runtimeOnly("org.apache.logging.log4j:log4j-slf4j2-impl:2.26.1")
 }
 ```
 
 </details>
+
+## 排除默认日志绑定
+
+如果应用已经使用 Logback 等其他 SLF4J 2 实现，请用下面的声明替换上面的 `utils-all` 依赖。保留应用现有的日志实现，只排除 `utils-all` 引入的 `log4j-slf4j2-impl`。内置的 `Log4jConfiguratorImpl` 仍需使用 `log4j-api` 和 `log4j-core`。
+
+### Maven
+
+```xml
+<dependencies>
+  <dependency>
+    <groupId>org.nervousync</groupId>
+    <artifactId>utils-all</artifactId>
+    <version>2.0.0-SNAPSHOT</version>
+    <exclusions>
+      <exclusion>
+        <groupId>org.apache.logging.log4j</groupId>
+        <artifactId>log4j-slf4j2-impl</artifactId>
+      </exclusion>
+    </exclusions>
+  </dependency>
+</dependencies>
+```
+
+<details>
+<summary>Gradle (Kotlin DSL)</summary>
+
+```kotlin
+dependencies {
+    implementation("org.nervousync:utils-all:2.0.0-SNAPSHOT") {
+        exclude(group = "org.apache.logging.log4j", module = "log4j-slf4j2-impl")
+    }
+}
+```
+
+</details>
+
+运行时类路径中应只保留一个 SLF4J 实现。排除规则只对经过 `utils-all` 的依赖路径生效。如果仍然收到多个实现的警告，请检查其他依赖是否也引入了 `log4j-slf4j2-impl`。
 
 ## 生成标识符并转换成 JSON
 

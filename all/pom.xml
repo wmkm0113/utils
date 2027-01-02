@@ -18,6 +18,7 @@
         <jakarta.annotation.version>3.0.0</jakarta.annotation.version>
         <jakarta.activation.version>2.2.0-M2</jakarta.activation.version>
         <jakarta.json.bind.version>3.1.0-M1</jakarta.json.bind.version>
+        <log4j.version>2.26.1</log4j.version>
         <slf4j.version>2.0.20</slf4j.version>
         <jcifs.version>3.0.6</jcifs.version>
         <poi.version>6.0.1</poi.version>
@@ -170,6 +171,65 @@
                 <exclusion>
                     <groupId>com.google.zxing</groupId>
                     <artifactId>core</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- Redirect commons-logging to SLF4J -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>jcl-over-slf4j</artifactId>
+            <version>${slf4j.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-api</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <!-- Redirect jdk-logging to SLF4J -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>jul-to-slf4j</artifactId>
+            <version>${slf4j.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-api</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-api</artifactId>
+            <version>${log4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-core</artifactId>
+            <version>${log4j.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.apache.logging.log4j</groupId>
+                    <artifactId>log4j-api</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.logging.log4j</groupId>
+            <artifactId>log4j-slf4j2-impl</artifactId>
+            <version>${log4j.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.apache.logging.log4j</groupId>
+                    <artifactId>log4j-api</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.apache.logging.log4j</groupId>
+                    <artifactId>log4j-core</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-api</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
@@ -569,10 +629,10 @@
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
                                     <manifestEntries>
                                         <Built-By>${project.organization.name}</Built-By>
-                                        <Build-Jdk>${java.vm.name} ${java.vendor.version} (${java.runtime.version})</Build-Jdk>
+                                        <Build-Jdk>${java.vm.name} ${java.vendor} (${java.runtime.version})</Build-Jdk>
                                         <Implementation-Vendor-Id>${project.groupId}</Implementation-Vendor-Id>
-                                        <X-Compile-Source-JDK>${maven.compiler.source}</X-Compile-Source-JDK>
-                                        <X-Compile-Target-JDK>${maven.compiler.target}</X-Compile-Target-JDK>
+                                        <X-Compile-Source-JDK>${maven.compiler.release}</X-Compile-Source-JDK>
+                                        <X-Compile-Target-JDK>${maven.compiler.release}</X-Compile-Target-JDK>
                                     </manifestEntries>
                                 </transformer>
                                 <transformer implementation="org.apache.maven.plugins.shade.resource.ApacheLicenseResourceTransformer"/>

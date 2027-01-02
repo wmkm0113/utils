@@ -30,7 +30,7 @@
 mvn -pl "all" -am install -DskipTests "-Dmaven.javadoc.skip=true"
 ```
 
-**此快照的執行條件。** 整合套件已註冊 Log4jConfiguratorImpl。若缺少 Log4j Core，載入 LoggerUtils 時可能找不到 `ComponentBuilder`。範例加入 Core 與 Log4j 的 SLF4J 繫結。已有繫結時請避免重複引入。
+`utils-all` 預設引入 Log4j API、Log4j Core 和 SLF4J 2 的日誌繫結 `log4j-slf4j2-impl`。使用 Log4j 2 時，只需加入以下相依套件。
 
 ### Maven
 
@@ -40,18 +40,6 @@ mvn -pl "all" -am install -DskipTests "-Dmaven.javadoc.skip=true"
     <groupId>org.nervousync</groupId>
     <artifactId>utils-all</artifactId>
     <version>2.0.0-SNAPSHOT</version>
-  </dependency>
-  <dependency>
-    <groupId>org.apache.logging.log4j</groupId>
-    <artifactId>log4j-core</artifactId>
-    <version>2.26.1</version>
-    <scope>runtime</scope>
-  </dependency>
-  <dependency>
-    <groupId>org.apache.logging.log4j</groupId>
-    <artifactId>log4j-slf4j2-impl</artifactId>
-    <version>2.26.1</version>
-    <scope>runtime</scope>
   </dependency>
 </dependencies>
 ```
@@ -67,12 +55,47 @@ repositories {
 
 dependencies {
     implementation("org.nervousync:utils-all:2.0.0-SNAPSHOT")
-    runtimeOnly("org.apache.logging.log4j:log4j-core:2.26.1")
-    runtimeOnly("org.apache.logging.log4j:log4j-slf4j2-impl:2.26.1")
 }
 ```
 
 </details>
+
+## 排除預設日誌繫結
+
+如果應用程式已使用 Logback 等其他 SLF4J 2 實作，請將上方的 `utils-all` 相依性宣告替換為以下設定。保留應用程式現有的日誌實作，只排除 `utils-all` 引入的 `log4j-slf4j2-impl`。內建的 `Log4jConfiguratorImpl` 仍需使用 `log4j-api` 和 `log4j-core`。
+
+### Maven
+
+```xml
+<dependencies>
+  <dependency>
+    <groupId>org.nervousync</groupId>
+    <artifactId>utils-all</artifactId>
+    <version>2.0.0-SNAPSHOT</version>
+    <exclusions>
+      <exclusion>
+        <groupId>org.apache.logging.log4j</groupId>
+        <artifactId>log4j-slf4j2-impl</artifactId>
+      </exclusion>
+    </exclusions>
+  </dependency>
+</dependencies>
+```
+
+<details>
+<summary>Gradle (Kotlin DSL)</summary>
+
+```kotlin
+dependencies {
+    implementation("org.nervousync:utils-all:2.0.0-SNAPSHOT") {
+        exclude(group = "org.apache.logging.log4j", module = "log4j-slf4j2-impl")
+    }
+}
+```
+
+</details>
+
+執行階段的類別路徑中應只保留一個 SLF4J 實作。排除規則只對經由 `utils-all` 的相依路徑生效。如果仍收到多個實作的警告，請檢查其他相依套件是否也引入了 `log4j-slf4j2-impl`。
 
 ## 產生識別碼並轉成 JSON
 

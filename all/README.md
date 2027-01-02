@@ -30,7 +30,7 @@ For this snapshot, first run the following command at the repository root with J
 mvn -pl "all" -am install -DskipTests "-Dmaven.javadoc.skip=true"
 ```
 
-**Runtime requirement for this snapshot.** The shaded JAR registers Log4jConfiguratorImpl. Without Log4j Core, loading LoggerUtils can fail with a missing `ComponentBuilder`. The example adds Core and the Log4j SLF4J binding. If you already have a binding, avoid adding a second one.
+By default, `utils-all` brings in Log4j API, Log4j Core and the `log4j-slf4j2-impl` provider for SLF4J 2. If you use Log4j 2, the dependency below is sufficient.
 
 ### Maven
 
@@ -40,18 +40,6 @@ mvn -pl "all" -am install -DskipTests "-Dmaven.javadoc.skip=true"
     <groupId>org.nervousync</groupId>
     <artifactId>utils-all</artifactId>
     <version>2.0.0-SNAPSHOT</version>
-  </dependency>
-  <dependency>
-    <groupId>org.apache.logging.log4j</groupId>
-    <artifactId>log4j-core</artifactId>
-    <version>2.26.1</version>
-    <scope>runtime</scope>
-  </dependency>
-  <dependency>
-    <groupId>org.apache.logging.log4j</groupId>
-    <artifactId>log4j-slf4j2-impl</artifactId>
-    <version>2.26.1</version>
-    <scope>runtime</scope>
   </dependency>
 </dependencies>
 ```
@@ -67,12 +55,47 @@ repositories {
 
 dependencies {
     implementation("org.nervousync:utils-all:2.0.0-SNAPSHOT")
-    runtimeOnly("org.apache.logging.log4j:log4j-core:2.26.1")
-    runtimeOnly("org.apache.logging.log4j:log4j-slf4j2-impl:2.26.1")
 }
 ```
 
 </details>
+
+## Use an existing SLF4J provider
+
+If your application already uses another SLF4J 2 provider, such as Logback, replace the `utils-all` declaration above with the one below. Keep your existing provider and exclude only `log4j-slf4j2-impl` from `utils-all`. The bundled `Log4jConfiguratorImpl` still needs `log4j-api` and `log4j-core`.
+
+### Maven
+
+```xml
+<dependencies>
+  <dependency>
+    <groupId>org.nervousync</groupId>
+    <artifactId>utils-all</artifactId>
+    <version>2.0.0-SNAPSHOT</version>
+    <exclusions>
+      <exclusion>
+        <groupId>org.apache.logging.log4j</groupId>
+        <artifactId>log4j-slf4j2-impl</artifactId>
+      </exclusion>
+    </exclusions>
+  </dependency>
+</dependencies>
+```
+
+<details>
+<summary>Gradle (Kotlin DSL)</summary>
+
+```kotlin
+dependencies {
+    implementation("org.nervousync:utils-all:2.0.0-SNAPSHOT") {
+        exclude(group = "org.apache.logging.log4j", module = "log4j-slf4j2-impl")
+    }
+}
+```
+
+</details>
+
+Keep one SLF4J provider on the runtime classpath. If SLF4J reports multiple providers, check whether another dependency also brings in `log4j-slf4j2-impl`. The exclusion applies only to the dependency path through `utils-all`.
 
 ## Generate an identifier and serialize it as JSON
 
