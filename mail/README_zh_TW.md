@@ -1,6 +1,6 @@
 # utils-mail
 
-[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml)
+[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml) · [1.x · Java 11+](https://github.com/wmkm0113/utils/blob/release/1.x/mail/README_zh_TW.md)
 
 **Java 17+** · `org.nervousync:utils-mail:2.0.0-SNAPSHOT`
 
@@ -90,6 +90,8 @@ mvn compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java "-Dexec.mainClass=Dem
 ## 整合注意事項
 
 實際連線時從執行環境取得認證資料，以 try-with-resources 管理 `MailUtils.client(settings)`。連線方式須符合服務商設定。測試旗標及刪除操作時請使用獨立測試信箱。
+
+不必連線至信箱即可執行 [MailConfigRoundTripTest](src/test/java/org/nervousync/test/MailConfigRoundTripTest.java)，驗證 XML 與 SMTP、IMAP 設定。[MailTest](src/test/java/org/nervousync/test/mail/MailTest.java) 讀取 `src/test/resources/mail.xml`，會執行寄信與刪信。請使用專用測試信箱，避免提交真實憑證。
 
 ## 原始碼與相關指南
 

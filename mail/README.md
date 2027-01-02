@@ -1,6 +1,6 @@
 # utils-mail
 
-**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml)
+**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml) · [1.x · Java 11+](https://github.com/wmkm0113/utils/blob/release/1.x/mail/README.md)
 
 **Java 17+** · `org.nervousync:utils-mail:2.0.0-SNAPSHOT`
 
@@ -90,6 +90,8 @@ The example prints `smtp.example.org:587` without opening a session or loading a
 ## Integration notes
 
 For live use, supply credentials at runtime and wrap `MailUtils.client(settings)` in try-with-resources. Match connection security to your provider. Use a separate test mailbox for any operation that changes flags or deletes messages.
+
+Run [MailConfigRoundTripTest](src/test/java/org/nervousync/test/MailConfigRoundTripTest.java) without a mailbox to check XML and SMTP/IMAP settings. [MailTest](src/test/java/org/nervousync/test/mail/MailTest.java) reads `src/test/resources/mail.xml` and can send and delete mail. Use a disposable mailbox and keep credentials out of version control.
 
 ## Source and related guides
 

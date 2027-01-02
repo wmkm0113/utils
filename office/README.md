@@ -1,6 +1,6 @@
 # utils-office
 
-**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml)
+**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml) · [1.x · Java 11+](https://github.com/wmkm0113/utils/blob/release/1.x/office/README.md)
 
 **Java 17+** · `org.nervousync:utils-office:2.0.0-SNAPSHOT`
 
@@ -95,6 +95,8 @@ The example prints `A-42`, then removes the workbook and its temporary directory
 ## Integration notes
 
 Use a new path for a new workbook. An empty file that already exists will be opened as a workbook. Reading returns text, so preserve leading zeros and other business formatting explicitly when exporting identifiers.
+
+For an uploaded workbook, call `OfficeUtils.readExcel(input, "xlsx")`. To count rows, the arguments are reversed in `OfficeUtils.excelRowsCount("xlsx", input)`. Open a fresh stream for each operation and close it with try-with-resources.
 
 ## Source and related guides
 

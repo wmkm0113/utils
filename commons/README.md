@@ -1,6 +1,6 @@
 # utils-commons
 
-**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml)
+**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml) · [1.x · Java 11+](https://github.com/wmkm0113/utils/blob/release/1.x/commons/README.md)
 
 **Java 17+** · `org.nervousync:utils-commons:2.0.0-SNAPSHOT`
 
@@ -84,6 +84,8 @@ The two lines are `QS00Mg==` and `A-42`. Using UTF-8 on both sides keeps the byt
 ## Integration notes
 
 Start with this artifact for basic conversions. Add `utils-beans` for YAML or `utils-i18n` for ICU messages. Preserve `META-INF/services` when merging JARs so that ServiceLoader can discover those extensions.
+
+Pass a message key as the first argument to `LoggerUtils` logging methods. Use a nonempty key from the calling module or `utils-commons`. For an unresolved key, check the logger’s owning class and the [bundle guide](../i18n/README.md).
 
 ## Source and related guides
 

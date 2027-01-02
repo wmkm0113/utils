@@ -1,6 +1,6 @@
 # utils-all
 
-[English](README.md) · **简体中文** · [繁體中文](README_zh_TW.md)　|　[项目首页](../README_zh_CN.md) · [POM](pom.xml)
+[English](README.md) · **简体中文** · [繁體中文](README_zh_TW.md)　|　[项目首页](../README_zh_CN.md) · [POM](pom.xml) · [1.x · Java 11+](https://github.com/wmkm0113/utils/blob/release/1.x/all/README_zh_CN.md)
 
 **Java 17+** · `org.nervousync:utils-all:2.0.0-SNAPSHOT`
 
@@ -12,12 +12,15 @@
 |---|---|
 | `utils-commons` / `beans` / `i18n` / `config` | 组合基础接口、对象转换、消息资源和配置管理能力。 |
 | `archive` / `image` / `office` | 沿用各模块原有的包名处理归档、条码、图像和电子表格。 |
+| `markdown` | 用 `MarkdownUtils` 将 Markdown 表格、任务列表和行内格式转换为 HTML。 |
 | `id` / `security` / `net` / `mail` | 生成标识符、加载服务实现、构建请求并配置邮件客户端。 |
 | `META-INF/services` | Shade 合并服务声明、Schema 映射和国际化资源。应用二次打包后请检查这些文件。 |
 
 ## 聚合 JAR 包含的模块
 
-[`utils-config`](../config/README_zh_CN.md) · [`utils-i18n`](../i18n/README_zh_CN.md) · [`utils-security`](../security/README_zh_CN.md) · [`utils-net`](../net/README_zh_CN.md) · [`utils-beans`](../beans/README_zh_CN.md) · [`utils-mail`](../mail/README_zh_CN.md) · [`utils-office`](../office/README_zh_CN.md) · [`utils-log4j`](../log4j/README_zh_CN.md) · [`utils-image`](../image/README_zh_CN.md) · [`utils-commons`](../commons/README_zh_CN.md) · [`utils-id`](../id/README_zh_CN.md) · [`utils-archive`](../archive/README_zh_CN.md)
+[`utils-config`](../config/README_zh_CN.md) · [`utils-i18n`](../i18n/README_zh_CN.md) · [`utils-security`](../security/README_zh_CN.md) · [`utils-net`](../net/README_zh_CN.md) · [`utils-beans`](../beans/README_zh_CN.md) · [`utils-mail`](../mail/README_zh_CN.md) · [`utils-markdown`](../markdown/README_zh_CN.md) · [`utils-office`](../office/README_zh_CN.md) · [`utils-log4j`](../log4j/README_zh_CN.md) · [`utils-image`](../image/README_zh_CN.md) · [`utils-commons`](../commons/README_zh_CN.md) · [`utils-id`](../id/README_zh_CN.md) · [`utils-archive`](../archive/README_zh_CN.md)
+
+聚合包已包含 [`utils-markdown`](../markdown/README_zh_CN.md)，可以直接调用 `MarkdownUtils.markdownToHtml`。CommonMark 相关库由 Maven 作为外部依赖解析。
 
 ## 安装依赖
 
@@ -102,6 +105,8 @@ mvn compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java "-Dexec.mainClass=Dem
 ## 集成注意事项
 
 聚合包与单独模块按需择一，避免重复类。如果只需统一版本，可导入 `utils-bom`。使用 Servlet 工具时由宿主提供 Jakarta Servlet API。
+
+本分支的聚合包将项目资源合并到 `org.nervousync:utils`。类与资源一起打包时，可用 `MultilingualUtils.newAgent(YourClass.class)` 定位资源。[BundleAccessTest](../all/src/test/java/org/nervousync/test/BundleAccessTest.java) 会分别验证合并前后的查找结果。
 
 ## 源码与相关指南
 

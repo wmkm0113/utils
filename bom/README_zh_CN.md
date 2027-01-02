@@ -1,6 +1,6 @@
 # utils-bom
 
-[English](README.md) · **简体中文** · [繁體中文](README_zh_TW.md)　|　[项目首页](../README_zh_CN.md) · [POM](pom.xml)
+[English](README.md) · **简体中文** · [繁體中文](README_zh_TW.md)　|　[项目首页](../README_zh_CN.md) · [POM](pom.xml) · [1.x · Java 11+](https://github.com/wmkm0113/utils/blob/release/1.x/bom/README_zh_CN.md)
 
 **Java 17+** · `org.nervousync:utils-bom:2.0.0-SNAPSHOT` · POM
 
@@ -12,18 +12,20 @@
 |---|---|
 | `dependencyManagement` | 通常在父 POM 中导入一次。继承该配置的子项目可以省略受管模块的版本。 |
 | `platform` | 在 Gradle 中，将平台和所需模块添加到同一依赖配置。 |
-| `utils-commons + utils-id` | 示例声明两个不带版本号的依赖，并分别调用一个 API。 |
+| `utils-commons` / `utils-id` / `utils-markdown` | 三个依赖均无需指定版本。示例生成 ID，将其渲染成 HTML 并验证结果。 |
 
 ## 受管模块
 
-[`utils-commons`](../commons/README_zh_CN.md) · [`utils-all`](../all/README_zh_CN.md) · [`utils-archive`](../archive/README_zh_CN.md) · [`utils-beans`](../beans/README_zh_CN.md) · [`utils-config`](../config/README_zh_CN.md) · [`utils-i18n`](../i18n/README_zh_CN.md) · [`utils-id`](../id/README_zh_CN.md) · [`utils-image`](../image/README_zh_CN.md) · [`utils-log4j`](../log4j/README_zh_CN.md) · [`utils-mail`](../mail/README_zh_CN.md) · [`utils-net`](../net/README_zh_CN.md) · [`utils-office`](../office/README_zh_CN.md) · [`utils-security`](../security/README_zh_CN.md)
+[`utils-commons`](../commons/README_zh_CN.md) · [`utils-all`](../all/README_zh_CN.md) · [`utils-archive`](../archive/README_zh_CN.md) · [`utils-beans`](../beans/README_zh_CN.md) · [`utils-config`](../config/README_zh_CN.md) · [`utils-i18n`](../i18n/README_zh_CN.md) · [`utils-id`](../id/README_zh_CN.md) · [`utils-image`](../image/README_zh_CN.md) · [`utils-log4j`](../log4j/README_zh_CN.md) · [`utils-mail`](../mail/README_zh_CN.md) · [`utils-markdown`](../markdown/README_zh_CN.md) · [`utils-net`](../net/README_zh_CN.md) · [`utils-office`](../office/README_zh_CN.md) · [`utils-security`](../security/README_zh_CN.md)
+
+BOM 统一管理 [`utils-markdown`](../markdown/README_zh_CN.md) 的版本，使用时仍需声明该依赖。请在 `build/plugins` 下单独指定 [i18n-maven-plugin](../i18n-maven-plugin/README_zh_CN.md) 的版本。
 
 ## 安装依赖
 
 本版本为快照。先在仓库根目录用 JDK 17 或更新版本执行以下命令，将所需项目模块安装到本地 Maven 仓库。
 
 ```sh
-mvn -pl "bom,commons,id" -am install -DskipTests "-Dmaven.javadoc.skip=true"
+mvn -pl "bom,commons,id,markdown" -am install -DskipTests "-Dmaven.javadoc.skip=true"
 ```
 
 ### Maven
@@ -49,6 +51,10 @@ mvn -pl "bom,commons,id" -am install -DskipTests "-Dmaven.javadoc.skip=true"
     <groupId>org.nervousync</groupId>
     <artifactId>utils-id</artifactId>
   </dependency>
+  <dependency>
+    <groupId>org.nervousync</groupId>
+    <artifactId>utils-markdown</artifactId>
+  </dependency>
 </dependencies>
 ```
 
@@ -65,6 +71,7 @@ dependencies {
     implementation(platform("org.nervousync:utils-bom:2.0.0-SNAPSHOT"))
     implementation("org.nervousync:utils-commons")
     implementation("org.nervousync:utils-id")
+    implementation("org.nervousync:utils-markdown")
 }
 ```
 
@@ -76,12 +83,14 @@ dependencies {
 
 ```java
 import org.nervousync.utils.id.IDUtils;
+import org.nervousync.utils.md.MarkdownUtils;
 import org.nervousync.utils.commons.StringUtils;
 
 public class Demo {
     public static void main(String[] args) throws Exception {
         String id = IDUtils.UUIDv7().toString();
-        System.out.println(StringUtils.notBlank(id));
+        String html = MarkdownUtils.markdownToHtml("**" + id + "**", true);
+        System.out.println(StringUtils.notBlank(id) && html.contains("<strong>" + id + "</strong>"));
     }
 }
 ```

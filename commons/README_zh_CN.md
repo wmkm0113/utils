@@ -1,6 +1,6 @@
 # utils-commons
 
-[English](README.md) · **简体中文** · [繁體中文](README_zh_TW.md)　|　[项目首页](../README_zh_CN.md) · [POM](pom.xml)
+[English](README.md) · **简体中文** · [繁體中文](README_zh_TW.md)　|　[项目首页](../README_zh_CN.md) · [POM](pom.xml) · [1.x · Java 11+](https://github.com/wmkm0113/utils/blob/release/1.x/commons/README_zh_CN.md)
 
 **Java 17+** · `org.nervousync:utils-commons:2.0.0-SNAPSHOT`
 
@@ -84,6 +84,8 @@ mvn compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java "-Dexec.mainClass=Dem
 ## 集成注意事项
 
 基础转换只需引入本模块。需要 YAML 时添加 `utils-beans`，需要 ICU 消息时添加 `utils-i18n`。合并 JAR 时保留 `META-INF/services`，供 ServiceLoader 发现扩展。
+
+调用 `LoggerUtils` 的日志方法时，首个参数应为调用模块或 `utils-commons` 中已定义的非空消息 Key。如果输出了原始 Key，请检查创建日志对象时传入的类，并参阅[资源包指南](../i18n/README_zh_CN.md)。
 
 ## 源码与相关指南
 

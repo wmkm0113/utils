@@ -1,6 +1,6 @@
 # utils-i18n
 
-**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml)
+**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml) · [1.x · Java 11+](https://github.com/wmkm0113/utils/blob/release/1.x/i18n/README.md)
 
 **Java 17+** · `org.nervousync:utils-i18n:2.0.0-SNAPSHOT`
 
@@ -106,6 +106,21 @@ The first call resolves `en` through its alias. The next two calls address the C
 Keep the exact case of `Resources.json`. If an error code appears instead of a message, compare groupId, bundle and the key on both sides of the mapping. Check the final JAR for the resource and `META-INF/services/org.nervousync.i18n.MessageProvider`.
 
 This line uses Jackson 3. Check for Jackson 2 imports when migrating application code.
+
+## Maintain a module bundle
+
+In this source tree, each library owns its bundle. For example, `MultilingualUtils.newAgent("org.nervousync", "utils-commons")` selects the standalone commons bundle. Use a class from the target JAR for class-based lookup. The `orders` example supplies its own `zh-TW` translation. The built-in locales are `en-US` and `zh-CN`.
+
+1. Add each key to `META-INF/Resources.xml` and the locale files. Keep the English base text and `Resources-en-US.xml` in sync.
+2. For exceptions, map the code to the key in `ErrorCode.xml`. Use the same argument indexes in every translation.
+3. Check `i18n.xml` and `i18n/Resources.json`. [`i18n-maven-plugin`](../i18n-maven-plugin/README.md) preserves existing JSON. Update it when changing source messages.
+
+Run from the repository root. [ErrorCodeConsistencyTest](../i18n/src/test/java/org/nervousync/test/ErrorCodeConsistencyTest.java) checks source calls and message definitions. [BundleAccessTest](../all/src/test/java/org/nervousync/test/BundleAccessTest.java) exercises both module JARs and the shaded JAR.
+
+```sh
+mvn -pl i18n -am test -Dtest=ErrorCodeConsistencyTest "-Dsurefire.failIfNoSpecifiedTests=false"
+mvn -pl all -am verify -Dtest=BundleAccessTest "-Dsurefire.failIfNoSpecifiedTests=false"
+```
 
 ## Source and related guides
 

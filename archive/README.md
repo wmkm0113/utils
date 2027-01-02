@@ -1,6 +1,6 @@
 # utils-archive
 
-**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml)
+**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml) · [1.x · Java 11+](https://github.com/wmkm0113/utils/blob/release/1.x/archive/README.md)
 
 `utils-archive` is the archive module of Nervousync Java Utilities. It creates and reads ZIP and TAR archives, including split archives. ZIP also supports editing, split-volume merging, password and certificate encryption, and central directory protection.
 
@@ -1149,7 +1149,7 @@ Preserving Digital Signature bytes does not implement digital signature verifica
 
 The 2.x module no longer includes `org.nervousync.zip`. Change the dependency to `utils-archive` and use `ArchiveFile.zipFile(...)` with `org.nervousync.archive.zip.ZipOptions`. Replace legacy header and option objects together.
 
-[1.x migration guide](https://github.com/wmkm0113/utils-jdk11/blob/mainline/zip/README.md)
+[1.x migration guide](https://github.com/wmkm0113/utils/blob/release/1.x/zip/README.md)
 
 ## Testing and Current Limitations
 

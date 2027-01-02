@@ -1,6 +1,6 @@
 # utils-all
 
-[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml)
+[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml) · [1.x · Java 11+](https://github.com/wmkm0113/utils/blob/release/1.x/all/README_zh_TW.md)
 
 **Java 17+** · `org.nervousync:utils-all:2.0.0-SNAPSHOT`
 
@@ -12,12 +12,15 @@
 |---|---|
 | `utils-commons` / `beans` / `i18n` / `config` | 整合基礎介面、物件轉換、訊息資源與設定管理功能。 |
 | `archive` / `image` / `office` | 沿用各模組原有的套件名稱處理封存檔、條碼、影像與試算表。 |
+| `markdown` | 使用 `MarkdownUtils` 將 Markdown 表格、工作清單及行內格式轉成 HTML。 |
 | `id` / `security` / `net` / `mail` | 產生識別碼、載入服務實作、建立請求並設定郵件用戶端。 |
 | `META-INF/services` | Shade 合併服務宣告、Schema 對應與多語系資源。應用程式再次封裝後請檢查這些檔案。 |
 
 ## 整合 JAR 內含的模組
 
-[`utils-config`](../config/README_zh_TW.md) · [`utils-i18n`](../i18n/README_zh_TW.md) · [`utils-security`](../security/README_zh_TW.md) · [`utils-net`](../net/README_zh_TW.md) · [`utils-beans`](../beans/README_zh_TW.md) · [`utils-mail`](../mail/README_zh_TW.md) · [`utils-office`](../office/README_zh_TW.md) · [`utils-log4j`](../log4j/README_zh_TW.md) · [`utils-image`](../image/README_zh_TW.md) · [`utils-commons`](../commons/README_zh_TW.md) · [`utils-id`](../id/README_zh_TW.md) · [`utils-archive`](../archive/README_zh_TW.md)
+[`utils-config`](../config/README_zh_TW.md) · [`utils-i18n`](../i18n/README_zh_TW.md) · [`utils-security`](../security/README_zh_TW.md) · [`utils-net`](../net/README_zh_TW.md) · [`utils-beans`](../beans/README_zh_TW.md) · [`utils-mail`](../mail/README_zh_TW.md) · [`utils-markdown`](../markdown/README_zh_TW.md) · [`utils-office`](../office/README_zh_TW.md) · [`utils-log4j`](../log4j/README_zh_TW.md) · [`utils-image`](../image/README_zh_TW.md) · [`utils-commons`](../commons/README_zh_TW.md) · [`utils-id`](../id/README_zh_TW.md) · [`utils-archive`](../archive/README_zh_TW.md)
+
+整合 JAR 已包含 [`utils-markdown`](../markdown/README_zh_TW.md)，可直接呼叫 `MarkdownUtils.markdownToHtml`。CommonMark 相關程式庫由 Maven 解析為外部相依套件。
 
 ## 安裝相依套件
 
@@ -102,6 +105,8 @@ mvn compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java "-Dexec.mainClass=Dem
 ## 整合注意事項
 
 整合套件與個別模組請擇一使用，避免類別重複。如果只需統一版本，可匯入 `utils-bom`。使用 Servlet 工具時由執行環境提供 Jakarta Servlet API。
+
+本分支的整合 JAR 將專案資源合併至 `org.nervousync:utils`。類別與資源一同封裝時，可用 `MultilingualUtils.newAgent(YourClass.class)` 找出資源。[BundleAccessTest](../all/src/test/java/org/nervousync/test/BundleAccessTest.java) 會分別驗證合併前後的查詢結果。
 
 ## 原始碼與相關指南
 

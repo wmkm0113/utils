@@ -64,6 +64,11 @@
             </dependency>
             <dependency>
                 <groupId>org.nervousync</groupId>
+                <artifactId>utils-markdown</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.nervousync</groupId>
                 <artifactId>utils-net</artifactId>
                 <version>${project.version}</version>
             </dependency>

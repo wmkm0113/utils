@@ -2,22 +2,27 @@
 
 **English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)
 
-[![CI](https://github.com/wmkm0113/utils/actions/workflows/ci.yml/badge.svg?branch=mainline)](https://github.com/wmkm0113/utils/actions/workflows/ci.yml) ![Java 17+](https://img.shields.io/badge/Java-17%2B-2563eb) [![Maven Central](https://img.shields.io/maven-central/v/org.nervousync/utils-bom?label=Central%20%28BOM%29)](https://central.sonatype.com/artifact/org.nervousync/utils-bom) [![Apache License 2.0](https://img.shields.io/badge/License-Apache%202.0-208460)](LICENSE)
+[![CI](https://github.com/wmkm0113/utils/actions/workflows/ci.yml/badge.svg?branch=mainline)](https://github.com/wmkm0113/utils/actions/workflows/ci.yml?query=branch%3Amainline)
+![Java 17+](https://img.shields.io/badge/Java-17%2B-2563eb)
+[![Maven Central](https://img.shields.io/maven-central/v/org.nervousync/utils-bom?label=Central%20%28BOM%29)](https://central.sonatype.com/artifact/org.nervousync/utils-bom)
+[![Apache License 2.0](https://img.shields.io/badge/License-Apache%202.0-208460)](LICENSE)
 
 **Modular Java libraries for ZIP and TAR archives, multilingual error messages and application configuration.**
 
 Rename a report inside a ZIP and undo the change before publishing it. Show the same order error in English, Simplified Chinese and Traditional Chinese. Both examples run in a plain Java application without a framework.
 
-[Try the ZIP demo](#quick-start--rename-a-zip-entry-and-roll-it-back) · [Localize an error](#one-error-code-three-locales) · [Browse modules](#modules) · [Archive guide](archive/README.md)
+[Choose a version](#choose-a-version) · [Try the ZIP demo](#quick-start--rename-a-zip-entry-and-roll-it-back) · [Localize an error](#one-error-code-three-locales) · [Browse modules](#modules) · [Archive guide](archive/README.md)
 
 ## Choose a version
 
-| Repository | Version | Minimum JDK | CI matrix | Installation |
-|---|---|---|---|---|
-| [utils](https://github.com/wmkm0113/utils/blob/mainline/README.md) **(here)** | 2.x · `2.0.0-SNAPSHOT` | 17 | 17, 21, 25 | Build from source |
-| [utils-jdk11](https://github.com/wmkm0113/utils-jdk11/blob/mainline/README.md) | 1.x · `1.4.0` | 11 | 11, 17, 21 | [Maven Central](https://central.sonatype.com/artifact/org.nervousync/utils-archive/1.4.0) |
+This branch develops `2.0.0-SNAPSHOT` for Java 17 and later. For the Java 11 release, use the `release/1.x` branch in the same repository.
 
-**This repository tracks 2.x.** The Central badge shows the published BOM across both lines. To use a release on Java 11 or later, follow the [1.4.0 quick start](https://github.com/wmkm0113/utils-jdk11/blob/mainline/README.md).
+| Branch | Series | Minimum JDK | CI JDKs | Release or snapshot |
+|---|---|---|---|---|
+| [`release/1.x`](https://github.com/wmkm0113/utils/blob/release/1.x/README.md) | 1.x | 11 | 11, 17, 21 | `1.5.0` |
+| **`mainline`** (here) | 2.x | 17 | 17, 21, 25 | `2.0.0-SNAPSHOT` |
+
+Build the 2.x snapshot locally before running these examples. The Maven Central badge tracks the published BOM. For release `1.5.0`, follow the [1.x quick start](https://github.com/wmkm0113/utils/blob/release/1.x/README.md).
 
 ## Quick start · Rename a ZIP entry and roll it back
 
@@ -37,7 +42,7 @@ try (var zip = ArchiveFile.zipFile(new LocalDataFile(path.toString(), "rw"),
 Clone this repository. From its root, use JDK 17+ and Maven to install the example modules and BOM locally. This command skips tests and Javadoc generation.
 
 ```sh
-mvn -pl "archive,i18n,id,bom" -am install -DskipTests "-Dmaven.javadoc.skip=true"
+mvn -pl "archive,i18n,id,config,markdown,bom" -am install -DskipTests "-Dmaven.javadoc.skip=true"
 ```
 
 In an empty directory, create `pom.xml` and `src/main/java/ZipDemo.java`. Use Maven 3.9+ for this example. The program creates and deletes its own temporary ZIP.
@@ -185,6 +190,15 @@ Order A-42 was not found.
 
 ## More examples
 
+### Render Markdown
+
+Use [`utils-markdown`](markdown/README.md) or [`utils-all`](all/README.md). This example escapes raw HTML and renders bold text.
+
+```java
+String html = org.nervousync.utils.md.MarkdownUtils.markdownToHtml("**Ready**", true);
+System.out.print(html); // <p><strong>Ready</strong></p>
+```
+
 ### Generate IDs
 
 With `org.nervousync:utils-id:2.0.0-SNAPSHOT`, import `org.nervousync.utils.id.IDUtils` and call these methods inside your application.
@@ -218,6 +232,7 @@ All modules use the `org.nervousync` group. Choose the artifact that matches you
 |---|---|
 | [`utils-archive`](archive/README.md) | ZIP editing, rollback, split archives and TAR streams |
 | [`utils-i18n`](i18n/README.md) | Localized errors, language aliases and ICU message formatting |
+| [`i18n-maven-plugin`](i18n-maven-plugin/README.md) | Generate bundle metadata and JSON messages at build time |
 | [`utils-config`](config/README.md) | Configuration files and application startup tasks |
 | [`utils-id`](id/README.md) | UUID v1–v7, ULID, CUID, Snowflake, NanoID and SparkID |
 | [`utils-commons`](commons/README.md) | Files, byte conversion, coordinates and SPI interfaces |
@@ -225,11 +240,14 @@ All modules use the `org.nervousync` group. Choose the artifact that matches you
 | [`utils-security`](security/README.md) | Password hashing, signatures, certificates, HOTP and TOTP |
 | [`utils-net`](net/README.md) | HTTP, REST, SOAP, SMB, SNMP and JMX |
 | [`utils-mail`](mail/README.md) | Send and read email, manage folders and flags |
+| [`utils-markdown`](markdown/README.md) | Render Markdown tables, tasks and headings as HTML |
 | [`utils-office`](office/README.md) | Read and write XLS and XLSX workbooks |
 | [`utils-image`](image/README.md) | Image resizing, watermarks, barcodes and QR codes |
 | [`utils-log4j`](log4j/README.md) | Log4j 2 configuration provider |
 | [`utils-bom`](bom/README.md) | Align Maven and Gradle dependency versions |
 | [`utils-all`](all/README.md) | Combined distribution for applications using multiple modules |
+
+The BOM manages `utils-markdown`. If you use `utils-all`, Markdown support is already included. Configure `i18n-maven-plugin` under `build/plugins`.
 
 **Moving from 1.x?** Replace `utils-zip` with `utils-archive` and migrate imports to `org.nervousync.archive`. The legacy `org.nervousync.zip` package is absent in 2.x. Also check record accessors such as `ArchiveDescriptor.format()`, formerly `getFormat()`.
 
@@ -261,6 +279,10 @@ Import the BOM once and declare the modules you need.
     <groupId>org.nervousync</groupId>
     <artifactId>utils-i18n</artifactId>
   </dependency>
+  <dependency>
+    <groupId>org.nervousync</groupId>
+    <artifactId>utils-markdown</artifactId>
+  </dependency>
 </dependencies>
 ```
 
@@ -278,6 +300,7 @@ dependencies {
     implementation(platform("org.nervousync:utils-bom:2.0.0-SNAPSHOT"))
     implementation("org.nervousync:utils-archive")
     implementation("org.nervousync:utils-i18n")
+    implementation("org.nervousync:utils-markdown")
 }
 ```
 
@@ -299,6 +322,24 @@ flowchart LR
 ## Examples in the test suite
 
 [Bean mapping](beans/src/test/java/org/nervousync/test/beans/BeanTest.java) · [Coordinates](commons/src/test/java/org/nervousync/test/commons/LocationTest.java) · [ID generators](id/src/test/java/org/nervousync/test/generator/GeneratorTest.java) · [HOTP / TOTP](security/src/test/java/org/nervousync/test/otp/OTPTest.java) · [Multilingual logging](i18n/src/test/java/org/nervousync/test/utils/MultilingualTest.java)
+
+## Build and test this branch
+
+Use JDK 17 or later. Run the Maven commands at the repository root.
+
+```sh
+git clone --branch mainline https://github.com/wmkm0113/utils.git
+cd utils
+mvn -B clean verify
+```
+
+To run the examples in a separate project, install the BOM and the modules used above. `-am` builds their reactor dependencies.
+
+```sh
+mvn -pl archive,i18n,id,config,markdown,bom -am install -DskipTests "-Dmaven.javadoc.skip=true"
+```
+
+For live mail tests, use an isolated test account. See the [`utils-mail`](mail/README.md) guide before providing mailbox settings.
 
 ## Contributing and support
 

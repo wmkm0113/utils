@@ -1,6 +1,6 @@
 # utils-archive
 
-[English](README.md) · **简体中文** · [繁體中文](README_zh_TW.md)　|　[项目首页](../README_zh_CN.md) · [POM](pom.xml)
+[English](README.md) · **简体中文** · [繁體中文](README_zh_TW.md)　|　[项目首页](../README_zh_CN.md) · [POM](pom.xml) · [1.x · Java 11+](https://github.com/wmkm0113/utils/blob/release/1.x/archive/README_zh_CN.md)
 
 `utils-archive` 是 Nervousync Java Utilities 的归档模块，支持创建和读取 ZIP、TAR 及其分卷归档。ZIP 还支持编辑已有归档、合并分卷、密码和证书加密，以及中央目录保护。
 
@@ -1260,7 +1260,7 @@ Record 与 Digital Signature 数据。
 
 2.x 不再包含 `org.nervousync.zip`。请将依赖改为 `utils-archive`，使用 `ArchiveFile.zipFile(...)` 和 `org.nervousync.archive.zip.ZipOptions`，并同时替换旧文件头及选项对象。
 
-[1.x 迁移指南](https://github.com/wmkm0113/utils-jdk11/blob/mainline/zip/README_zh_CN.md)
+[1.x 迁移指南](https://github.com/wmkm0113/utils/blob/release/1.x/zip/README_zh_CN.md)
 
 ## 测试与当前限制
 

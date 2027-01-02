@@ -1,6 +1,6 @@
 # utils-office
 
-[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml)
+[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml) · [1.x · Java 11+](https://github.com/wmkm0113/utils/blob/release/1.x/office/README_zh_TW.md)
 
 **Java 17+** · `org.nervousync:utils-office:2.0.0-SNAPSHOT`
 
@@ -95,6 +95,8 @@ mvn compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java "-Dexec.mainClass=Dem
 ## 整合注意事項
 
 新增活頁簿請使用尚不存在的路徑，既有空檔也會被當成活頁簿開啟。讀取結果是文字，匯出編號時請明確保留前置零等格式。
+
+讀取上傳的活頁簿可呼叫 `OfficeUtils.readExcel(input, "xlsx")`。統計列數時參數順序相反，請使用 `OfficeUtils.excelRowsCount("xlsx", input)`。每次操作請重新開啟輸入串流，並用 try-with-resources 關閉。
 
 ## 原始碼與相關指南
 

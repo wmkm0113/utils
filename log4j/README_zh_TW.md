@@ -1,6 +1,6 @@
 # utils-log4j
 
-[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml)
+[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml) · [1.x · Java 11+](https://github.com/wmkm0113/utils/blob/release/1.x/log4j/README_zh_TW.md)
 
 **Java 17+** · `org.nervousync:utils-log4j:2.0.0-SNAPSHOT`
 
@@ -83,6 +83,8 @@ mvn compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java "-Dexec.mainClass=Dem
 ## 整合注意事項
 
 請在啟動階段統一設定日誌。LoggerUtils 會選擇找到的第一個 LogConfigurator。若設定未生效，請檢查 `META-INF/services/org.nervousync.logger.LogConfigurator` 與實際的 SLF4J 繫結，避免並存多個後端。
+
+呼叫 `LoggerUtils` 的記錄方法時，第一個參數應為呼叫模組或 `utils-commons` 已定義的非空白訊息 Key。若輸出原始 Key，請檢查建立記錄器時傳入的類別，並參閱[資源套件指南](../i18n/README_zh_TW.md)。
 
 ## 原始碼與相關指南
 

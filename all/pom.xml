@@ -457,6 +457,10 @@
         </dependency>
         <dependency>
             <groupId>org.nervousync</groupId>
+            <artifactId>utils-markdown</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.nervousync</groupId>
             <artifactId>utils-net</artifactId>
         </dependency>
         <dependency>

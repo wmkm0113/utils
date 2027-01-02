@@ -1,6 +1,6 @@
 # utils-bom
 
-**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml)
+**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml) · [1.x · Java 11+](https://github.com/wmkm0113/utils/blob/release/1.x/bom/README.md)
 
 **Java 17+** · `org.nervousync:utils-bom:2.0.0-SNAPSHOT` · POM
 
@@ -12,18 +12,20 @@ Import this bill of materials to align Nervousync versions across an application
 |---|---|
 | `dependencyManagement` | Import the POM once, usually in your parent POM. Child projects that inherit it can omit versions for managed artifacts. |
 | `platform` | In Gradle, add the platform to the same configuration as your module dependencies. |
-| `utils-commons + utils-id` | The sample declares both artifacts without explicit versions. The example class uses one API from each. |
+| `utils-commons` / `utils-id` / `utils-markdown` | Declare all three without versions. The example generates an ID, renders it as HTML and checks the result. |
 
 ## Managed artifacts
 
-[`utils-commons`](../commons/README.md) · [`utils-all`](../all/README.md) · [`utils-archive`](../archive/README.md) · [`utils-beans`](../beans/README.md) · [`utils-config`](../config/README.md) · [`utils-i18n`](../i18n/README.md) · [`utils-id`](../id/README.md) · [`utils-image`](../image/README.md) · [`utils-log4j`](../log4j/README.md) · [`utils-mail`](../mail/README.md) · [`utils-net`](../net/README.md) · [`utils-office`](../office/README.md) · [`utils-security`](../security/README.md)
+[`utils-commons`](../commons/README.md) · [`utils-all`](../all/README.md) · [`utils-archive`](../archive/README.md) · [`utils-beans`](../beans/README.md) · [`utils-config`](../config/README.md) · [`utils-i18n`](../i18n/README.md) · [`utils-id`](../id/README.md) · [`utils-image`](../image/README.md) · [`utils-log4j`](../log4j/README.md) · [`utils-mail`](../mail/README.md) · [`utils-markdown`](../markdown/README.md) · [`utils-net`](../net/README.md) · [`utils-office`](../office/README.md) · [`utils-security`](../security/README.md)
+
+The BOM supplies the version of [`utils-markdown`](../markdown/README.md). Add the dependency to use it. Set the [i18n-maven-plugin](../i18n-maven-plugin/README.md) version separately under `build/plugins`.
 
 ## Installation
 
 For this snapshot, first run the following command at the repository root with JDK 17 or later. It installs the required project artifacts in your local Maven repository.
 
 ```sh
-mvn -pl "bom,commons,id" -am install -DskipTests "-Dmaven.javadoc.skip=true"
+mvn -pl "bom,commons,id,markdown" -am install -DskipTests "-Dmaven.javadoc.skip=true"
 ```
 
 ### Maven
@@ -49,6 +51,10 @@ mvn -pl "bom,commons,id" -am install -DskipTests "-Dmaven.javadoc.skip=true"
     <groupId>org.nervousync</groupId>
     <artifactId>utils-id</artifactId>
   </dependency>
+  <dependency>
+    <groupId>org.nervousync</groupId>
+    <artifactId>utils-markdown</artifactId>
+  </dependency>
 </dependencies>
 ```
 
@@ -65,6 +71,7 @@ dependencies {
     implementation(platform("org.nervousync:utils-bom:2.0.0-SNAPSHOT"))
     implementation("org.nervousync:utils-commons")
     implementation("org.nervousync:utils-id")
+    implementation("org.nervousync:utils-markdown")
 }
 ```
 
@@ -76,12 +83,14 @@ dependencies {
 
 ```java
 import org.nervousync.utils.id.IDUtils;
+import org.nervousync.utils.md.MarkdownUtils;
 import org.nervousync.utils.commons.StringUtils;
 
 public class Demo {
     public static void main(String[] args) throws Exception {
         String id = IDUtils.UUIDv7().toString();
-        System.out.println(StringUtils.notBlank(id));
+        String html = MarkdownUtils.markdownToHtml("**" + id + "**", true);
+        System.out.println(StringUtils.notBlank(id) && html.contains("<strong>" + id + "</strong>"));
     }
 }
 ```

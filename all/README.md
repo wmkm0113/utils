@@ -1,6 +1,6 @@
 # utils-all
 
-**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml)
+**English** · [简体中文](README_zh_CN.md) · [繁體中文](README_zh_TW.md)　|　[Project home](../README.md) · [POM](pom.xml) · [1.x · Java 11+](https://github.com/wmkm0113/utils/blob/release/1.x/all/README.md)
 
 **Java 17+** · `org.nervousync:utils-all:2.0.0-SNAPSHOT`
 
@@ -12,12 +12,15 @@ Use the combined JAR when an application needs several Nervousync libraries. Mav
 |---|---|
 | `utils-commons` / `beans` / `i18n` / `config` | Combine shared interfaces, object conversion, message resources and configuration management. |
 | `archive` / `image` / `office` | Process archives, codes, images and spreadsheets through their original package names. |
+| `markdown` | Render Markdown tables, task lists and inline formatting with `MarkdownUtils`. |
 | `id` / `security` / `net` / `mail` | Generate identifiers, load providers, construct requests and configure mail clients. |
 | `META-INF/services` | Shade merges service descriptors along with schema mappings and i18n resources. Check them again if your application repackages the result. |
 
 ## Libraries in the combined JAR
 
-[`utils-config`](../config/README.md) · [`utils-i18n`](../i18n/README.md) · [`utils-security`](../security/README.md) · [`utils-net`](../net/README.md) · [`utils-beans`](../beans/README.md) · [`utils-mail`](../mail/README.md) · [`utils-office`](../office/README.md) · [`utils-log4j`](../log4j/README.md) · [`utils-image`](../image/README.md) · [`utils-commons`](../commons/README.md) · [`utils-id`](../id/README.md) · [`utils-archive`](../archive/README.md)
+[`utils-config`](../config/README.md) · [`utils-i18n`](../i18n/README.md) · [`utils-security`](../security/README.md) · [`utils-net`](../net/README.md) · [`utils-beans`](../beans/README.md) · [`utils-mail`](../mail/README.md) · [`utils-markdown`](../markdown/README.md) · [`utils-office`](../office/README.md) · [`utils-log4j`](../log4j/README.md) · [`utils-image`](../image/README.md) · [`utils-commons`](../commons/README.md) · [`utils-id`](../id/README.md) · [`utils-archive`](../archive/README.md)
+
+The combined JAR includes [`utils-markdown`](../markdown/README.md). Call `MarkdownUtils.markdownToHtml` directly. Maven resolves the CommonMark libraries as external dependencies.
 
 ## Installation
 
@@ -102,6 +105,8 @@ The JSON object contains the newly generated UUID in the `id` field. This exerci
 ## Integration notes
 
 Choose the aggregate or individual Nervousync modules to avoid duplicate classes. If you only need version alignment, import `utils-bom` instead. Keep Jakarta Servlet APIs available from the host when using servlet-specific helpers.
+
+In this branch, the combined JAR merges the project bundles into `org.nervousync:utils`. Prefer `MultilingualUtils.newAgent(YourClass.class)` for a class packaged with its resources. [BundleAccessTest](../all/src/test/java/org/nervousync/test/BundleAccessTest.java) verifies lookups before and after shading.
 
 ## Source and related guides
 

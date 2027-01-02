@@ -2,22 +2,27 @@
 
 [English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**
 
-[![CI](https://github.com/wmkm0113/utils/actions/workflows/ci.yml/badge.svg?branch=mainline)](https://github.com/wmkm0113/utils/actions/workflows/ci.yml) ![Java 17+](https://img.shields.io/badge/Java-17%2B-2563eb) [![Maven Central](https://img.shields.io/maven-central/v/org.nervousync/utils-bom?label=Central%20%28BOM%29)](https://central.sonatype.com/artifact/org.nervousync/utils-bom) [![Apache License 2.0](https://img.shields.io/badge/License-Apache%202.0-208460)](LICENSE)
+[![CI](https://github.com/wmkm0113/utils/actions/workflows/ci.yml/badge.svg?branch=mainline)](https://github.com/wmkm0113/utils/actions/workflows/ci.yml?query=branch%3Amainline)
+![Java 17+](https://img.shields.io/badge/Java-17%2B-2563eb)
+[![Maven Central](https://img.shields.io/maven-central/v/org.nervousync/utils-bom?label=Central%20%28BOM%29)](https://central.sonatype.com/artifact/org.nervousync/utils-bom)
+[![Apache License 2.0](https://img.shields.io/badge/License-Apache%202.0-208460)](LICENSE)
 
 **一套可依需求選用的 Java 模組，支援 ZIP 與 TAR 封存檔處理、多語系錯誤訊息及應用程式設定管理。**
 
 交付報表前，你可以替 ZIP 裡的檔案重新命名，或復原這次變更。面對不同地區的使用者，只要一個訂單錯誤代碼，就能顯示英文、簡體中文與繁體中文訊息。兩個範例都能在一般 Java 程式中執行，無須啟動應用程式框架。
 
-[試用 ZIP 範例](#快速入門--在-zip-內重新命名並驗證復原結果) · [多語系錯誤代碼](#一個錯誤代碼三種語系的訊息) · [模組一覽](#模組一覽) · [封存檔指南](archive/README_zh_TW.md)
+[選擇版本](#選擇版本) · [試用 ZIP 範例](#快速入門--在-zip-內重新命名並驗證復原結果) · [多語系錯誤代碼](#一個錯誤代碼三種語系的訊息) · [模組一覽](#模組一覽) · [封存檔指南](archive/README_zh_TW.md)
 
 ## 選擇版本
 
-| 儲存庫 | 版本 | 最低 JDK | CI 測試版本 | 安裝方式 |
-|---|---|---|---|---|
-| [utils](https://github.com/wmkm0113/utils/blob/mainline/README_zh_TW.md) **（目前的儲存庫）** | 2.x · `2.0.0-SNAPSHOT` | 17 | 17, 21, 25 | 從原始碼建置 |
-| [utils-jdk11](https://github.com/wmkm0113/utils-jdk11/blob/mainline/README_zh_TW.md) | 1.x · `1.4.0` | 11 | 11, 17, 21 | [Maven Central](https://central.sonatype.com/artifact/org.nervousync/utils-archive/1.4.0) |
+本分支開發 `2.0.0-SNAPSHOT`，最低需要 JDK 17。使用 JDK 11 的專案請選擇同一儲存庫的 `release/1.x` 分支。
 
-**本儲存庫開發 2.x。** Central 徽章顯示兩個版本系列共用的 BOM 發行資訊。若要直接安裝正式版，JDK 11 以上的使用者請參閱[1.4.0 快速入門](https://github.com/wmkm0113/utils-jdk11/blob/mainline/README_zh_TW.md)。
+| 分支 | 版本系列 | 最低 JDK | CI 測試 JDK | 發行版或快照版 |
+|---|---|---|---|---|
+| [`release/1.x`](https://github.com/wmkm0113/utils/blob/release/1.x/README_zh_TW.md) | 1.x | 11 | 11, 17, 21 | `1.5.0` |
+| **`mainline`** （目前） | 2.x | 17 | 17, 21, 25 | `2.0.0-SNAPSHOT` |
+
+執行範例前請先在本機建置 2.x 快照。Maven Central 徽章顯示已發行的 BOM 版本。使用正式版 `1.5.0` 請參閱 [1.x 快速入門](https://github.com/wmkm0113/utils/blob/release/1.x/README_zh_TW.md)。
 
 ## 快速入門 · 在 ZIP 內重新命名並驗證復原結果
 
@@ -37,7 +42,7 @@ try (var zip = ArchiveFile.zipFile(new LocalDataFile(path.toString(), "rw"),
 複製本儲存庫後，在根目錄使用 JDK 17 或更新版本及 Maven，將範例所需的模組與 BOM 安裝到本機。此指令會略過測試與 Javadoc 產生作業。
 
 ```sh
-mvn -pl "archive,i18n,id,bom" -am install -DskipTests "-Dmaven.javadoc.skip=true"
+mvn -pl "archive,i18n,id,config,markdown,bom" -am install -DskipTests "-Dmaven.javadoc.skip=true"
 ```
 
 在空目錄中建立 `pom.xml` 與 `src/main/java/ZipDemo.java`。建議使用 Maven 3.9 或更新版本執行範例。程式會自行建立並刪除暫存的 ZIP 檔。
@@ -183,6 +188,15 @@ Order A-42 was not found.
 
 ## 更多範例
 
+### 將 Markdown 轉成 HTML
+
+加入 [`utils-markdown`](markdown/README_zh_TW.md) 或 [`utils-all`](all/README_zh_TW.md)。以下範例將粗體文字轉成 HTML，並啟用原始 HTML 標籤跳脫。
+
+```java
+String html = org.nervousync.utils.md.MarkdownUtils.markdownToHtml("**Ready**", true);
+System.out.print(html); // <p><strong>Ready</strong></p>
+```
+
 ### 產生 ID
 
 加入 `org.nervousync:utils-id:2.0.0-SNAPSHOT`，匯入 `org.nervousync.utils.id.IDUtils`，即可在方法內執行以下程式碼。
@@ -214,6 +228,7 @@ var settings = ConfigureManager.getInstance()
 |---|---|
 | [`utils-archive`](archive/README_zh_TW.md) | ZIP 編輯與復原、分割封存檔、TAR 串流 |
 | [`utils-i18n`](i18n/README_zh_TW.md) | 多語系錯誤代碼、語系別名與 ICU 訊息格式化 |
+| [`i18n-maven-plugin`](i18n-maven-plugin/README_zh_TW.md) | 建置時產生資源套件中繼資料與多語系 JSON |
 | [`utils-config`](config/README_zh_TW.md) | 設定檔讀寫與應用程式啟動項目管理 |
 | [`utils-id`](id/README_zh_TW.md) | UUID v1–v7、ULID、CUID、Snowflake、NanoID 與 SparkID |
 | [`utils-commons`](commons/README_zh_TW.md) | 檔案操作、位元組轉換、座標轉換與 SPI 介面 |
@@ -221,11 +236,14 @@ var settings = ConfigureManager.getInstance()
 | [`utils-security`](security/README_zh_TW.md) | 密碼雜湊、簽章、憑證、HOTP 與 TOTP |
 | [`utils-net`](net/README_zh_TW.md) | HTTP、REST、SOAP、SMB、SNMP 與 JMX |
 | [`utils-mail`](mail/README_zh_TW.md) | 收發電子郵件、管理資料夾與郵件旗標 |
+| [`utils-markdown`](markdown/README_zh_TW.md) | 將 Markdown 表格、工作清單與標題轉成 HTML |
 | [`utils-office`](office/README_zh_TW.md) | 讀寫 XLS 與 XLSX 活頁簿 |
 | [`utils-image`](image/README_zh_TW.md) | 影像縮放、浮水印、條碼與 QR Code |
 | [`utils-log4j`](log4j/README_zh_TW.md) | Log4j 2 日誌設定 |
 | [`utils-bom`](bom/README_zh_TW.md) | 統一 Maven 與 Gradle 相依套件版本 |
 | [`utils-all`](all/README_zh_TW.md) | 適用於多模組應用程式的整合套件 |
+
+BOM 已管理 `utils-markdown` 的版本。使用 `utils-all` 時已包含 Markdown 功能，無須重複加入相依套件。請在 `build/plugins` 下設定 `i18n-maven-plugin`。
 
 **從 1.x 升級**　將 `utils-zip` 換成 `utils-archive`，並移轉至 `org.nervousync.archive`。2.x 已移除 `org.nervousync.zip` 舊套件。請一併檢查 record 存取方法，例如 `ArchiveDescriptor.getFormat()` 已改為 `format()`。
 
@@ -257,6 +275,10 @@ var settings = ConfigureManager.getInstance()
     <groupId>org.nervousync</groupId>
     <artifactId>utils-i18n</artifactId>
   </dependency>
+  <dependency>
+    <groupId>org.nervousync</groupId>
+    <artifactId>utils-markdown</artifactId>
+  </dependency>
 </dependencies>
 ```
 
@@ -274,6 +296,7 @@ dependencies {
     implementation(platform("org.nervousync:utils-bom:2.0.0-SNAPSHOT"))
     implementation("org.nervousync:utils-archive")
     implementation("org.nervousync:utils-i18n")
+    implementation("org.nervousync:utils-markdown")
 }
 ```
 
@@ -296,6 +319,24 @@ flowchart LR
 
 [物件對應](beans/src/test/java/org/nervousync/test/beans/BeanTest.java) · [座標轉換](commons/src/test/java/org/nervousync/test/commons/LocationTest.java) · [ID 產生器](id/src/test/java/org/nervousync/test/generator/GeneratorTest.java) · [HOTP / TOTP](security/src/test/java/org/nervousync/test/otp/OTPTest.java) · [多語系日誌](i18n/src/test/java/org/nervousync/test/utils/MultilingualTest.java)
 
+## 從原始碼建置與測試
+
+使用 JDK 17 或更新版本，在儲存庫根目錄執行 Maven 指令。
+
+```sh
+git clone --branch mainline https://github.com/wmkm0113/utils.git
+cd utils
+mvn -B clean verify
+```
+
+若要在獨立專案執行以上範例，請安裝 BOM 與對應模組。`-am` 會一併建置儲存庫內的相依模組。
+
+```sh
+mvn -pl archive,i18n,id,config,markdown,bom -am install -DskipTests "-Dmaven.javadoc.skip=true"
+```
+
+郵件整合測試會操作信箱。設定前請參閱 [`utils-mail`](mail/README_zh_TW.md)，使用獨立測試帳號。
+
 ## 參與貢獻及支援
 
 歡迎提交翻譯、測試與程式碼改進，請參閱[貢獻指南](CONTRIBUTING.md)。在 [GitHub Issues](https://github.com/wmkm0113/utils/issues) 回報問題時，請附上 JDK、模組版本、最小重現範例與預期結果。安全性問題請依照[安全性問題回報指南](SECURITY_zh_TW.md)私下回報。
@@ -314,4 +355,4 @@ flowchart LR
 
 </details>
 
-如果範例對你有幫助，歡迎到 [Nervousync Utils 主要儲存庫](https://github.com/wmkm0113/utils) 按下 Star，方便日後查閱。
+如果範例對你有幫助，歡迎到 [Nervousync Utils](https://github.com/wmkm0113/utils) 按下 Star，方便日後查閱。

@@ -1,6 +1,6 @@
 # utils-i18n
 
-[English](README.md) · **简体中文** · [繁體中文](README_zh_TW.md)　|　[项目首页](../README_zh_CN.md) · [POM](pom.xml)
+[English](README.md) · **简体中文** · [繁體中文](README_zh_TW.md)　|　[项目首页](../README_zh_CN.md) · [POM](pom.xml) · [1.x · Java 11+](https://github.com/wmkm0113/utils/blob/release/1.x/i18n/README_zh_CN.md)
 
 **Java 17+** · `org.nervousync:utils-i18n:2.0.0-SNAPSHOT`
 
@@ -106,6 +106,21 @@ Order A-42 was not found.
 注意 `Resources.json` 的大小写。如果只显示错误码，请核对 groupId、bundle 和映射两端的键名，并检查最终 JAR 中的资源与 `META-INF/services/org.nervousync.i18n.MessageProvider`。
 
 本版本使用 Jackson 3，迁移应用时请检查 Jackson 2 的导入。
+
+## 维护模块资源包
+
+本分支各模块使用独立的 bundle。例如，`MultilingualUtils.newAgent("org.nervousync", "utils-commons")` 可指定独立的 commons 资源包。按类查找时，请传入目标 JAR 中的类。内置语言为 `en-US` 和 `zh-CN`，上方 `orders` 示例自行提供了 `zh-TW` 译文。
+
+1. 在 `META-INF/Resources.xml` 和各语言文件中添加 Key。默认英文内容与 `Resources-en-US.xml` 保持一致。
+2. 处理异常时，在 `ErrorCode.xml` 中把错误码映射到对应 Key。各语言的参数索引必须一致。
+3. 检查 `i18n.xml` 和 `i18n/Resources.json`。[`i18n-maven-plugin`](../i18n-maven-plugin/README_zh_CN.md) 会保留现有 JSON，修改原文后需同步更新。
+
+在仓库根目录执行以下命令。[ErrorCodeConsistencyTest](../i18n/src/test/java/org/nervousync/test/ErrorCodeConsistencyTest.java) 核对调用点和消息定义，[BundleAccessTest](../all/src/test/java/org/nervousync/test/BundleAccessTest.java) 验证独立模块与聚合包。
+
+```sh
+mvn -pl i18n -am test -Dtest=ErrorCodeConsistencyTest "-Dsurefire.failIfNoSpecifiedTests=false"
+mvn -pl all -am verify -Dtest=BundleAccessTest "-Dsurefire.failIfNoSpecifiedTests=false"
+```
 
 ## 源码与相关指南
 

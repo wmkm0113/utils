@@ -1,6 +1,6 @@
 # utils-id
 
-[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml)
+[English](README.md) · [简体中文](README_zh_CN.md) · **繁體中文**　|　[專案首頁](../README_zh_TW.md) · [POM](pom.xml) · [1.x · Java 11+](https://github.com/wmkm0113/utils/blob/release/1.x/id/README_zh_TW.md)
 
 **Java 17+** · `org.nervousync:utils-id:2.0.0-SNAPSHOT`
 

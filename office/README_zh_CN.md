@@ -1,6 +1,6 @@
 # utils-office
 
-[English](README.md) · **简体中文** · [繁體中文](README_zh_TW.md)　|　[项目首页](../README_zh_CN.md) · [POM](pom.xml)
+[English](README.md) · **简体中文** · [繁體中文](README_zh_TW.md)　|　[项目首页](../README_zh_CN.md) · [POM](pom.xml) · [1.x · Java 11+](https://github.com/wmkm0113/utils/blob/release/1.x/office/README_zh_CN.md)
 
 **Java 17+** · `org.nervousync:utils-office:2.0.0-SNAPSHOT`
 
@@ -95,6 +95,8 @@ mvn compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java "-Dexec.mainClass=Dem
 ## 集成注意事项
 
 新建工作簿请使用尚不存在的路径，已有的空文件也会被尝试作为工作簿打开。读取结果是文本，导出编号时请显式保留前导零等格式。
+
+读取上传的工作簿可调用 `OfficeUtils.readExcel(input, "xlsx")`。统计行数时参数顺序相反，使用 `OfficeUtils.excelRowsCount("xlsx", input)`。每次操作请重新打开输入流，并用 try-with-resources 关闭。
 
 ## 源码与相关指南
 

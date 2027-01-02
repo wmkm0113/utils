@@ -1,6 +1,6 @@
 # utils-log4j
 
-[English](README.md) · **简体中文** · [繁體中文](README_zh_TW.md)　|　[项目首页](../README_zh_CN.md) · [POM](pom.xml)
+[English](README.md) · **简体中文** · [繁體中文](README_zh_TW.md)　|　[项目首页](../README_zh_CN.md) · [POM](pom.xml) · [1.x · Java 11+](https://github.com/wmkm0113/utils/blob/release/1.x/log4j/README_zh_CN.md)
 
 **Java 17+** · `org.nervousync:utils-log4j:2.0.0-SNAPSHOT`
 
@@ -83,6 +83,8 @@ mvn compile org.codehaus.mojo:exec-maven-plugin:3.5.0:java "-Dexec.mainClass=Dem
 ## 集成注意事项
 
 在启动阶段集中配置日志。LoggerUtils 选择首个可用的 LogConfigurator。若配置未生效，请检查 `META-INF/services/org.nervousync.logger.LogConfigurator` 及实际 SLF4J 绑定，避免多个后端并存。
+
+调用 `LoggerUtils` 的日志方法时，首个参数应为调用模块或 `utils-commons` 中已定义的非空消息 Key。如果输出了原始 Key，请检查创建日志对象时传入的类，并参阅[资源包指南](../i18n/README_zh_CN.md)。
 
 ## 源码与相关指南
 
