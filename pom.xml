@@ -21,7 +21,7 @@
     <modelVersion>4.0.0</modelVersion>
     <groupId>org.nervousync</groupId>
     <artifactId>utils-parent</artifactId>
-    <version>2.0.0-SNAPSHOT</version>
+    <version>2.0.0</version>
     <packaging>pom</packaging>
     <name>Nervousync Java Utility Collections</name>
     <url>https://nervousync.org/projects/utils/index.shtml</url>
@@ -85,6 +85,8 @@
         <maven.source.version>3.4.0</maven.source.version>
         <maven.javadoc.version>3.12.0</maven.javadoc.version>
         <maven.gpg.version>3.2.8</maven.gpg.version>
+        <current.version>2.0.0-SNAPSHOT</current.version>
+        <skip.central>true</skip.central>
         <slf4j.version>2.0.20</slf4j.version>
         <jakarta.annotation.version>3.0.0</jakarta.annotation.version>
         <jakarta.activation.version>2.2.0-M2</jakarta.activation.version>
@@ -328,6 +330,7 @@
                         <version>0.12.0</version>
                         <extensions>true</extensions>
                         <configuration>
+                            <skipPublishing>${skip.central}</skipPublishing>
                             <publishingServerId>OSS</publishingServerId>
                         </configuration>
                     </plugin>
